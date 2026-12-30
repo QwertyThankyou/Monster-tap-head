@@ -17,7 +17,8 @@ namespace Garden
         public readonly int Depth,Column;
         public readonly string Kind;
         public string Id => Depth+"."+Column;
-        public string Encounter => Kind=="event" ? "normal" : Kind;
+        public string Encounter => Kind;
+        public Meeting Meeting { get; internal set; }
         public Chest Treasure { get; internal set; }
         public bool Cleared { get; internal set; }
         public readonly List<RoomNode> Next=new List<RoomNode>();

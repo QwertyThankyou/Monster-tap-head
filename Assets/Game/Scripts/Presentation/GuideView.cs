@@ -11,7 +11,7 @@ namespace Garden
         readonly Dictionary<Lesson,GuideProgress> progress = new Dictionary<Lesson,GuideProgress>();
         static readonly Lesson[] Lessons = (Lesson[])Enum.GetValues(typeof(Lesson));
         static readonly string[] Titles = { "Путь к Смотрителю", "Снаряжение бойца", "Как собрать заклинание",
-            "Первый бой", "Лавка садовника", "Связи редких вещей", "Привал", "Итоги и открытия", "Игра за Друида", "Сундук" };
+            "Первый бой", "Лавка садовника", "Связи редких вещей", "Привал", "Итоги и открытия", "Игра за Друида", "Сундук", "Событие" };
         static readonly Rect BackRect = new Rect(151,663,184,64), NextRect = new Rect(632,663,194,64),
             DoneRect = new Rect(943,652,340,76);
         bool help, isolatedGuide;
@@ -77,6 +77,7 @@ namespace Garden
             switch (run.Phase)
             {
                 case Phase.Chest: return Lesson.Chest;
+                case Phase.Event: return Lesson.Event;
                 case Phase.Victory: case Phase.Defeat: return Lesson.Results;
                 case Phase.Map: return Lesson.Map;
                 case Phase.Prepare: return Lesson.Gear;
@@ -98,7 +99,7 @@ namespace Garden
             if (!focused) input.ForgetGesture();
         }
 
-        Rect IndexRow(int i) => new Rect(255,208+53*i,930,47);
+        Rect IndexRow(int i) => new Rect(255,208+48*i,930,43);
         Rect Dot(int i) => new Rect(370+50*i,673,44,44);
         bool Tapped(Rect rect) => input.Tap && rect.Contains(input.Position) && rect.Contains(input.Down);
 
@@ -250,6 +251,9 @@ namespace Garden
                 case Lesson.Chest:
                     if (page==0) return ("Выбери один из трёх предметов.","Сравни свойства и примерь вещи на картах. Примерка ничего не меняет и не тратит попытку.");
                     return ("Проверь шанс и подтверди выбор.","Процент под вещью показывает шанс её забрать. При неудаче получишь "+c.chest.compensation+" пыли. Второй попытки нет.");
+                case Lesson.Event:
+                    if (page==0) return ("Сравни цену, успех и провал.","Процент показывает шанс на успех. В примере за попытку ты отдаёшь здоровье генерала, а ожерелье получишь только при успехе.");
+                    return ("Потеряешь указанную цену даже при неудаче.","Если сделка не подходит, можно уйти. Ничего не потеряешь, но и награды не получишь.");
                 case Lesson.Results:
                     if (page==0) return ("Опыт за победы сохранён.","Даже при поражении ты получаешь опыт за пройденные бои. На шкале видно, сколько осталось до открытия.");
                     return ("Ищи открытые вещи в лавке.","Они доступны со следующего забега. Основы карт снова начнут с первого уровня.");
@@ -295,6 +299,10 @@ namespace Garden
                     break;
                 case Lesson.Camp:
                     if (!inventory && run.Phase==Phase.Camp) { Cue(450,762,540,"Выбери отдых или карту для улучшения"); return; }
+                    break;
+                case Lesson.Event:
+                    if (!inventory && run.Phase==Phase.Event)
+                    { Cue(470,840,500,"Сравни условия ответов или уйди без потерь"); return; }
                     break;
             }
             cue=null;

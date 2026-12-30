@@ -2,7 +2,7 @@ using System;
 
 namespace Garden
 {
-    public enum Lesson { Map, Gear, Spell, Battle, Shop, Rare, Camp, Results, Druid, Chest }
+    public enum Lesson { Map, Gear, Spell, Battle, Shop, Rare, Camp, Results, Druid, Chest, Event }
 
     // При первом чтении посещённые страницы всегда образуют непрерывный отрезок от нуля.
     [Serializable]
@@ -13,7 +13,8 @@ namespace Garden
         public bool done;
         [NonSerialized] int pages;
 
-        public static int Count(Lesson lesson) => lesson == Lesson.Camp || lesson==Lesson.Results || lesson==Lesson.Druid || lesson==Lesson.Chest ? 2 : 3;
+        public static int Count(Lesson lesson) => lesson == Lesson.Camp || lesson==Lesson.Results ||
+            lesson==Lesson.Druid || lesson==Lesson.Chest || lesson==Lesson.Event ? 2 : 3;
 
         public static GuideProgress Restore(Lesson lesson, int revision, GuideProgress saved)
         {

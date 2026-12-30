@@ -3,6 +3,12 @@ const slot = (id, x, y, rotation = 0) => ({ id, x, y, rotation });
 const ranks = { height: 4, length: 3, melee: [1,2], ranged: [2,3], support: [2,3], wall: [1] };
 const weapons = ['sword','bow','staff'];
 const bastion = [slot('R01',0,1),slot('R07',2,0),slot('R09',0,5)];
+// Цена списывается до броска. Оба исхода содержат только изменения после оплаты.
+const outcome = changes => ({ dust: 0, hp: 0, refresh: 0, expand: false, prize: '', ...changes });
+function answer(cost, success, failure) {
+  return { dust: 0, hp: 0, sacrifice: '', count: cost.sacrifice ? 1 : 0, chance: 100,
+    ...cost, success: outcome(success), failure: outcome(failure) };
+}
 module.exports = {
   board: {
     standard: ranks, tutorial: ranks,
@@ -76,6 +82,86 @@ module.exports = {
     ],
   },
   shop: { prices: [4, 6, 8, 10, 15], refresh: 2 },
+  events: [
+    { id: 'bell', title: 'Колокол без языка',
+      story: 'В колоколе на ветке вместо языка качается тонкая цепочка. Старуха у корней шепчет, что за звон придётся отдать что-то дорогое.',
+      answers: [
+        answer({ sacrifice: 'commonNecklace' }, { prize: 'rareNecklace' }),
+        answer({ hp: 4, chance: 35 }, { prize: 'epicNecklace' }),
+      ] },
+    { id: 'mill', title: 'Мельница пыльцы',
+      story: 'Крылья мельницы со скрежетом перемалывают старое железо. Из жёлтой пыльцы под жерновами торчит рукоять нового клинка.',
+      answers: [
+        answer({ sacrifice: 'commonWeapon' }, { dust: 4 }),
+        answer({ sacrifice: 'uncommonWeapon', chance: 60 }, { prize: 'rareSameWeapon' }, { dust: 1 }),
+      ] },
+    { id: 'garden', title: 'Оранжерея в долг',
+      story: 'Под запотевшим стеклом зреют стручки в стальной чешуе. Садовник протягивает иглу и просит несколько капель крови для полива.',
+      answers: [
+        answer({ hp: 3 }, { dust: 4 }),
+        answer({ hp: 6, chance: 40 }, { prize: 'epicArmor' }, { prize: 'uncommonArmor' }),
+      ] },
+    { id: 'binder', title: 'Стол переплётчика',
+      story: 'На столе лежит книга с корешком шире обложки. Переплётчик распарывает шов, и между страницами открывается ещё один сад.',
+      answers: [
+        answer({ dust: 6 }, { expand: true }),
+        answer({ dust: 2, chance: 35 }, { expand: true }),
+      ] },
+    { id: 'pharmacy', title: 'Аптека лунника',
+      story: 'На всех склянках стоит вчерашняя дата. Аптекарь встряхивает самую дешёвую, и на дне просыпается что-то зубастое.',
+      answers: [
+        answer({ dust: 4 }, { hp: 8 }),
+        answer({ dust: 1, chance: 70 }, { hp: 10 }, { hp: -3 }),
+      ] },
+    { id: 'scrolls', title: 'Сушильня свитков',
+      story: 'На бельевых верёвках сохнут заклинания погибшего каравана. С каждым порывом ветра буквы перелетают с листа на лист.',
+      answers: [
+        answer({ sacrifice: 'commonScroll', count: 2 }, { prize: 'rareScroll' }),
+        answer({ sacrifice: 'commonScroll', chance: 30 }, { prize: 'epicScroll' }, { dust: 1 }),
+      ] },
+    { id: 'graft', title: 'Прививка',
+      story: 'Два молодых дерева срослись у самых корней. В щель между стволами медленно уходит ржавая кольчуга.',
+      answers: [
+        answer({ dust: 3, hp: 4 }, { prize: 'rareArmor' }),
+        answer({ sacrifice: 'uncommonArmor', chance: 50 }, { prize: 'epicArmor' }),
+      ] },
+    { id: 'glass', title: 'Витраж смотрителя',
+      story: 'Куда бы вы ни шагнули, глаза смотрителя на витраже следят за вами. Один хрустальный зрачок едва держится в свинцовой оправе.',
+      answers: [
+        answer({ dust: 6 }, { prize: 'crystal' }),
+        answer({ hp: 4, chance: 50 }, { prize: 'rareCrystal' }, { prize: 'commonScroll' }),
+      ] },
+    { id: 'nest', title: 'Гнездо разведчика',
+      story: 'Из брошенного колчана высоко в терновнике торчат пёстрые перья. В глубине гнезда тихо поёт натянутая тетива.',
+      answers: [
+        answer({ hp: 2 }, { prize: 'uncommonRanged' }),
+        answer({ dust: 3, chance: 45 }, { prize: 'rareBow' }, { dust: 1 }),
+      ] },
+    { id: 'clock', title: 'Часовщик улья',
+      story: 'Латунные пчёлы зовут переждать бурю под сводами улья. Часовщик уже переводит стрелки на вывеске следующей лавки.',
+      answers: [
+        answer({}, { hp: 6, refresh: -1 }),
+        answer({ hp: 4 }, { refresh: 2 }),
+      ] },
+    { id: 'tailor', title: 'Каменный портной',
+      story: 'На груди манекена остался шов в форме ладони. Каменный портной прикладывает к нему мерку и предлагает выпустить запас ткани.',
+      answers: [
+        answer({ sacrifice: 'commonArmor' }, { expand: true }),
+        answer({ hp: 5, chance: 50 }, { expand: true }, { hp: 2 }),
+      ] },
+    { id: 'market', title: 'Рынок теней',
+      story: 'Под чёрным навесом торговец меняет сталь на чернила. Его тень за спиной ведёт обратную торговлю.',
+      answers: [
+        answer({ sacrifice: 'rareGear' }, { prize: 'rareMagic' }),
+        answer({ sacrifice: 'rareMagic', chance: 30 }, { prize: 'epicWeapon' }, { prize: 'rareWeapon' }),
+      ] },
+    { id: 'roots', title: 'Развилка корней',
+      story: 'В развилке корней блестит капля росы, а рядом золотится горстка пыли. При первом прикосновении корни начнут смыкаться.',
+      answers: [
+        answer({}, { dust: 1 }),
+        answer({}, { hp: 2 }),
+      ] },
+  ],
   shapes: [
     { id: 'armor', w: 3, h: 3, icon: 0 }, { id: 'sword', w: 2, h: 4, icon: 1 },
     { id: 'bow', w: 2, h: 4, icon: 2 }, { id: 'staff', w: 2, h: 4, icon: 3 },

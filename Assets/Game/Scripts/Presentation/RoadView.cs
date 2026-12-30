@@ -206,7 +206,14 @@ namespace Garden
             if (run.Path.Generated)
             {
                 Box(48,699,276,89,Cream,Sepia,1);
-                Text(64,706,244,74,"Сундук даёт одну попытку. Вместо событий пока проходят обычные бои.",17,Sepia,true);
+                if (run.ShopEffect==0)
+                    Text(64,706,244,74,"Ларец — одна попытка. Маска — сделка без боя. Можно уйти.",17,Sepia,true);
+                else
+                {
+                    Sign("event",new Vector2(78,743),0.85f,Sepia);
+                    Text(103,705,212,76,"Следующая лавка:\n"+(run.ShopEffect<0?"без обновлений":
+                        "бесплатных обновлений: "+run.ShopEffect),17,Sepia,true);
+                }
             }
 
             Button(1091,46,298,54,folded?"Легенда   +":"Легенда   −",()=>folded=!folded);
@@ -247,8 +254,9 @@ namespace Garden
             Text(1102,482,276,46,Room(focus.Kind),28,Gold,true);
             var encounter=c.encounters.FirstOrDefault(e=>e.room==focus.Encounter);
             string info=focus.Kind=="chest" ? "Одна попытка   ·   без боя\n"+string.Join(" / ",c.chest.options.Select(o=>o.chance+"%"))+
-                "\nПри неудаче +"+c.chest.compensation+" пыли" : encounter==null?"Отдых или расширение сетки карты":(
-                (focus.Encounter!=focus.Kind?"Пока здесь обычный бой\n":"")+
+                "\nПри неудаче +"+c.chest.compensation+" пыли" : focus.Kind=="event"?
+                (focus.Meeting?.Spec.title??"Сделка без боя и лавки\nМожно уйти без потерь"):
+                encounter==null?"Отдых или расширение сетки карты":(
                 "Мощность  "+Math.Round(c.power.At(focus.Depth,run.Length),MidpointRounding.AwayFromZero)+"%\n"+
                 encounter.dust+" пыли   ·   "+encounter.xp+" опыта");
             Text(1110,534,260,97,info,19,Paper);

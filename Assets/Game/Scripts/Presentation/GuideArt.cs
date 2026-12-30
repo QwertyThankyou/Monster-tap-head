@@ -17,6 +17,7 @@ namespace Garden
                 case Lesson.Shop: ShopPicture(page); break;
                 case Lesson.Rare: RarePicture(page); break;
                 case Lesson.Camp: CampPicture(page); break;
+                case Lesson.Event: EventPicture(page); break;
                 case Lesson.Chest:
                     for(int i=0;i<c.chest.options.Length;i++)
                     {
@@ -47,6 +48,21 @@ namespace Garden
                     Caption(195,491,490,page==0?"Живица + оружие":"Душа исцеления → раненый союзник");
                     break;
             }
+        }
+
+        void EventPicture(int page)
+        {
+            var bell=c.events.First(e=>e.id=="bell");
+            var chain=bell.answers.First(a=>a.success.prize=="epicNecklace");
+            Text(175,241,530,47,bell.title,26,Paper,true);
+            Box(242,303,457,179,Ink,page==0?Gold:Edge,2,12);
+            Text(255,310,431,42,"Потянуть за цепь",24,Paper,true);
+            Text(265,355,410,36,$"Цена: −{chain.hp} здоровья генерала",21,Gold,true,true);
+            Text(265,393,410,36,$"Успех ({chain.chance}%): + эпическое ожерелье",21,Mint,true,true);
+            Text(265,431,410,36,"Провал: без награды",21,Paper,true,true);
+            Caption(242,515,457,"Уйти без потерь и награды",page==1);
+            float y=page==0?393:540;
+            Arrow(175,y,231,y);
         }
 
         void Arrow(float x,float y,float endX,float endY)

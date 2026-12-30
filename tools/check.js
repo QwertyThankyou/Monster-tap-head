@@ -2,7 +2,34 @@ const assert = require('node:assert/strict');
 const c = require('../src/config');
 const { generate, rarityFor, encounter, poisonTick } = require('./preview');
 
+function validateEvents(events) {
+  assert.deepEqual(events.map(e => e.id), [
+    'bell','mill','garden','binder','pharmacy','scrolls','graft','glass','nest','clock','tailor','market','roots',
+  ]);
+  const sacrifices = new Set(['','commonNecklace','commonWeapon','uncommonWeapon','commonScroll',
+    'uncommonArmor','commonArmor','rareGear','rareMagic']);
+  const prizes = new Set(['','rareNecklace','epicNecklace','rareSameWeapon','epicArmor','uncommonArmor',
+    'rareScroll','epicScroll','rareArmor','crystal','rareCrystal','commonScroll','uncommonRanged',
+    'rareBow','rareMagic','epicWeapon','rareWeapon']);
+  const int = n => Number.isInteger(n) && n >= -2147483648 && n <= 2147483647;
+  for (const { id, title, story, answers } of events) {
+    assert(typeof title === 'string' && title.trim(), id);
+    assert(typeof story === 'string' && /^[^.!?]+[.!?]\s+[^.!?]+[.!?]$/u.test(story), id);
+    assert(Array.isArray(answers) && answers.length === 2, id);
+    for (const a of answers) {
+      assert([a.dust, a.hp, a.count].every(n => int(n) && n >= 0), id);
+      assert(sacrifices.has(a.sacrifice) && (a.count > 0) === Boolean(a.sacrifice), id);
+      assert(int(a.chance) && a.chance > 0 && a.chance <= 100, id);
+      for (const result of [a.success, a.failure]) {
+        assert(result && [result.dust, result.hp, result.refresh].every(int), id);
+        assert(result.refresh >= -1 && typeof result.expand === 'boolean' && prizes.has(result.prize), id);
+      }
+    }
+  }
+}
+
 function validate() {
+  validateEvents(c.events);
   const positive = n => Number.isSafeInteger(n) && n > 0;
   assert(c.turn.actions === 2 && c.turn.playerStarts, 'Для первого прототипа доступен только план Б');
   assert(c.board.creaturesPerCell === 1 && c.spell.crystalSlots === 1, 'Поддерживается одна фигура на клетку и один кристалл на заклинание');

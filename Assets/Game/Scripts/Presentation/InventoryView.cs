@@ -187,8 +187,9 @@ namespace Garden
             if (sample) Button(960,17,210,49,"К сборкам",()=>{CancelDrag(); menu=shelf=true;});
             Tile(items,13,new Rect(656,12,60,60));
             Text(723,14,254,56,"Пыль  " + run.Dust + (Market ? "   (+" + run.Earned + " за бой)" : ""),21,Gold,true,true);
-            if (Market) Button(974,17,195,49,"Обновить  ·  " + c.shop.refresh,
-                run.Dust >= c.shop.refresh ? (Action)run.RefreshShop : null);
+            if (Market) Button(974,17,195,49,run.ShopEffect<0?"Запрет обновлений":
+                run.ShopEffect>0?"Бесплатно ×"+run.ShopEffect:"Обновить  ·  "+c.shop.refresh,
+                run.CanRefresh ? (Action)run.RefreshShop : null);
             Button(1190,17,220,49,Market ? (run.Depth+1 == run.Length ? "Завершить" : "Дальше") : "Готово",
                 ()=>{CancelDrag(); notice=null; inventory=false; if(Market) run.Continue();},true);
         }

@@ -4,9 +4,9 @@ using System.Linq;
 
 namespace Garden
 {
-    public enum Phase { Map, Prepare, Battle, Reward, Chest, Camp, Victory, Defeat }
+    public enum Phase { Map, Prepare, Battle, Reward, Chest, Event, Camp, Victory, Defeat }
 
-    public class Expedition
+    public partial class Expedition
     {
         public readonly Config C;
         public readonly List<Card> Cards = new List<Card>();
@@ -75,6 +75,12 @@ namespace Garden
             if (Phase!=Phase.Map || node==null || !Path.Choices.Contains(node)) return;
             entered=node;
             string room=node.Encounter;
+            if (room=="event")
+            {
+                node.Meeting=ChooseMeeting();
+                Phase=Phase.Event;
+                return;
+            }
             if (room=="chest")
             {
                 if (node.Treasure==null) node.Treasure=new Chest(C.chest,loot,rng,SchoolLevel);
@@ -169,10 +175,13 @@ namespace Garden
             return true;
         }
 
+        public bool CanRefresh => Phase==Phase.Reward && (ShopEffect>0 || ShopEffect==0 && Dust>=C.shop.refresh);
+
         public void RefreshShop()
         {
-            if (Phase != Phase.Reward || Dust < C.shop.refresh) return;
-            Dust -= C.shop.refresh;
+            if (!CanRefresh) return;
+            if (ShopEffect>0) ShopEffect--;
+            else Dust -= C.shop.refresh;
             Restock();
         }
 
@@ -187,7 +196,8 @@ namespace Garden
 
         public void Continue()
         {
-            if (Phase!=Phase.Reward && Treasure?.Resolved!=true) return;
+            if (Phase==Phase.Reward) ShopEffect=0;
+            else if (Treasure?.Resolved!=true && Meeting?.Resolved!=true) return;
             Advance();
         }
 

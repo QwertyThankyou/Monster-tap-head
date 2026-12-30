@@ -32,7 +32,7 @@ class PrototypeTests
             book.page=total;
             Check(GuideProgress.Restore(key,1,book).page==0, "guide invalid page");
         }
-        Check(pages==26, "guide content");
+        Check(pages==28 && GuideProgress.Count(Lesson.Event)==2, "guide content");
     }
 
     static void Main()
@@ -41,6 +41,7 @@ class PrototypeTests
         Reading();
         Roads(c);
         Chests(c);
+        Events(c);
         Profiles(c);
         Stock(c);
         Expanded(c);
@@ -595,14 +596,13 @@ class PrototypeTests
         return run.Phase==Phase.Victory;
     }
 
-    sealed class ChestRandom : Random
+    sealed class PercentRandom : Random
     {
         public int Value,Calls;
-        public ChestRandom(int seed):base(seed) {}
+        public PercentRandom(int seed):base(seed) {}
         public override int Next(int min,int max)
         {
-            if(Value==0) return base.Next(min,max);
-            Check(min==1 && max==101,"chest roll range");
+            if(Value==0 || min!=1 || max!=101) return base.Next(min,max);
             Calls++;
             return Value;
         }
@@ -615,7 +615,7 @@ class PrototypeTests
         for(int pick=0;pick<chances.Length;pick++)
         for(int roll=1;roll<=100;roll++)
         {
-            var rng=new ChestRandom(pick*100+roll);
+            var rng=new PercentRandom(pick*100+roll);
             var school=c.schools[roll%2];
             var profile=new Profile{keeperXp=roll%4<2?0:5500,druidXp=roll%4<2?0:5500,druidUnlocked=true};
             var run=new Expedition(c,false,rng,school,profile);
@@ -626,6 +626,7 @@ class PrototypeTests
                 var path=road.PathsTo(goal,road.Reachable());
                 run.Enter(road.Choices.First(path.Contains));
                 if(run.Phase==Phase.Camp) run.Camp(null);
+                else if(run.Phase==Phase.Event) LeaveEvent(run);
                 else { run.Begin(); run.Fight.Boss.Hp=0; run.Finish(); run.Continue(); }
             }
             int dust=run.Dust,xp=run.Score.Experience,health=run.Health;
@@ -672,6 +673,270 @@ class PrototypeTests
         }
         Check(successes.SequenceEqual(chances),"exact odds");
         Console.WriteLine("Chest OK: "+string.Join("/",successes)+" successes per 100");
+    }
+
+    static void LeaveEvent(Expedition run)
+    {
+        Check(run.Phase==Phase.Event && run.Meeting.Choices.Last().Index==-1 &&
+            run.Accept(run.Meeting.Choices.Last(),new Item[0],null),"leave event");
+        run.Continue();
+    }
+
+    static void WinRoom(Expedition run,int hp)
+    {
+        run.Choose("normal");
+        run.Begin();
+        run.Fight.Hero.Hp=hp;
+        run.Fight.Boss.Hp=0;
+        run.Finish();
+        Check(run.Phase==Phase.Reward,"shop after fight");
+    }
+
+    static Expedition EventRoute(Config c,Random random,SchoolSpec school,params string[] rooms)
+    {
+        c.run.route=rooms.Select(room=>new Stage{rooms=new[]{room}}).ToArray();
+        return new Expedition(c,false,random,school,shortRoute:true);
+    }
+
+    static void EventItem(Expedition run,Item item,string expected)
+    {
+        if(expected==null) { Check(item==null,"unexpected event prize"); return; }
+        var loot=new Loot(run.C,new Random(0),run.School);
+        var tier=run.C.rarities[item.Grade].id;
+        var category=item.Spell?.category ?? item.Base.category;
+        Check(tier!="legendary" && loot.Available(tier,item.Spell!=null,run.SchoolLevel).Contains(item.Shape.id) &&
+            (expected==tier+" "+category || expected=="rare magic" && item.Spell!=null && tier=="rare") &&
+            (category!="scroll" || item.Spell.school==run.School.id),"event prize: "+expected);
+    }
+
+    // Проверяем обе стороны порога, включая цену при неудаче и именно показанную награду.
+    static void EventCase(Config c,string id,int index,int hp,int dust,string prize=null,
+        int chance=100,int failHp=0,int failDust=0,string consolation=null,params string[] cost)
+    {
+        foreach(var school in c.schools)
+        foreach(int roll in chance==100 ? new[]{100} : new[]{chance,chance+1})
+        {
+            string label=id+" / "+index+" / "+school.id+" / "+roll;
+            var rng=new PercentRandom(13+roll);
+            var run=EventRoute(c,rng,school,"normal","event","camp","normal","normal");
+            WinRoom(run,run.Health-12);
+            run.Continue();
+            var loot=new Loot(c,new Random(5),school);
+            run.Bag.Clear();
+            var paid=cost.Select(key=>loot.Make(key=="scroll"?school.scroll:key,0)).ToArray();
+            run.Bag.AddRange(paid);
+            if(id=="mill") run.Bag.AddRange(new[]{"U01","U02","U03","C03"}.Select(loot.Named));
+            if(id=="bell") run.Bag.AddRange(new[]{"C09","U11","R11"}.Select(loot.Named));
+            var bag=run.Bag.ToArray();
+            int before=run.Health,money=run.Dust,xp=run.Score.Experience;
+            var cores=run.Cards.Select(a=>a.Core).ToArray();
+            var growth=cores.Select(core=>core.Experience).ToArray();
+            var battle=run.Fight;
+            var node=run.Path.Choices.Single();
+            rng.Value=roll;
+            run.Enter(node);
+            var m=run.Meeting;
+            Check(run.Phase==Phase.Event && m==node.Meeting && m.Spec.id==id &&
+                !string.IsNullOrWhiteSpace(m.Spec.title) && !string.IsNullOrWhiteSpace(m.Spec.story) &&
+                m.Choices.Last().Index==-1 && m.Choices.All(d=>!string.IsNullOrWhiteSpace(d.Text)),label+" scene");
+            run.Continue();
+            run.Enter(node);
+            run.Begin();
+            Check(run.Phase==Phase.Event && run.Meeting==m && !m.Resolved && !run.CanEdit &&
+                run.Fight==battle && run.Treasure==null && !node.Cleared,label+" pending");
+            if(id=="mill")
+            {
+                var variants=m.Choices.Where(d=>d.Index==1).ToArray();
+                Check(variants.Length==3 && variants.All(d=>d.Items.Length>0 &&
+                    d.Items.All(i=>i.Grade==1 && i.Base.attack==d.Prize.Base.attack)) &&
+                    variants.Select(d=>d.Prize.Base.attack).Distinct().Count()==3,label+" mill roles");
+            }
+            if(id=="bell")
+                Check(m.Choices.Single(d=>d.Index==0).Items.Length==bag.Count(i=>i.Grade<=1),label+" necklace tiers");
+            var deal=m.Choices.Single(d=>d.Index==index && (paid.Length==0 || d.Items.Contains(paid[0])));
+            Check(string.IsNullOrEmpty(deal.Reason) && deal.Chance==chance && deal.Count==paid.Length &&
+                paid.All(i=>deal.Items.Contains(i)) && deal.Items.All(run.Bag.Contains),label+" price");
+            EventItem(run,deal.Prize,prize);
+            EventItem(run,deal.Consolation,consolation);
+            if(id=="glass" && index==0) Check(deal.Prize.Shape.id=="crystal_target",label+" target");
+            if(id=="nest") Check(deal.Prize.Base.id=="bow",label+" ranged");
+            bool upgrade=index>=0 && (id=="binder" || id=="tailor");
+            var card=upgrade?run.Cards.Last(a=>id=="binder" || !a.Spell):null;
+            if(upgrade)
+            {
+                Check(new HashSet<Card>(deal.Cards).SetEquals(run.Cards.Where(a=>id=="binder" || !a.Spell)) &&
+                    !run.Accept(deal,paid,null) && !run.Accept(deal,paid,new Card(c,false)),label+" card required");
+                if(id=="tailor") Check(!run.Accept(deal,paid,run.Cards.Last(a=>a.Spell)),label+" creatures only");
+            }
+            else Check(deal.Cards.Length==0,label+" no card");
+            if(paid.Length>0)
+            {
+                var fake=(Item[])paid.Clone();
+                fake[0]=paid[0].At(0,0,0);
+                Check(!run.Accept(deal,new Item[0],card) && !run.Accept(deal,fake,card),label+" real sacrifice");
+                if(paid.Length==2) Check(!run.Accept(deal,new[]{paid[0],paid[0]},card),label+" distinct items");
+                if(id=="mill" && index==1)
+                    Check(!run.Accept(deal,new[]{bag.First(i=>i.Grade==1 && i.Base.id!=paid[0].Base.id)},card),label+" wrong role");
+            }
+            Check(!m.Resolved && rng.Calls==0 && run.Bag.SequenceEqual(bag) && run.Health==before &&
+                run.Dust==money && run.Cards.All(a=>a.Side==7),label+" no early payment");
+            Check(run.Accept(deal,paid,card) && m.Resolved && !string.IsNullOrWhiteSpace(m.Result) &&
+                !run.Accept(deal,paid,card) && !run.Accept(m.Choices.Last(),new Item[0],null),label+" one deal");
+            bool won=roll<=chance;
+            var reward=won?deal.Prize:deal.Consolation;
+            var expected=bag.Except(paid).ToList();
+            if(reward!=null) expected.Add(reward);
+            var result=m.Result;
+            run.Continue();
+            run.Continue();
+            run.Enter(node);
+            Check(run.Phase==Phase.Map && run.Depth==node.Depth+1 && node.Cleared && node.Meeting==m &&
+                m.Result==result && m.Reward==reward && !run.Accept(deal,paid,card),label+" stored outcome");
+            Check(rng.Calls==(chance==100?0:1) && (chance==100 || m.Roll==roll && m.Won==won) &&
+                run.Health==before+(won?hp:failHp) && run.Dust==money+(won?dust:failDust) &&
+                run.Bag.Count==expected.Count && expected.All(run.Bag.Contains),label+" settlement");
+            Check(run.Score.Experience==xp && cores.SequenceEqual(run.Cards.Select(a=>a.Core)) &&
+                growth.SequenceEqual(cores.Select(core=>core.Experience)) &&
+                run.Cards.All(a=>a.Side==(a==card && won?9:7)),label+" progression");
+            int effect=id=="clock"?(index==0?-1:2):0;
+            Check(run.ShopEffect==effect,label+" deferred effect");
+            if(effect==0) continue;
+            rng.Value=0;
+            run.Choose("camp");
+            run.Camp(null);
+            Check(run.ShopEffect==effect,label+" across camp");
+            WinRoom(run,run.Health);
+            int balance=run.Dust;
+            var stock=run.GearOffer.ToArray();
+            var spells=run.SpellOffer.ToArray();
+            run.RefreshShop();
+            Check(run.Dust==balance && stock.SequenceEqual(run.GearOffer)==(effect<0) &&
+                spells.SequenceEqual(run.SpellOffer)==(effect<0),label+" first refresh");
+            if(effect>0 && school==c.schools[0])
+            {
+                Check(run.ShopEffect==1,label+" one left");
+                run.RefreshShop();
+                Check(run.ShopEffect==0 && run.Dust==balance,label+" second free");
+                run.RefreshShop();
+                Check(run.Dust==balance-c.shop.refresh,label+" third paid");
+            }
+            run.Continue();
+            Check(run.ShopEffect==0,label+" expires on exit");
+            WinRoom(run,run.Health);
+            balance=run.Dust;
+            run.RefreshShop();
+            Check(run.Dust==balance-c.shop.refresh,label+" next shop normal");
+        }
+    }
+
+    static void Events(Config c)
+    {
+        var route=c.run.route;
+        var catalog=c.events;
+        try
+        {
+            foreach(string id in new[]{"bell","mill","garden","binder","pharmacy","scrolls","graft",
+                "glass","nest","clock","tailor","market","roots"})
+            {
+                c.events=catalog.Where(e=>e.id==id || e.id=="roots").ToArray();
+                switch(id)
+                {
+                    case "bell":
+                        EventCase(c,id,0,0,0,"rare necklace",cost:new[]{"U11"});
+                        EventCase(c,id,1,-4,0,"epic necklace",35,-4); break;
+                    case "mill":
+                        EventCase(c,id,0,0,4,cost:new[]{"C03"});
+                        EventCase(c,id,1,0,0,"rare weapon",60,0,1,cost:new[]{"U02"}); break;
+                    case "garden":
+                        EventCase(c,id,0,-3,4);
+                        EventCase(c,id,1,-6,0,"epic armor",40,-6,0,"uncommon armor"); break;
+                    case "binder":
+                        EventCase(c,id,0,0,-6);
+                        EventCase(c,id,1,0,-2,null,35,0,-2); break;
+                    case "pharmacy":
+                        EventCase(c,id,0,8,-4);
+                        EventCase(c,id,1,10,-1,null,70,-3,-1); break;
+                    case "scrolls":
+                        EventCase(c,id,0,0,0,"rare scroll",cost:new[]{"scroll","scroll"});
+                        EventCase(c,id,1,0,0,"epic scroll",30,0,1,cost:new[]{"scroll"}); break;
+                    case "graft":
+                        EventCase(c,id,0,-4,-3,"rare armor");
+                        EventCase(c,id,1,0,0,"epic armor",50,cost:new[]{"U07"}); break;
+                    case "glass":
+                        EventCase(c,id,0,0,-6,"rare crystal");
+                        EventCase(c,id,1,-4,0,"rare crystal",50,-4,0,"common scroll"); break;
+                    case "nest":
+                        EventCase(c,id,0,-2,0,"uncommon weapon");
+                        EventCase(c,id,1,0,-3,"rare weapon",45,0,-2); break;
+                    case "clock":
+                        EventCase(c,id,0,6,0);
+                        EventCase(c,id,1,-4,0); break;
+                    case "tailor":
+                        EventCase(c,id,0,0,0,cost:new[]{"C05"});
+                        EventCase(c,id,1,-5,0,null,50,-3); break;
+                    case "market":
+                        EventCase(c,id,0,0,0,"rare magic",cost:new[]{"R05"});
+                        EventCase(c,id,1,0,0,"epic weapon",30,0,0,"rare weapon","crystal_target"); break;
+                    case "roots":
+                        EventCase(c,id,0,0,1);
+                        EventCase(c,id,1,2,0); break;
+                }
+            }
+            EventLimits(c,catalog);
+        }
+        finally { c.run.route=route; c.events=catalog; }
+        Console.WriteLine("Events OK: 12 meetings and fallback, both schools, risk boundaries and shops");
+    }
+
+    static void EventLimits(Config c,EventSpec[] catalog)
+    {
+        foreach(string id in new[]{"garden","pharmacy","bell","nest","scrolls","binder","clock","mill","tailor"})
+        {
+            c.events=catalog.Where(e=>e.id==id || e.id=="roots").ToArray();
+            var run=EventRoute(c,new Random(42),c.schools[0],"normal","event","event");
+            int health=id=="pharmacy"?3:id=="garden"?4:id=="bell"?5:c.run.health-1;
+            WinRoom(run,health);
+            run.Continue();
+            run.Bag.Clear();
+            if(id=="nest")
+            {
+                // Без начального боя нет пыли для второго ответа.
+                run=EventRoute(c,new Random(43),run.School,"event","event");
+                health=run.Health;
+            }
+            if(id=="scrolls") run.Bag.Add(new Loot(c,new Random(1)).Make(run.School.scroll,0));
+            if(id=="binder" || id=="tailor")
+                foreach(var a in run.Cards.Where(a=>id=="binder" || !a.Spell)) a.Side=c.inventory.upgraded;
+            int dust=run.Dust;
+            var bag=run.Bag.ToArray();
+            run.Choose("event");
+            bool fallback=id=="clock" || id=="mill" || id=="binder" || id=="tailor";
+            Check(run.Meeting.Spec.id==(fallback?"roots":id),id+" eligibility");
+            if(!fallback)
+            {
+                var blocked=run.Meeting.Choices.Single(d=>d.Index==(id=="bell" || id=="scrolls"?0:1));
+                Check(!string.IsNullOrWhiteSpace(blocked.Reason) &&
+                    !run.Accept(blocked,new Item[0],null) && !run.Meeting.Resolved,id+" disabled reason");
+            }
+            var first=run.Meeting;
+            LeaveEvent(run);
+            Check(first.Resolved && first.Reward==null && run.Health==health && run.Dust==dust &&
+                run.ShopEffect==0 && bag.SequenceEqual(run.Bag),id+" decline");
+            if(fallback) continue;
+            run.Choose("event");
+            Check(run.Meeting.Spec.id=="roots" && run.Meeting!=first,id+" no repeat after leaving");
+            LeaveEvent(run);
+        }
+        c.events=catalog.Where(e=>e.id=="pharmacy" || e.id=="roots").ToArray();
+        var heal=EventRoute(c,new Random(17),c.schools[0],"normal","event","event");
+        WinRoom(heal,c.run.health-1);
+        heal.Continue();
+        heal.Choose("event");
+        Check(heal.Accept(heal.Meeting.Choices.Single(d=>d.Index==0),new Item[0],null) &&
+            heal.Health==c.run.health,"healing cap");
+        heal.Continue();
+        heal.Choose("event");
+        Check(heal.Meeting.Spec.id=="roots","no repeat after payment");
     }
 
     static void Roads(Config c)
@@ -740,6 +1005,7 @@ class PrototypeTests
                     Check(run.Claim(run.Treasure.Items[0]),"road claim");
                     run.Continue();
                 }
+                else if(chosen.Kind=="event") LeaveEvent(run);
                 else if(chosen.Kind=="camp") run.Camp(null);
                 else
                 {

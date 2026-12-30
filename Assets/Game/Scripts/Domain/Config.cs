@@ -19,6 +19,7 @@ namespace Garden
         public GridSpec inventory;
         public ShopSpec shop;
         public ChestSpec chest;
+        public EventSpec[] events;
         public BastionSpec bastion;
         public EquipmentSpec[] equipment;
         public Preset[] presets;
@@ -36,6 +37,24 @@ namespace Garden
         public Strategy[] strategies;
         public Encounter[] encounters;
         public Poison poison;
+    }
+
+    [Serializable] public class EventSpec
+    {
+        public string id, title, story;
+        public EventAnswer[] answers;
+    }
+    [Serializable] public class EventAnswer
+    {
+        public int dust, hp, count, chance;
+        public string sacrifice;
+        public EventOutcome success, failure;
+    }
+    [Serializable] public class EventOutcome
+    {
+        public int dust, hp, refresh;
+        public bool expand;
+        public string prize;
     }
 
     [Serializable] public class BastionSpec

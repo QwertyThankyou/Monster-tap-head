@@ -9,6 +9,27 @@ namespace Garden
 {
     public partial class GardenGame
     {
+        void ReachFirstEvent()
+        {
+            var goal=run.Path.Rows.SelectMany(row=>row).First(n=>n.Kind=="event");
+            var path=run.Path.PathsTo(goal,run.Path.Reachable());
+            while (run.Phase==Phase.Map)
+            {
+                run.Enter(run.Path.Choices.First(path.Contains));
+                if (run.Phase==Phase.Event) return;
+                if (run.Phase==Phase.Camp) { run.Camp(null); continue; }
+                if (run.Phase==Phase.Chest) run.Claim(run.Treasure.Items[0]);
+                else
+                {
+                    run.Begin();
+                    F.Boss.Hp=0;
+                    run.Finish();
+                }
+                run.Continue();
+            }
+            throw new Exception("Не удалось войти в событие");
+        }
+
 #if UNITY_EDITOR
         public void CheckRun()
         {
@@ -25,6 +46,20 @@ namespace Garden
             lesson=null;
             CheckGuide();
             if (Reading) throw new Exception("Повтор первого чтения");
+            ReachFirstEvent();
+            CheckGuide();
+            if (lesson!=Lesson.Event || Book.Finish() || !Book.Visit(1) || !Book.Finish())
+                throw new Exception("Первое чтение события");
+            lesson=null;
+            var meeting=run.Meeting;
+            eventDeal=meeting.Choices.First(d=>d.Index>=0 && d.Reason=="");
+            var answer=eventDeal;
+            if (!CancelEvent() || eventDeal!=null || meeting.Resolved ||
+                !run.Accept(answer,answer.Items.Take(answer.Count).ToArray(),answer.Cards.FirstOrDefault()) ||
+                run.Accept(meeting.Choices.Last(),Array.Empty<Item>(),null))
+                throw new Exception("Подтверждение события");
+            run.Continue();
+            if (run.Path.Current.Meeting!=meeting || !meeting.Resolved) throw new Exception("Итог события");
             NewGame(false);
             Home();
             if (!parchment || run.Length!=c.run.road.Length || LastScroll<=0) throw new Exception("Карта сада");
@@ -60,6 +95,11 @@ namespace Garden
                     ResetChest();
                     if(!run.Claim(item) || run.Claim(item) || run.Bag.Contains(item)!=chest.Won)
                         throw new Exception("Бросок сундука");
+                    run.Continue();
+                }
+                else if(run.Phase==Phase.Event)
+                {
+                    if (!run.Accept(run.Meeting.Choices.Last(),Array.Empty<Item>(),null)) throw new Exception("Уход");
                     run.Continue();
                 }
                 else if(run.Phase==Phase.Camp) run.Camp(null);
@@ -309,6 +349,27 @@ namespace Garden
             yield return new WaitForSecondsRealtime(0.4f);
             var mouse = input.testMouse = InputSystem.AddDevice<Mouse>();
             var keys = input.testKeyboard = InputSystem.AddDevice<Keyboard>();
+            if (Environment.GetCommandLineArgs().Contains("-event-only"))
+            {
+                yield return Click(mouse,256,626);
+                yield return ReadLesson(mouse,keys,folder,Lesson.Map);
+                ReachFirstEvent();
+                yield return null;
+                yield return ReadLesson(mouse,keys,folder,Lesson.Event);
+                var meeting=run.Meeting;
+                yield return Click(mouse,1000,790);
+                VerifyGuide(eventDeal==meeting.Choices.Last() && !meeting.Resolved,"decline preview");
+                yield return Click(mouse,840,810);
+                VerifyGuide(eventDeal==null && !meeting.Resolved,"cancel decline");
+                yield return Click(mouse,1000,790);
+                yield return Click(mouse,1200,810);
+                VerifyGuide(meeting.Resolved && meeting.Selected.Index==-1,"leave event");
+                yield return Click(mouse,1000,770);
+                VerifyGuide(run.Phase==Phase.Map && run.Path.Current.Meeting==meeting,"event complete");
+                Debug.Log("GARDEN EVENT PASS");
+                Application.Quit();
+                yield break;
+            }
             if (Environment.GetCommandLineArgs().Contains("-road-only"))
             {
                 yield return Click(mouse,256,626);

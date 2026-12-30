@@ -2103,6 +2103,645 @@
     ],
     "refresh": 2
   },
+  "events": [
+    {
+      "id": "bell",
+      "title": "Колокол без языка",
+      "story": "В колоколе на ветке вместо языка качается тонкая цепочка. Старуха у корней шепчет, что за звон придётся отдать что-то дорогое.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "commonNecklace",
+          "count": 1,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareNecklace"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 4,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 35,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "epicNecklace"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "mill",
+      "title": "Мельница пыльцы",
+      "story": "Крылья мельницы со скрежетом перемалывают старое железо. Из жёлтой пыльцы под жерновами торчит рукоять нового клинка.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "commonWeapon",
+          "count": 1,
+          "chance": 100,
+          "success": {
+            "dust": 4,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "uncommonWeapon",
+          "count": 1,
+          "chance": 60,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareSameWeapon"
+          },
+          "failure": {
+            "dust": 1,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "title": "Оранжерея в долг",
+      "story": "Под запотевшим стеклом зреют стручки в стальной чешуе. Садовник протягивает иглу и просит несколько капель крови для полива.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 3,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 4,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 6,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 40,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "epicArmor"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "uncommonArmor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "binder",
+      "title": "Стол переплётчика",
+      "story": "На столе лежит книга с корешком шире обложки. Переплётчик распарывает шов, и между страницами открывается ещё один сад.",
+      "answers": [
+        {
+          "dust": 6,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": true,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 2,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 35,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": true,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "pharmacy",
+      "title": "Аптека лунника",
+      "story": "На всех склянках стоит вчерашняя дата. Аптекарь встряхивает самую дешёвую, и на дне просыпается что-то зубастое.",
+      "answers": [
+        {
+          "dust": 4,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 8,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 1,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 70,
+          "success": {
+            "dust": 0,
+            "hp": 10,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": -3,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "scrolls",
+      "title": "Сушильня свитков",
+      "story": "На бельевых верёвках сохнут заклинания погибшего каравана. С каждым порывом ветра буквы перелетают с листа на лист.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "commonScroll",
+          "count": 2,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareScroll"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "commonScroll",
+          "count": 1,
+          "chance": 30,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "epicScroll"
+          },
+          "failure": {
+            "dust": 1,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "graft",
+      "title": "Прививка",
+      "story": "Два молодых дерева срослись у самых корней. В щель между стволами медленно уходит ржавая кольчуга.",
+      "answers": [
+        {
+          "dust": 3,
+          "hp": 4,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareArmor"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "uncommonArmor",
+          "count": 1,
+          "chance": 50,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "epicArmor"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "glass",
+      "title": "Витраж смотрителя",
+      "story": "Куда бы вы ни шагнули, глаза смотрителя на витраже следят за вами. Один хрустальный зрачок едва держится в свинцовой оправе.",
+      "answers": [
+        {
+          "dust": 6,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "crystal"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 4,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 50,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareCrystal"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "commonScroll"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nest",
+      "title": "Гнездо разведчика",
+      "story": "Из брошенного колчана высоко в терновнике торчат пёстрые перья. В глубине гнезда тихо поёт натянутая тетива.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 2,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "uncommonRanged"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 3,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 45,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareBow"
+          },
+          "failure": {
+            "dust": 1,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "title": "Часовщик улья",
+      "story": "Латунные пчёлы зовут переждать бурю под сводами улья. Часовщик уже переводит стрелки на вывеске следующей лавки.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 6,
+            "refresh": -1,
+            "expand": false,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 4,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 2,
+            "expand": false,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "tailor",
+      "title": "Каменный портной",
+      "story": "На груди манекена остался шов в форме ладони. Каменный портной прикладывает к нему мерку и предлагает выпустить запас ткани.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "commonArmor",
+          "count": 1,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": true,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 5,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 50,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": true,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 2,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "title": "Рынок теней",
+      "story": "Под чёрным навесом торговец меняет сталь на чернила. Его тень за спиной ведёт обратную торговлю.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "rareGear",
+          "count": 1,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareMagic"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "rareMagic",
+          "count": 1,
+          "chance": 30,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "epicWeapon"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareWeapon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "roots",
+      "title": "Развилка корней",
+      "story": "В развилке корней блестит капля росы, а рядом золотится горстка пыли. При первом прикосновении корни начнут смыкаться.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 1,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 2,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    }
+  ],
   "shapes": [
     {
       "id": "armor",
