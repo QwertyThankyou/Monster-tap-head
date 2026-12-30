@@ -36,7 +36,7 @@ namespace Garden
                         Box(x,274,158,168,Ink,page==0?Gold:Edge,2);
                         if (!menu && run.Treasure!=null) IconItem(run.Treasure.Items[i],x+30,285,98,98);
                         else Tile(items,c.shapes.First(a=>a.id==(i==1?"scroll_damage":"sword")).icon,new Rect(x+30,285,98,98));
-                        ChanceBar(x+10,397,138,option.chance);
+                        ChancePreview(x+10,383,138,54,!menu && run.Treasure!=null?run.Treasure.Chance(run.Treasure.Items[i]):option.chance);
                     }
                     Caption(254,482,374,page==0?"Примерить":"Запустить мяч",true);
                     break;

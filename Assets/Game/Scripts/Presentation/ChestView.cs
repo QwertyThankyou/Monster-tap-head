@@ -41,7 +41,7 @@ namespace Garden
                 Box(313,175,814,540,Ink,Gold,2,24);
                 IconItem(chestItem,659,202,122,122);
                 Text(351,336,738,78,run.SecondFloor?"Забрать «"+chestItem.Name+"»?":"Попробовать забрать «"+chestItem.Name+"»?",31,Paper,true);
-                ChanceBar(462,428,516,chest.Chance(chestItem));
+                ChancePreview(462,395,516,86,chest.Chance(chestItem));
                 Text(369,472,702,89,run.SecondFloor?"Успех гарантирован. Можно выбрать только одну вещь.":"Зелёная зона — предмет. Красная — "+c.chest.compensation+
                     " пыли.\nПосле запуска другие варианты закроются.",22,Paper);
                 Button(373,584,319,67,"Передумать",ResetChest);
@@ -65,7 +65,7 @@ namespace Garden
                     (item.Spell==null?"Существо":"Заклинание")+"  ·  "+item.Width+"×"+item.Height;
                 Text(x+17,477,402,37,type,19,Dim);
                 Text(x+24,514,388,89,item.Spec==null?item.Details:item.Spec.perks[0].text,18,Paper);
-                ChanceBar(x+46,620,344,chest.Chance(item));
+                ChancePreview(x+46,596,344,76,chest.Chance(item));
                 Button(x+31,675,374,54,"Свойства и примерка",()=>TryChestItem(item));
                 Button(x+31,747,374,60,"Выбрать",()=>chestItem=item,true);
             }
@@ -76,12 +76,17 @@ namespace Garden
         Texture2D chestBoard;
         float launchTime, distance;
 
-        void ChanceBar(float x,float y,float width,int percent)
+        readonly Dictionary<int,Texture2D> chanceIcons=new Dictionary<int,Texture2D>();
+        void ChancePreview(float x,float y,float width,float size,int percent)
         {
-            Box(x-3,y-3,width+6,25,Ink,Edge,1,6);
-            Fill(x,y,width,19,Red,4);
-            Fill(x,y,width*percent/100f,19,Mint,4);
-            Fill(x+width*percent/100f-1,y-3,3,25,Paper);
+            if (!chanceIcons.TryGetValue(percent,out var icon) || !icon)
+                chanceIcons[percent]=icon=PaintPentagon(null,128,percent/100f);
+            float mid=x+width/2;
+            Text(mid-size,y,size,size,"Шанс",Mathf.Min(21,Mathf.RoundToInt(size*0.32f)),Gold,true);
+            GUI.DrawTexture(new Rect(mid,y,size,size),icon);
+            var center=new Vector2(mid+size/2,y+size/2);
+            for(int i=0;i<5;i++)
+                Line(center+Corner(i)*size/2,center+Corner(i+1)*size/2,Gold,2);
         }
 
         static Vector2 Corner(int i)
@@ -98,10 +103,11 @@ namespace Garden
             return Vector2.Lerp(Corner(edge),Corner(edge+1),step-edge);
         }
 
-        void PaintBoard(float share)
+        void PaintBoard(float share) => chestBoard=PaintPentagon(chestBoard,512,share);
+
+        Texture2D PaintPentagon(Texture2D board,int size,float share)
         {
-            const int size=512;
-            if(!chestBoard) chestBoard=new Texture2D(size,size,TextureFormat.RGBA32,false);
+            if(!board) board=new Texture2D(size,size,TextureFormat.RGBA32,false);
             var pixels=new Color32[size*size];
             var corners=Enumerable.Range(0,6).Select(Corner).ToArray();
             Color32 win=Hex("16745C"), loss=Hex("893748");
@@ -119,8 +125,9 @@ namespace Garden
                     pixels[y*size+x]=edge+v/(u+v)<5*share?win:loss;
                 }
             }
-            chestBoard.SetPixels32(pixels);
-            chestBoard.Apply();
+            board.SetPixels32(pixels);
+            board.Apply();
+            return board;
         }
 
         void LaunchChest()

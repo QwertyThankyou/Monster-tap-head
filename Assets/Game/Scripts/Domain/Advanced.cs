@@ -79,6 +79,22 @@ namespace Garden
                 if (rear!=null && rear.Bonus("revive")>0) u.Hp=rear.Take("revive");
             }
             if (u.Alive) return;
+            if (Opponent.id=="banatu" && u.Hostile)
+            {
+                if (u.Type?.id=="cage")
+                {
+                    var inmates=c.prison.inmates;
+                    string id=inmates[rng.Next(inmates.Length)];
+                    var released=EnemyUnit(c.enemyCards.First(e=>e.id==id));
+                    Field.Add(released,true,u.Row,u.Col);
+                    reactions.Enqueue(new Beat("Клетка взорвалась. На свободу вышел "+released.Name,null,released,BattleSignal.Release));
+                }
+                else if (c.prison.inmates.Contains(u.Type?.id))
+                {
+                    int loss=Hurt(Boss,c.prison.backlash);
+                    reactions.Enqueue(new Beat(u.Name+" погиб. Банату Аэль теряет "+loss+" здоровья",u,Boss,BattleSignal.Backlash));
+                }
+            }
             if (u.Poison>0)
                 foreach(var source in Enemies(u))
                 {

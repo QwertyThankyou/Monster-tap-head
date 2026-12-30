@@ -55,6 +55,8 @@ namespace Garden
 
         string Ability(Unit u)
         {
+            if(u.Type?.id=="cage") return "Не атакует. При разрушении выпустит одного из трёх узников.";
+            if(u.Type!=null && c.prison.inmates.Contains(u.Type.id)) return "При гибели наносит Банату "+c.prison.backlash+" урона.";
             if (u.Role=="wall") return "Без основы только защищает. Лечение и защита работают.";
             switch (u.Type?.id)
             {

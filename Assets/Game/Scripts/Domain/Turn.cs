@@ -33,7 +33,18 @@ namespace Garden
             if (card == null ? !CanPass : !Player.Hand.Contains(card) || !Legal(card, enemy, row, col))
                 return Array.Empty<Beat>();
             Busy = true;
-            return Resolve(card, enemy, row, col);
+            return WithReactions(Resolve(card, enemy, row, col));
+        }
+
+        readonly Queue<Beat> reactions=new Queue<Beat>();
+        IEnumerable<Beat> WithReactions(IEnumerable<Beat> actions)
+        {
+            foreach(var step in actions)
+            {
+                yield return step;
+                while(reactions.Count>0) yield return reactions.Dequeue();
+            }
+            while(reactions.Count>0) yield return reactions.Dequeue();
         }
 
         IEnumerable<Beat> Resolve(Card card, bool enemy, int row, int col)

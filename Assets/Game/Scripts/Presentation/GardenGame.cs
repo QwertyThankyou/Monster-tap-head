@@ -70,6 +70,7 @@ namespace Garden
         {
             if (cores) cores.Release();
             if (chestBoard) Destroy(chestBoard);
+            foreach(var icon in chanceIcons.Values) if(icon) Destroy(icon);
         }
 
         void NewGame(bool tutorial, bool training = false,bool preview=false,bool shortRoute=false)

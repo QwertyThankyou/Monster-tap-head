@@ -28,6 +28,9 @@ namespace Garden
             }
             switch (unit.Type?.id)
             {
+                case "prisoner": return 7;
+                case "death": return 14;
+                case "six": return 9;
                 case "lion": return 10;
                 case "camel": return 13;
                 case "boar": return 8;
@@ -83,7 +86,7 @@ namespace Garden
             {
                 foreach(var pair in snapshot)
                     if(!pair.Key.General && !pair.Key.Alive && t<0.54f) DrawUnit(pair.Key);
-                if(current.Source!=null && !current.Source.General) DrawUnit(current.Source);
+                if(current.Source!=null && !current.Source.General && current.Signal!=BattleSignal.Backlash) DrawUnit(current.Source);
                 DrawAction(t);
             }
             GUI.matrix=saved;
@@ -192,7 +195,22 @@ namespace Garden
             GUIUtility.RotateAroundPivot(tilt,new Vector2(pos.x,floor));
             float scale=current?.Target==u && !snapshot.ContainsKey(u)?Mathf.Min(1,t*3):1;
             size*=scale;
-            if(u.Role=="wall" || u==F.Hero && run.School.healing)
+            if(u.Type?.id=="cage")
+            {
+                float x=pos.x-35, y=floor-86;
+                Box(x,y,70,68,Ink,Gold,3,9);
+                Tile(fighters,7,new Rect(x+9,y+6,52,55),true);
+                for(int bar=1;bar<=4;bar++)
+                {
+                    Fill(x+bar*14-3,y+3,6,62,Ink);
+                    Fill(x+bar*14-2,y+3,3,62,Dim);
+                }
+                Box(x-3,y+6,76,7,Dim,Ink);
+                Box(x-3,y+51,76,7,Dim,Ink);
+                Box(x+26,y+36,18,16,Gold,Ink,1,3);
+                Fill(x+33,y+40,4,8,Ink,2);
+            }
+            else if(u.Role=="wall" || u==F.Hero && run.School.healing)
                 CoreArt(u.Role=="wall"?5:6,pos.x-size/2,floor-size*0.92f-3*pulse,size);
             else Tile(fighters,Sprite(u),new Rect(pos.x-size/2,floor-size*0.86f-3*pulse,size,size),u.Hostile);
             GUI.matrix=matrix;
@@ -207,7 +225,7 @@ namespace Garden
                 Box(pos.x-44,floor+1,88,26,Ink,Edge);
                 Text(pos.x-43,floor,42,26,u.Attack.ToString(),17,Gold,true);
                 Text(pos.x+1,floor,42,26,hp.ToString(),17,u.Hostile?Red:Mint,true);
-                Fill(pos.x-38,floor+24,76*hp/u.Max,3,u.Hostile?Red:Mint);
+                Fill(pos.x-38,floor+24,76*Mathf.Clamp01(hp/Mathf.Max(1,u.Max)),3,u.Hostile?Red:Mint);
             }
             string status=Status(u);
             if(status.Length>0)
@@ -257,6 +275,33 @@ namespace Garden
         void DrawSignal(float t)
         {
             var leader = Point(F.Boss);
+            if(current.Signal==BattleSignal.Release)
+            {
+                var cell=Point(current.Target);
+                Sparks(cell,t,Gold,-1);
+                SignalLabel(cell,"На свободе",Gold,t);
+                return;
+            }
+            if(current.Signal==BattleSignal.Backlash)
+            {
+                SignalTrail(Point(current.Source),leader,Red,t);
+                SignalLabel(leader,"−"+c.prison.backlash,Red,t);
+                return;
+            }
+            if(current.Signal==BattleSignal.Feed)
+            {
+                SignalLabel(Point(current.Target),"Еда и щит",Mint,t);
+                return;
+            }
+            if(current.Signal==BattleSignal.Chains)
+            {
+                foreach(var unit in F.Field.Line(false,current.Lane))
+                {
+                    SignalTrail(leader,Point(unit),Gold,t);
+                    SignalLabel(Point(unit),"Цепи",Gold,t);
+                }
+                return;
+            }
             bool channel = current.Signal == BattleSignal.Channel;
             bool weaken = current.Signal == BattleSignal.Weaken;
             bool guard = current.Signal == BattleSignal.Guard;
@@ -281,6 +326,7 @@ namespace Garden
         void DrawAction(float t)
         {
             if (current.Signal != BattleSignal.None) DrawSignal(t);
+            if (current.Signal==BattleSignal.Backlash) return;
             var src=current.Source;
             var dst=current.Target;
             float launch=Mathf.Clamp01(t*2);

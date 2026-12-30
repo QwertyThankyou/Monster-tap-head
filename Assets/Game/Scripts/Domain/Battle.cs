@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Garden
 {
-    public enum BattleSignal { None, Rally, Channel, Guard, Weaken }
+    public enum BattleSignal { None, Rally, Channel, Guard, Weaken, Release, Backlash, Chains, Feed }
 
     // Одна запись соответствует одному видимому шагу разрешения хода.
     public class Beat
@@ -57,7 +57,7 @@ namespace Garden
             Hero = new Unit((school ?? c.schools[0]).name, "general", c.run.health, 0) { Hp = health };
             var hp=c.encounters.First(e => e.room == opponent.room && e.tier == opponent.tier).health;
             // Для босса задано итоговое здоровье на обычной сложности.
-            int maximum=opponent.room=="boss" ? (int)Math.Round((second?c.power.secondBoss:hp)*this.mode.health/100m,MidpointRounding.AwayFromZero) : ScaleStat(hp);
+            int maximum=opponent.room=="boss" ? (int)Math.Round((opponent.second?c.power.secondBoss:hp)*this.mode.health/100m,MidpointRounding.AwayFromZero) : ScaleStat(hp);
             Boss = new Unit(opponent.name, "general", maximum, 0) { Hostile = true };
         }
 

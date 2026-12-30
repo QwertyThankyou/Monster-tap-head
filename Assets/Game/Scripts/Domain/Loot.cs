@@ -22,8 +22,8 @@ namespace Garden
         {
             var rules=c.dungeon1;
             var weights=room=="elite" && magic?rules.eliteMagic:rules.For(room);
-            int span=room=="normal"?Math.Max(1,length-1):1;
-            int progress=Math.Min(depth,span);
+            int span=room=="normal"?Math.Max(1,length-c.shop.earlyRooms):1;
+            int progress=Math.Max(0,Math.Min(depth+1-c.shop.earlyRooms,span));
             int roll=room=="elite"?slot:rng.Next(100*span);
             for(int i=0;i<weights.Length;i++)
             {

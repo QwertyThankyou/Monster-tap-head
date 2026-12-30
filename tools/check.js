@@ -29,8 +29,16 @@ function validateEvents(events) {
 }
 
 function validate() {
-  validateEvents(c.events);
   const positive = n => Number.isSafeInteger(n) && n > 0;
+  validateEvents(c.events);
+  assert(positive(c.shop.earlyRooms) && c.dungeon1.normal[3]===0);
+  for(const rarity of c.rarities)
+    assert.equal(c.artifacts.filter(a=>a.grade===rarity.id && a.effects.some(e=>e.type==='addDamage')).length,1,rarity.id);
+  assert(positive(c.power.secondBoss) && positive(c.power.secondGear) && positive(c.combat.supportDivisor));
+  assert.equal(new Set(c.prison.inmates).size,3);
+  assert(positive(c.prison.backlash) && c.prison.inmates.every(id=>c.enemyCards.some(e=>e.id===id && e.fixedStats)));
+  assert(c.run.secondRoute.every(s=>s.rooms.length===1));
+  assert(c.secondChest.options.every(o=>o.grade==='legendary' && o.chance===100));
   assert.equal(c.prestige.length, 3);
   for (const [i, p] of c.prestige.entries()) {
     assert(p.name && [p.health,p.damage,p.xp].every(positive) && [0,1].includes(p.firstShield));
@@ -173,7 +181,7 @@ function validate() {
   }
   for (const card of c.enemyCards) {
     if (card.kind !== 'spell')
-      assert(c.enemyStats.some(e => e.id === card.id && positive(e.health) && positive(e.damage)), card.id + ' — нет характеристик');
+      assert(c.enemyStats.some(e => e.id === card.id && positive(e.health) && (card.kind==="wall" ? e.damage===0 : positive(e.damage))), card.id + ' — нет характеристик');
     if (card.summon) assert(c.enemyCards.some(e => e.id === card.summon));
     assert(!('inventory' in card || 'artifacts' in card));
   }
@@ -200,9 +208,9 @@ module.exports = validate;
 if (require.main === module) {
   validate();
   for (const g of c.generals) {
-    const next = encounter(g.room, g.tier, g.id);
+    const next = encounter(g.room, g.tier, g.id, Math.random, !!g.second);
     assert(next.room === g.room && next.tier === g.tier);
-    if (c.generals.some(x => x.room === g.room && x.tier === g.tier && x.id !== g.id)) assert.notEqual(next.id, g.id);
+    if (c.generals.some(x => x.room === g.room && x.tier === g.tier && !!x.second === !!g.second && x.id !== g.id)) assert.notEqual(next.id, g.id);
   }
   for (const [stacks, remaining] of [[8, 6], [2, 1], [1, 0], [0, 0]]) {
     assert.deepEqual(poisonTick(stacks), { damage: stacks, remaining });

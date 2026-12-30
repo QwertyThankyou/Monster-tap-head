@@ -6,6 +6,7 @@ namespace Garden
     [Serializable] public class Config
     {
         public PowerSpec power;
+        public PrisonSpec prison;
         public PrestigeSpec[] prestige;
         public Progression progression;
         public BoardSpec board;
@@ -85,6 +86,7 @@ namespace Garden
         public int Shield(string room) => room=="elite" || room=="boss" ? firstShield : 0;
     }
 
+    [Serializable] public class PrisonSpec { public string[] inmates; public int backlash; }
     [Serializable] public class PowerSpec { public int start, finish, secondBoss, secondGear;
         public float unitDamageShare;
         public double At(int depth,int length,bool second=false) => (second?finish:start)+
@@ -123,7 +125,7 @@ namespace Garden
     [Serializable] public class DustSpec { public int creatureCost, spellCost, salvageYield; }
     [Serializable] public class GridSpec { public int size, upgraded, spellSize, spellUpgraded; }
     [Serializable] public class Shape { public string id; public int w, h, icon; }
-    [Serializable] public class ShopSpec { public int[] prices; public int refresh, slots, top; }
+    [Serializable] public class ShopSpec { public int[] prices; public int earlyRooms, refresh, slots, top; }
     [Serializable] public class CampSpec { public float healFraction; }
     [Serializable] public class Rarity { public string id, m, n; public int health, damage, count; public bool special; }
     [Serializable] public class Weights
@@ -141,7 +143,7 @@ namespace Garden
     {
         public string id, name, kind, target, effect, summon, damage;
         public bool fixedStats, magicImmune, consumesAllPoison;
-        public int damageBonus, freezeTurns, stunTurns, digestTurns, weakenTurns, spellDamagePerLivingTurn;
+        public int healthBonus, damageBonus, freezeTurns, stunTurns, digestTurns, weakenTurns, spellDamagePerLivingTurn;
         public float attackReduction, damagePerConsumedStack;
     }
     [Serializable] public class Entry { public string card; public int copies; }

@@ -578,8 +578,22 @@ namespace Garden
                     Text(x+7,y,width-14,24,c.rarities[item.Grade].n,16,Ink,true);
                     Box(x+5,y+86,width-10,32,Ink,col);
                     Text(x+8,y+86,width-16,32,item.Name,16,col,true);
-                    Box(x+width/2-68,y+120,136,42,Ink,col,2);
-                    Text(x+width/2-65,y+120,130,42,item.Price+" пыли",20,run.Dust>=item.Price?Gold:Red,true);
+                    float price=x+(width-164)/2;
+                    Box(price,y+120,116,42,Ink,col,2);
+                    Text(price+2,y+120,112,42,item.Price+" пыли",20,run.Dust>=item.Price?Gold:Red,true);
+                    bool locked=run.LockedOffer==item;
+                    float lx=price+120, ly=y+120;
+                    Color metal=locked?Ink:Gold;
+                    Box(lx,ly,44,42,locked?Gold:Panel,Gold,2,7);
+                    Box(lx+(locked?14:20),ly+7,16,19,locked?Gold:Panel,metal,3,7);
+                    Fill(lx+10,ly+17,24,18,metal,4);
+                    Fill(lx+20,ly+22,4,8,locked?Gold:Ink,2);
+                    if (Over(lx,ly,44,42))
+                    {
+                        if(held==null) Hit(lx,ly,44,42,()=>run.ToggleLock(item),
+                            locked?"Снять замок":"Оставить до следующего обновления или боя. Замок действует один раз.");
+                        continue;
+                    }
                     if (!hot || held!=null) continue;
                     inspected=item;
                     if(input.Pressed && input.Touch) { touchingOffer=item; pickedAt=Time.unscaledTime; }
@@ -590,7 +604,7 @@ namespace Garden
                         };
                 }
             }
-            Text(682,509,710,38,"Клик — купить. Перетащи покупку из рюкзака в сетку карты.",17,Paper,true);
+            Text(682,509,710,38,"Клик — купить. Замок сохраняет один товар на следующую витрину.",17,Paper,true);
         }
 
         void Backpack()

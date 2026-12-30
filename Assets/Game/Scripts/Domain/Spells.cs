@@ -111,6 +111,7 @@ namespace Garden
                     if (pair || effect.type==(u.Hostile?"lowerHealth":"raiseHealth")) health+=u.Hostile?-effect.amount:effect.amount;
                 }
                 u.Temporary(health);
+                if (!u.Alive) { Damaged(u,false,false); continue; }
                 if (spell.Targeting(c)=="frontEnemies") u.Penalty+=spell.Crystal.Spell.effects[0].amount;
                 if (spell.Targeting(c)=="frontAllies") u.Boost+=spell.Crystal.Spell.effects[0].amount;
                 if (!u.Alive) continue;

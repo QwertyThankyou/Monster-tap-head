@@ -11,7 +11,7 @@ namespace Garden
         static readonly Color Sepia=Hex("643F23"), Cream=Hex("F8E3B7"), Jade=Hex("12685F");
         static readonly string[] Types={"normal","elite","camp","chest","event","boss"};
         static readonly string[] Labels={"Бой","Элита","Привал","Сундук","Событие","Смотритель"};
-        string Room(string key) => Labels[Array.IndexOf(Types,key)];
+        string Room(string key) => key=="boss" && run?.SecondFloor==true ? "Банату Аэль" : Labels[Array.IndexOf(Types,key)];
         int mapDepth=-1;
         float scrollY,dragOrigin;
         bool mapDrag,moved,folded;
@@ -204,7 +204,7 @@ namespace Garden
             Button(52,563,268,54,"К отряду",Home,true);
             Button(52,630,268,48,"Меню",()=>quit=true);
             if (run.SecondFloor)
-                Text(48,699,276,98,"Второй этаж. Новые вещи сильнее. Победи Смотрителя, чтобы завершить поход.",17,Sepia,true);
+                Text(48,699,276,98,"Второй этаж. Новые вещи сильнее. Победи Банату, чтобы завершить поход.",17,Sepia,true);
             else if (run.Path.Generated)
             {
                 Box(48,699,276,89,Cream,Sepia,1);
@@ -226,7 +226,7 @@ namespace Garden
                 {
                     float y=137+46*i;
                     Sign(Types[i],new Vector2(1133,y),0.83f,Sepia);
-                    Text(1170,y-18,203,36,Labels[i],20,Sepia,true,true);
+                    Text(1170,y-18,203,36,Room(Types[i]),20,Sepia,true,true);
                 }
             }
 

@@ -13,11 +13,16 @@ namespace Garden
         {
             if(run.MagicPending)
             {
+                var locked=run.LockedOffer;
                 var gift=run.SpellOffer.First();
                 int dust=run.Dust;
                 if(!run.TakeMagic(gift) || run.TakeMagic(gift) || run.Dust!=dust ||
                     !run.Bag.Contains(gift) || run.GearOffer.Count!=c.shop.slots || run.GearOffer.Any(a=>a.Spell!=null))
                     throw new Exception("Награда и лавка");
+                if(locked!=null && (!run.GearOffer.Contains(locked) || run.LockedOffer!=null))
+                    throw new Exception("Перенос товара");
+                if(!run.SecondFloor && run.Depth==0 && !run.ToggleLock(run.GearOffer.First()))
+                    throw new Exception("Замок");
             }
             run.Continue();
         }
@@ -67,6 +72,18 @@ namespace Garden
                 else
                 {
                     run.Begin();
+                    if(run.SecondFloor && F.Opponent.room=="boss")
+                    {
+                        var cage=F.Field.Side(true).Single();
+                        if(F.Opponent.id!="banatu" || cage.Type.id!="cage" || cage.Col!=0)
+                            throw new Exception("Страж темницы");
+                        var before=F.Boss.Hp;
+                        Battle.Hurt(cage,cage.Hp);
+                        var prisoner=F.Field.At(true,cage.Row,cage.Col);
+                        if(!c.prison.inmates.Contains(prisoner.Type.id)) throw new Exception("Узник");
+                        Battle.Hurt(prisoner,prisoner.Hp);
+                        if(F.Boss.Hp!=before-c.prison.backlash) throw new Exception("Гибель узника");
+                    }
                     F.Boss.Hp=0;
                     run.Finish();
                     SaveResult();
@@ -332,12 +349,12 @@ namespace Garden
             selectedPrestige=1;
             NewGame(false);
             ClearLongPath();
-            if (F.Boss.Max!=55 || profile.maxPrestige!=2 || run.Score.NewPrestige!=c.prestige[2] ||
+            if (F.Boss.Max!=c.power.secondBoss*run.Mode.health/100 || profile.maxPrestige!=2 || run.Score.NewPrestige!=c.prestige[2] ||
                 selectedPrestige!=1 || profile.druidXp!=run.Score.Experience) throw new Exception("Престиж I");
             selectedPrestige=2;
             NewGame(false);
             ClearLongPath();
-            if (F.Boss.Max!=60 || run.Score.NewPrestige!=null || profile.maxPrestige!=2)
+            if (F.Boss.Max!=c.power.secondBoss*run.Mode.health/100 || run.Score.NewPrestige!=null || profile.maxPrestige!=2)
                 throw new Exception("Престиж II");
         }
 #endif
@@ -489,7 +506,7 @@ namespace Garden
                 yield return Click(mouse,250,630);
                 VerifyGuide(run.Prestige==1 && run.Path.Generated,"start prestige");
                 ClearLongPath();
-                VerifyGuide(profile.maxPrestige==2 && F.Boss.Max==55,"unlock II");
+                VerifyGuide(profile.maxPrestige==2 && F.Boss.Max==c.power.secondBoss*run.Mode.health/100,"unlock II");
                 Debug.Log("GARDEN PRESTIGE PASS");
                 Application.Quit();
                 yield break;

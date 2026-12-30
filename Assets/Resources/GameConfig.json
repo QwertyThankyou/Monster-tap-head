@@ -224,7 +224,7 @@
     "start": 100,
     "finish": 200,
     "unitDamageShare": 0.7,
-    "secondBoss": 100,
+    "secondBoss": 500,
     "secondGear": 2
   },
   "prestige": [
@@ -2168,6 +2168,7 @@
       10,
       15
     ],
+    "earlyRooms": 3,
     "refresh": 2,
     "slots": 5,
     "top": 3
@@ -4043,10 +4044,10 @@
   ],
   "dungeon1": {
     "normal": [
-      48,
+      64,
       32,
-      17,
-      3,
+      4,
+      0,
       0
     ],
     "late": [
@@ -4282,7 +4283,35 @@
     "remainingFraction": 0.75,
     "rounding": "floor"
   },
+  "prison": {
+    "inmates": [
+      "prisoner",
+      "death",
+      "six"
+    ],
+    "backlash": 25
+  },
   "enemyStats": [
+    {
+      "id": "cage",
+      "damage": 0,
+      "health": 6
+    },
+    {
+      "id": "prisoner",
+      "damage": 12,
+      "health": 12
+    },
+    {
+      "id": "death",
+      "damage": 20,
+      "health": 5
+    },
+    {
+      "id": "six",
+      "damage": 6,
+      "health": 20
+    },
     {
       "id": "rabbit",
       "damage": 1,
@@ -4397,6 +4426,45 @@
     }
   ],
   "enemyCards": [
+    {
+      "id": "feed",
+      "name": "Кормление",
+      "kind": "spell",
+      "target": "animal",
+      "damageBonus": 1,
+      "healthBonus": 1
+    },
+    {
+      "id": "chains",
+      "name": "Цепи",
+      "kind": "spell",
+      "target": "enemyLane",
+      "stunTurns": 1
+    },
+    {
+      "id": "cage",
+      "name": "Клетка с заключённым",
+      "kind": "wall",
+      "fixedStats": true
+    },
+    {
+      "id": "prisoner",
+      "name": "Узник Баната",
+      "kind": "melee",
+      "fixedStats": true
+    },
+    {
+      "id": "death",
+      "name": "Смерть Баната",
+      "kind": "melee",
+      "fixedStats": true
+    },
+    {
+      "id": "six",
+      "name": "Шестёрка Баната",
+      "kind": "melee",
+      "fixedStats": true
+    },
     {
       "id": "rabbit",
       "name": "Кролик",
@@ -4729,6 +4797,28 @@
         {
           "card": "boar",
           "copies": 2
+        },
+        {
+          "card": "feed",
+          "copies": 2
+        }
+      ]
+    },
+    {
+      "id": "banatu",
+      "name": "Банату Аэль, первый страж темницы",
+      "tier": 3,
+      "room": "boss",
+      "strategy": "defender",
+      "second": true,
+      "deck": [
+        {
+          "card": "cage",
+          "copies": 9
+        },
+        {
+          "card": "chains",
+          "copies": 1
         }
       ]
     }
@@ -5344,7 +5434,7 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "addDamage",
+          "type": "mark",
           "amount": 3
         }
       ]
@@ -5359,7 +5449,7 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "addDamage",
+          "type": "mark",
           "amount": 4
         }
       ]
@@ -5374,7 +5464,7 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "addDamage",
+          "type": "mark",
           "amount": 5
         }
       ]
@@ -5389,7 +5479,7 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "addDamage",
+          "type": "mark",
           "amount": 6
         }
       ]
@@ -5404,7 +5494,7 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "addDamage",
+          "type": "mark",
           "amount": 7
         }
       ]
@@ -5554,7 +5644,7 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "addDamage",
+          "type": "lowerAttack",
           "amount": 3
         }
       ]
@@ -5795,7 +5885,7 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "addDamage",
+          "type": "mark",
           "amount": 2
         }
       ]
@@ -5979,7 +6069,7 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "addDamage",
+          "type": "poison",
           "amount": 5
         }
       ]

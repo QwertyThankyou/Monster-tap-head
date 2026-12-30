@@ -106,7 +106,7 @@ namespace Garden
             }
             if (room == "camp") { Phase = Phase.Camp; return; }
             var tier = C.encounters.First(e => e.room == room).tier;
-            var options = C.generals.Where(g => g.room == room && g.tier == tier && g.second==(SecondFloor && room!="boss")).ToList();
+            var options = C.generals.Where(g => g.room == room && g.tier == tier && g.second==SecondFloor).ToList();
             if (options.Count > 1) options.RemoveAll(g => g.id == Fight?.Opponent.id);
             General opponent = Short ? C.generals.First(g => g.id == C.run.tutorialEnemy) : options[rng.Next(options.Count)];
             Fight = new Battle(C, rng, opponent, Health, Short, Depth, School,Length,Mode,SecondFloor);
@@ -190,9 +190,25 @@ namespace Garden
             return true;
         }
 
+        public Item LockedOffer {get; private set;}
+
+        public bool ToggleLock(Item item)
+        {
+            if (Phase!=Phase.Reward || MagicPending || item==null || !GearOffer.Contains(item)) return false;
+            LockedOffer=LockedOffer==item?null:item;
+            return true;
+        }
+
         void Restock()
         {
             GearOffer=loot.Offer(Fight.Opponent.room,false,SchoolLevel,Depth,Length);
+            if (LockedOffer==null) return;
+            // Сначала заменяем совпавший товар, затем позицию той же редкости.
+            int slot=GearOffer.FindIndex(i=>i.Shape.id==LockedOffer.Shape.id);
+            if (slot<0) slot=GearOffer.FindIndex(i=>i.Grade==LockedOffer.Grade);
+            if (slot<0) slot=GearOffer.Count-1;
+            GearOffer[slot]=LockedOffer;
+            LockedOffer=null;
         }
 
         public bool Buy(Item item)
@@ -201,7 +217,8 @@ namespace Garden
             var list = GearOffer;
             int index = list.IndexOf(item);
             if (index < 0 || !loot.Available(C.rarities[item.Grade].id,item.Spell!=null,SchoolLevel)
-                .Contains(item.Shape.id) || C.dungeon1.For(Fight.Opponent.room)[item.Grade]==0) return false;
+                .Contains(item.Shape.id)) return false;
+            if (LockedOffer==item) LockedOffer=null;
             Dust -= item.Price;
             list[index] = null;
             Bag.Add(item);

@@ -21,7 +21,12 @@ namespace Garden
         {
             if (card.kind == "spell")
             {
-                if (card.target == "singleEnemy")
+                if (card.target=="animal")
+                {
+                    foreach(var u in Field.Side(true).Where(a=>a.Type?.id=="lion" || a.Type?.id=="camel" || a.Type?.id=="boar"))
+                        yield return new Move { Card=card, Victim=u, Row=u.Row };
+                }
+                else if (card.target == "singleEnemy")
                 {
                     foreach (var u in Army(false))
                         if (!u.General || card.damage != null && card.damage.Length > 0)
@@ -38,7 +43,7 @@ namespace Garden
             }
             for (int row = 0; row < Field.Size.height; row++)
                 for (int col = 0; col < Field.Size.length; col++)
-                    if (Field.Free(true, row, col, card.kind))
+                    if (Field.Free(true, row, col, card.kind) && (card.id!="cage" || Field.First(false,row)!=null))
                         yield return new Move { Card = card, Row = row, Col = col };
         }
 
@@ -147,7 +152,10 @@ namespace Garden
             var card=FoeDeck.Draw.First(e=>e.kind!="spell" && !e.magicImmune);
             FoeDeck.Draw.Remove(card);
             FoeDeck.Discard.Add(card);
-            ResolveMove(PickMove(Moves(card).ToList()),true);
+            // Только на старте боя армия игрока ещё пуста.
+            if (card.id=="cage")
+                ResolveMove(new Move { Card=card, Row=rng.Next(Field.Size.height), Col=0 },true);
+            else ResolveMove(PickMove(Moves(card).ToList()),true);
         }
 
         Beat ResolveMove(Move choice,bool opening=false)
@@ -175,6 +183,15 @@ namespace Garden
             int damage = ScaleStat(card.damage == "medium" ? c.combat.mediumDamage : c.combat.lowDamage, true) + extra;
             switch (card.id)
             {
+                case "feed":
+                    target.Damage+=card.damageBonus;
+                    target.Max+=card.healthBonus;
+                    target.Hp+=card.healthBonus;
+                    target.Shield=1;
+                    return new Beat(cast+"   •   "+target.Name+" +"+card.damageBonus+"/+"+card.healthBonus+" и щит",Boss,target,BattleSignal.Feed);
+                case "chains":
+                    foreach(var u in Field.Line(false,choice.Row)) u.Sleep=Math.Max(u.Sleep,card.stunTurns);
+                    return new Beat(cast+"   •   Линия "+(choice.Row+1)+" пропускает атаку",Boss,signal:BattleSignal.Chains,lane:choice.Row);
                 case "rally":
                     foreach (var u in Field.Side(true)) u.Rally += card.damageBonus;
                     return new Beat(cast + "   •   +" + card.damageBonus + " к атаке всей стаи", Boss, signal: BattleSignal.Rally);

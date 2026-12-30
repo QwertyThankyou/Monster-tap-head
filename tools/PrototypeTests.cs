@@ -59,6 +59,8 @@ class PrototypeTests
         Reading();
         Roads(c);
         Opening(c);
+        DungeonGuard(c);
+        ShopLock(c);
         PlaytestChanges(c);
         CatalogueAndGenerals(c);
         Chests(c);
@@ -297,12 +299,18 @@ class PrototypeTests
                 }
                 run.Finish();
                 if (run.Phase == Phase.Defeat) break;
-                Gift(run);
+                // Бот предпочитает прямой урон и сразу ставит бесплатную награду.
+                var reward=run.SpellOffer.OrderByDescending(item=>item.Spell.effects
+                    .Where(e=>e.type=="addDamage").Sum(e=>e.amount)).ThenByDescending(item=>item.Grade).First();
+                Check(run.TakeMagic(reward),"bot reward");
+                foreach(var candidateSpell in run.Cards.Where(x=>x.Spell && (!reward.Crystal || x.Crystal==null))
+                    .OrderByDescending(x=>x.Crystal!=null).ThenByDescending(x=>x.Power(c)))
+                    if(run.Equip(candidateSpell,reward)) break;
                 int start = run.Dust;
                 Check(start >= run.Earned, "payout");
                 foreach (var pick in run.GearOffer.OrderByDescending(x => x.Damage).ThenByDescending(x => x.Health).ToArray())
                 {
-                    if (pick.Base.id == "staff" || f.Opponent.room == "boss") continue;
+                    if (pick.Base.id == "staff" || run.SecondFloor && f.Opponent.room == "boss") continue;
                     int old = run.Dust;
                     if (!run.Buy(pick)) { Check(run.Dust == old, "no overdraft"); continue; }
                     Check(!run.Buy(pick) && run.Dust == old - pick.Price, "purchase once");
@@ -728,6 +736,97 @@ class PrototypeTests
                 battle.Legal(card,false,1,2),"bow priority");
         }
         Console.WriteLine("Catalogue OK: "+shelf.Count+" shelf, "+offers.Count+" shop. Generals, elite refresh, bow and aim OK");
+    }
+
+    static void ShopLock(Config c)
+    {
+        var rng=new Random(56);
+        var loot=new Loot(c,rng);
+        for(int depth=0;depth<c.shop.earlyRooms;depth++)
+            for(int i=0;i<1000;i++)
+                Check(loot.GradeForSlot("normal",0,false,depth,c.run.road.Length)<3,"no early epic");
+        var run=new Expedition(c,false,rng,shortRoute:true);
+        WinRoom(run,run.Health);
+        Gift(run);
+        var first=run.GearOffer[0];
+        var second=run.GearOffer[1];
+        Check(run.ToggleLock(first) && run.ToggleLock(second) && run.LockedOffer==second,"exclusive lock");
+        run.RefreshShop();
+        Check(run.LockedOffer==null && run.GearOffer.Contains(second) && !run.GearOffer.Contains(first),"carry once");
+        run.RefreshShop();
+        Check(!run.GearOffer.Contains(second) && !run.ToggleLock(second),"lock expired");
+        var carried=run.GearOffer.First(i=>i.Grade<2);
+        Check(run.ToggleLock(carried) && run.ToggleLock(carried) && run.LockedOffer==null,"unlock");
+        run.ToggleLock(carried);
+        run.Continue();
+        run.Choose("elite");
+        run.Begin();
+        run.Fight.Boss.Hp=0;
+        run.Finish();
+        Gift(run);
+        Check(run.GearOffer.Contains(carried) && run.LockedOffer==null &&
+            run.GearOffer.Select(i=>i.Shape.id).Distinct().Count()==c.shop.slots,"carry through battle");
+        Check(run.ToggleLock(carried) && run.Buy(carried) && run.LockedOffer==null,"purchase releases lock");
+        Console.WriteLine("Shop lock and early rarity OK");
+    }
+
+    static void DungeonGuard(Config c)
+    {
+        var seen=new System.Collections.Generic.HashSet<string>();
+        var random=new Random(658);
+        Func<string,Battle> start=id=>{
+            var b=new Battle(c,random,c.generals.Single(g=>g.id==id),c.run.health,false,second:true);
+            b.Start(Array.Empty<Card>(),true);
+            b.FoeDeck.Draw.Clear();
+            b.FoeDeck.Discard.Clear();
+            return b;
+        };
+        var erik=start("erik");
+        var animal=erik.Field.Side(true).Single();
+        int hp=animal.Hp, damage=animal.Attack;
+        erik.FoeDeck.Hand.Add(c.enemyCards.Single(e=>e.id=="feed"));
+        Check(erik.Play(null).ToList().Any(e=>e.Signal==BattleSignal.Feed) && animal.Shield==1 &&
+            animal.Max==hp+1 && animal.Hp==hp+1 && animal.Attack==damage+1,"feed one animal");
+        Check(Battle.Hurt(animal,20,true)==0 && animal.Shield==0,"animal shield");
+        erik.AttackPhase(true).ToList();
+        Check(animal.Attack==damage+1 && animal.Max==hp+1,"food persists");
+        for(int i=0;i<60;i++)
+        {
+            var b=start("banatu");
+            var cage=b.Field.Side(true).Single();
+            Check(b.Boss.Max==500 && cage.Type.id=="cage" && cage.Col==0 && cage.Attack==0,"prison start");
+            int row=(cage.Row+1)%b.Field.Size.height;
+            var a=new Unit("one","melee",50,1);
+            var z=new Unit("two","ranged",50,1);
+            b.Deploy(a,row,0);
+            b.Deploy(z,row,1);
+            b.FoeDeck.Hand.AddRange(c.enemyCards.Where(e=>e.id=="cage" || e.id=="chains"));
+            var steps=b.Play(null).ToArray();
+            Check(b.Field.Side(true).Count()==2 && b.Field.At(true,row,0).Type.id=="cage" &&
+                a.Sleep==1 && z.Sleep==1 && steps.Any(x=>x.Signal==BattleSignal.Chains && x.Lane==row),"same lane prison and chains");
+            b.AttackPhase(false).ToList();
+            Check(a.Sleep==0 && z.Sleep==0 && b.Field.At(true,row,0).Hp==cage.Max,"stun once");
+            b.AttackPhase(false).ToList();
+            Check(b.Field.At(true,row,0).Hp==cage.Max-2,"resume after chains");
+            int before=b.Boss.Hp;
+            Battle.Hurt(cage,cage.Hp,i%2==0);
+            var prisoner=b.Field.At(true,cage.Row,0);
+            var id=prisoner.Type.id;
+            seen.Add(id);
+            Check(prisoner.Attack==(id=="prisoner"?12:id=="death"?20:6) &&
+                prisoner.Max==(id=="prisoner"?12:id=="death"?5:20) && b.Boss.Hp==before,"fixed prison stats");
+            if(i==0) b.Boss.Hp=before=25;
+            Battle.Hurt(prisoner,prisoner.Hp,i%2==1);
+            Battle.Hurt(prisoner,100);
+            Check(b.Boss.Hp==before-25 && b.Won==(before==25),"prison death once");
+        }
+        Check(seen.SetEquals(c.prison.inmates),"all inmate types");
+        var live=start("banatu");
+        var cell=live.Field.Side(true).Single();
+        live.Deploy(new Unit("breaker","melee",100,100),cell.Row,0);
+        Check(live.Play(null).ToList().Any(e=>e.Signal==BattleSignal.Release),"release animation");
+        Check(live.Play(null).ToList().Any(e=>e.Signal==BattleSignal.Backlash),"prisoner death animation");
+        Console.WriteLine("Banatu and Erik OK");
     }
 
     static void Opening(Config c)
@@ -1254,7 +1353,7 @@ class PrototypeTests
                 if (run.Phase==Phase.Camp) { run.Camp(null); continue; }
                 if (run.Phase==Phase.Event) { LeaveEvent(run); continue; }
                 if (run.Phase==Phase.Chest) { run.Claim(run.Treasure.Items[0]); Advance(run); continue; }
-                if (node.Kind=="boss") Check(run.Fight.Boss.Max==health[level]*(run.SecondFloor?2:1),"single rounding, boss "+level);
+                if (node.Kind=="boss") Check(run.Fight.Boss.Max==(run.SecondFloor?c.power.secondBoss*run.Mode.health/100:health[level]),"single rounding, boss "+level);
                 run.Begin();
                 run.Fight.Boss.Hp=0;
                 run.Finish();
@@ -1689,10 +1788,10 @@ class PrototypeTests
             flame.Gear.Add(loot.Make(id,0));
         int hit=b.Power(flame,victim);
         b.Cast(flame,victim);
-        Check(hit==7 && victim.Hp==12 && victim.Attack==3 && victim.Poison==1 && victim.Shield==1,"fire conditions");
+        Check(hit==1 && victim.Hp==18 && victim.Mark==3 && victim.Attack==0 && victim.Poison==1 && victim.Shield==1,"fire conditions");
         Check(b.Power(flame,victim)==hit && b.Power(flame,b.Boss)==hit,"no status prerequisites");
         b.AttackPhase(true).ToList();
-        Check(victim.Max==20 && victim.Hp==10 && victim.Attack==4,"wound expires after poison");
+        Check(victim.Max==20 && victim.Hp==16 && victim.Attack==4,"wound expires after poison");
         b.Cast(flame,b.Boss);
         Check(b.Boss.Poison==0 && b.Boss.Hp==b.Boss.Max-hit,"general direct only");
     }

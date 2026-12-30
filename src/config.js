@@ -46,7 +46,7 @@ module.exports = {
     ],
   },
   // Мощность в процентах. Отсчёт глубины начинается с нуля.
-  power: { start: 100, finish: 200, unitDamageShare: 0.7, secondBoss: 100, secondGear: 2 },
+  power: { start: 100, finish: 200, unitDamageShare: 0.7, secondBoss: 500, secondGear: 2 },
   prestige: [
     { name: 'Обычная', health: 100, damage: 100, xp: 100, firstShield: 0 },
     { name: 'Престиж I', health: 110, damage: 100, xp: 110, firstShield: 0 },
@@ -87,7 +87,7 @@ module.exports = {
       { grade: 'epic', chance: 10 },
     ],
   },
-  shop: { prices: [4, 6, 8, 10, 15], refresh: 2, slots: 5, top: 3 },
+  shop: { prices: [4, 6, 8, 10, 15], earlyRooms: 3, refresh: 2, slots: 5, top: 3 },
   secondChest: { options: Array.from({length:3},()=>({grade:'legendary',chance:100})) },
   sanctuary: { id:'sanctuary', title:'Дар глубин',
     story:'Три источника бьют из камня. Выбери один дар.',
@@ -201,7 +201,7 @@ module.exports = {
   ],
   dungeon1: {
     // Обычная комната — веса в начале и конце этажа. Элита — число вещей каждого ранга.
-    normal: [48, 32, 17, 3, 0],
+    normal: [64, 32, 4, 0, 0],
     late: [8, 17, 54, 21, 0],
     elite: [0, 0, 3, 2, 0],
     eliteMagic: [0, 0, 2, 1, 0],
@@ -242,7 +242,12 @@ module.exports = {
   },
   poison: { damagePerStack: 1, remainingFraction: 0.75, rounding: 'floor' },
   // Числа для карт существ. Имена совпадают с id из enemyCards.
+  prison: { inmates:['prisoner','death','six'], backlash:25 },
   enemyStats: [
+    { id:'cage', damage:0, health:6 },
+    { id:'prisoner', damage:12, health:12 },
+    { id:'death', damage:20, health:5 },
+    { id:'six', damage:6, health:20 },
     { id:'rabbit', damage:1, health:1 }, { id:'sheep', damage:5, health:5 },
     { id:'lion', damage:2, health:8 }, { id:'camel', damage:3, health:3 }, { id:'boar', damage:4, health:4 },
     { id: 'scout', health: 2, damage: 1 }, { id: 'archer', health: 2, damage: 1 },
@@ -259,6 +264,12 @@ module.exports = {
     { room: 'boss', tier: 3, health: 50, dust: 16, xp: 60 },
   ],
   enemyCards: [
+    { id:'feed', name:'Кормление', kind:'spell', target:'animal', damageBonus:1, healthBonus:1 },
+    { id:'chains', name:'Цепи', kind:'spell', target:'enemyLane', stunTurns:1 },
+    { id:'cage', name:'Клетка с заключённым', kind:'wall', fixedStats:true },
+    { id:'prisoner', name:'Узник Баната', kind:'melee', fixedStats:true },
+    { id:'death', name:'Смерть Баната', kind:'melee', fixedStats:true },
+    { id:'six', name:'Шестёрка Баната', kind:'melee', fixedStats:true },
     { id:'rabbit', name:'Кролик', kind:'melee', fixedStats:true },
     { id:'sheep', name:'Овца', kind:'melee', fixedStats:true },
     { id:'lion', name:'Лев', kind:'melee' },
@@ -300,7 +311,9 @@ module.exports = {
     { id:'abraham', name:'Авраам, мастер телепортов', tier:1, room:'normal', strategy:'defender', second:true,
       deck:[{ card:'rabbit', copies:4 },{ card:'sheep', copies:2 }] },
     { id:'erik', name:'Эрик, последний сафари-охотник', tier:2, room:'elite', strategy:'defender', second:true,
-      deck:[{ card:'lion', copies:2 },{ card:'camel', copies:2 },{ card:'boar', copies:2 }] },
+      deck:[{ card:'lion', copies:2 },{ card:'camel', copies:2 },{ card:'boar', copies:2 },{ card:'feed', copies:2 }] },
+    { id:'banatu', name:'Банату Аэль, первый страж темницы', tier:3, room:'boss', strategy:'defender', second:true,
+      deck:[{ card:'cage', copies:9 },{ card:'chains', copies:1 }] },
   ],
 
   artifacts: [],
@@ -398,13 +411,13 @@ family('bark','Кора',life,'raiseHealth',scale,narrow);
 const injured = [2,3,4,5,6], protectedPower = [3,4,5,6,7];
 family('flame','Раздувание пламени',fire,'burn',injured,[[2,2],[2,3],[3,3],[3,4],[4,4]]);
 family('aid','Первая помощь',life,'dew',injured,[[2,2],[3,2],[3,3],[4,3],[4,4]]);
-family('siege','Осада',fire,'addDamage',protectedPower,[[1,2],[1,3],[1,4],[2,3],[2,4]]);
+family('siege','Осада',fire,'mark',protectedPower,[[1,2],[1,3],[1,4],[2,3],[2,4]]);
 family('shelter','Укрытие',life,'addHealing',protectedPower,[[2,1],[3,1],[4,1],[3,2],[4,2]]);
 magic('splinter','Заноза','hex',fire,'common',2,2,7,{type:'poison',amount:1});
 magic('spring','Родник','hex',life,'common',1,3,8,{type:'raiseHealth',amount:2});
 magic('extinguish','Раскалённая метка','hex',fire,'uncommon',2,2,7,{type:'mark',amount:3});
 magic('wormwood','Полынь','hex',life,'uncommon',2,2,8,{type:'moss',amount:3});
-magic('salt','Соль','scroll',fire,'uncommon',1,4,5,{type:'addDamage',amount:3});
+magic('salt','Соль','scroll',fire,'uncommon',1,4,5,{type:'lowerAttack',amount:3});
 magic('antidote','Медовая настойка','scroll',life,'uncommon',4,1,6,{type:'addHealing',amount:3});
 magic('hex_shield','Барьер','hex','','rare',2,3,8,{type:'blockAttacks',attacks:1});
 magic('crystal_target','Кристалл цели','crystal','','rare',1,1,11,{type:'singleTarget'});
@@ -412,7 +425,7 @@ family('wither','Увядание',fire,'wither',scale,[[2,2],[2,3],[3,3],[3,4],
 family('bloom','Расцвет',life,'bloom',scale,[[2,2],[3,2],[3,3],[4,3],[4,4]],5);
 magic('burn','След угля','hex','keeper','common',1,2,7,{type:'burn',amount:1,text:'Каждый выживший вражеский боец в области получает # урон в конце своего хода'},2);
 magic('dew','Капля росы','hex','druid','common',2,1,8,{type:'dew',amount:1,text:'Каждый союзный боец в области восстанавливает # здоровье в конце своего хода'},2);
-magic('fullDamage','Первая искра','scroll','keeper','common',2,1,5,{type:'addDamage',amount:2},0);
+magic('fullDamage','Первая искра','scroll','keeper','common',2,1,5,{type:'mark',amount:2},0);
 magic('freshHeal','Молодой лист','scroll','druid','common',1,2,6,{type:'addHealing',amount:2},0);
 magic('soloDamage','Пепельный мел','scroll','keeper','common',1,3,5,{type:'burn',amount:2},0);
 magic('frontHeal','Перевязь','scroll','druid','common',3,1,6,{type:'dew',amount:2},0);
@@ -424,7 +437,7 @@ magic('strongest','Осколок охотника','crystal','keeper','rare',1,
 magic('injured','Сердцевина рощи','crystal','druid','rare',1,1,10,{type:'injured',amount:1,text:'Выбрать союзника с наибольшей потерей здоровья в линии. При равенстве выбрать ближайшего'},6);
 magic('mute','Безмолвие','hex','keeper','rare',3,2,7,{type:'lowerAttack',amount:3},0);
 magic('wake','Пробуждение','hex','druid','rare',2,2,8,{type:'raiseAttack',amount:3},0);
-magic('blade','Клин пламени','scroll','keeper','rare',2,4,5,{type:'addDamage',amount:5},0);
+magic('blade','Клин пламени','scroll','keeper','rare',2,4,5,{type:'poison',amount:5},0);
 magic('reserve','Запас сил','hex','druid','rare',3,3,8,{type:'raiseHealth',amount:3},0);
 magic('hex_vulnerability','Сглаз уязвимости','hex','keeper','legendary',3,4,5,{type:'incomingDamageMultiplier',amount:1,text:'Каждый выживший вражеский боец в области получает вдвое больше урона до конца своего ближайшего хода',multiplier:2,turns:1},8,'any');
 magic('echo','Второе цветение','scroll','druid','epic',4,3,6,{type:'addHealing',amount:5},8);

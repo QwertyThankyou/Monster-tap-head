@@ -28,8 +28,8 @@ function generate(rarity, random = Math.random, base = pick(c.bases, random)) {
   return { name, base: base.id, rarity: rarity.id, stat, amount: rarity[stat], effects, skill: skill?.id };
 }
 
-function encounter(room, tier, previousId, random = Math.random) {
-  const pool = c.generals.filter(g => g.room === room && g.tier === tier);
+function encounter(room, tier, previousId, random = Math.random, second=false) {
+  const pool = c.generals.filter(g => g.room === room && g.tier === tier && !!g.second===second);
   if (!pool.length) throw Error('Нет генерала для выбранной встречи');
   const fresh = pool.filter(g => g.id !== previousId);
   return pick(fresh.length ? fresh : pool, random);

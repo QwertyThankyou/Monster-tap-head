@@ -26,6 +26,7 @@ namespace Garden
                 case "vineLady": return 13;
                 case "abraham": return 6;
                 case "erik": return 12;
+                case "banatu": return 9;
                 default: return 15;
             }
         }
@@ -34,6 +35,9 @@ namespace Garden
         {
             switch(card.id)
             {
+                case "feed": return "Одному зверю +"+card.damageBonus+" атаки и +"+card.healthBonus+" здоровья до конца боя, а также щит.";
+                case "chains": return "Все бойцы на одной линии пропускают следующую атаку.";
+                case "cage": return "На переднем ряду напротив бойца. При разрушении выпускает случайного узника.";
                 case "rally": return "У живых союзников +"+card.damageBonus+" к атаке до конца боя.";
                 case "weaken": return "Снижает атаку бойцов одной линии на "+c.combat.weaken+". Выбирает линию с наибольшей суммой атак.";
                 case "guard": return "Даёт +"+c.combat.guardHealth+" к текущему и максимальному здоровью в самой заполненной союзной линии.";
@@ -55,18 +59,18 @@ namespace Garden
             {
                 var general=c.generals[i];
                 int wins=profile.Defeated(general.id);
-                int y=130+i*94;
-                Box(70,y,423,87,viewed==general?Hex("234245"):Panel,viewed==general?Gold:Edge,2);
+                int y=119+i*85;
+                Box(70,y,423,79,viewed==general?Hex("234245"):Panel,viewed==general?Gold:Edge,2);
                 if (wins==0)
                 {
-                    Text(85,y,74,99,"?",34,Dim,true);
-                    Text(172,y,299,99,"Не побеждён",20,Dim,false,true);
+                    Text(85,y,74,79,"?",34,Dim,true);
+                    Text(172,y,299,79,"Не побеждён",20,Dim,false,true);
                     continue;
                 }
-                Tile(fighters,GeneralIcon(general.id),new Rect(79,y+5,76,76));
-                Text(163,y+2,322,52,general.name,19,Paper,true,true);
-                Text(163,y+51,322,31,"Побед   "+wins,19,Mint,true,true);
-                Hit(70,y,423,87,()=>viewed=general);
+                Tile(fighters,GeneralIcon(general.id),new Rect(79,y+4,70,70));
+                Text(158,y,328,47,general.name,18,Paper,true,true);
+                Text(158,y+46,328,29,"Побед   "+wins,19,Mint,true,true);
+                Hit(70,y,423,79,()=>viewed=general);
             }
             Box(520,146,840,659,Panel,Edge,2);
             if(viewed==null)
@@ -89,6 +93,16 @@ namespace Garden
                 string info=stats==null?"Заклинание": "Атака / здоровье    "+stats.damage+" / "+stats.health;
                 Text(964,y+5,357,36,info,17,Dim);
                 Text(552,y+40,769,50,EnemyAbility(card),18,Paper,false,true);
+            }
+            if(viewed.id=="banatu")
+            {
+                Text(555,505,762,42,"Кто выйдет из клетки    ·    атака / здоровье",19,Gold,true,true);
+                for(int i=0;i<c.prison.inmates.Length;i++)
+                {
+                    var id=c.prison.inmates[i];
+                    var stats=c.enemyStats.First(a=>a.id==id);
+                    Text(557,548+i*43,740,42,c.enemyCards.First(a=>a.id==id).name+"    "+stats.damage+" / "+stats.health,19,Paper,false,true);
+                }
             }
             Box(544,702,790,80,Ink,color);
             Text(563,706,752,72,advice,19,Paper,false,true);
