@@ -36,9 +36,9 @@ namespace Garden
                         Box(x,274,158,168,Ink,page==0?Gold:Edge,2);
                         if (!menu && run.Treasure!=null) IconItem(run.Treasure.Items[i],x+30,285,98,98);
                         else Tile(items,c.shapes.First(a=>a.id==(i==1?"scroll_damage":"sword")).icon,new Rect(x+30,285,98,98));
-                        Text(x,385,158,45,option.chance+"%",26,page==1?Gold:Paper,true);
+                        ChanceBar(x+10,397,138,option.chance);
                     }
-                    Caption(254,482,374,page==0?"Примерить":"Подтвердить",true);
+                    Caption(254,482,374,page==0?"Примерить":"Запустить мяч",true);
                     break;
                 case Lesson.Results:
                     var school=GuideSchool;
@@ -174,10 +174,10 @@ namespace Garden
         void SpellPicture(int page)
         {
             bool heal=GuideSchool.healing;
-            MiniGrid(188,325,c.inventory.size,245);
+            MiniGrid(188,325,c.inventory.spellSize,245);
             CoreArt(heal?3:2,179,241,78);
             Caption(267,256,216,GuideSchool.soul,page==0);
-            float s=245f/c.inventory.size;
+            float s=245f/c.inventory.spellSize;
             var scroll=c.shapes.First(i=>i.id==GuideSchool.scroll);
             Box(188,325,scroll.w*s,scroll.h*s,Ink,page==1?Gold:Edge,2);
             SampleItem(scroll.id,188,325,scroll.w*s);
@@ -238,9 +238,9 @@ namespace Garden
             for(int i=0;i<2;i++)
             {
                 float y=254+i*163;
-                Caption(182,y+45,150,i==0?"Солдаты":"Магия",page==0);
-                SampleItem(i==0?"sword":GuideSchool.scroll,358,y,119);
-                SampleItem(i==0?"armor":"crystal_target",558,y,119);
+                Caption(182,y+45,150,"Снаряжение",page==0);
+                SampleItem(i==0?"sword":"bow",358,y,119);
+                SampleItem(i==0?"armor":"staff",558,y,119);
                 Caption(342,y+101,154,c.shop.prices[0]+" пыли",page==1 && i==0);
                 Caption(540,y+101,154,c.shop.prices[0]+" пыли",false);
             }

@@ -4,13 +4,13 @@ const { generate, rarityFor, encounter, poisonTick } = require('./preview');
 
 function validateEvents(events) {
   assert.deepEqual(events.map(e => e.id), [
-    'bell','mill','garden','binder','pharmacy','scrolls','graft','glass','nest','clock','tailor','market','roots',
+    'bell','mill','garden','binder','pharmacy','scrolls','graft','glass','nest','clock','tailor','market','springwell','observatory','roots',
   ]);
   const sacrifices = new Set(['','commonNecklace','commonWeapon','uncommonWeapon','commonScroll',
     'uncommonArmor','commonArmor','rareGear','rareMagic']);
   const prizes = new Set(['','rareNecklace','epicNecklace','rareSameWeapon','epicArmor','uncommonArmor',
     'rareScroll','epicScroll','rareArmor','crystal','rareCrystal','commonScroll','uncommonRanged',
-    'rareBow','rareMagic','epicWeapon','rareWeapon']);
+    'rareBow','rareMagic','epicMagic','epicWeapon','rareWeapon']);
   const int = n => Number.isInteger(n) && n >= -2147483648 && n <= 2147483647;
   for (const { id, title, story, answers } of events) {
     assert(typeof title === 'string' && title.trim(), id);
@@ -105,14 +105,14 @@ function validate() {
     }
   }
   assert.equal(c.artifacts.length,100);
-  for (const [type,n] of Object.entries({scroll:71,hex:21,crystal:8}))
+  for (const [type,n] of Object.entries({scroll:70,hex:22,crystal:8}))
     assert.equal(c.artifacts.filter(a=>a.category===type).length,n);
   for (const item of [...c.equipment,...c.artifacts]) {
     assert(!item.school || c.schools.some(s=>s.id===item.school),item.id);
     assert(Number.isInteger(item.level) && item.level>=0 && (!item.level || item.school),item.id);
   }
   for (const r of c.rarities) {
-    assert.equal(c.artifacts.filter(a=>a.grade===r.id).length,20);
+    assert.equal(c.artifacts.filter(a=>a.grade===r.id).length,({epic:19,legendary:21})[r.id] || 20);
     assert.equal(c.equipment.filter(a=>a.grade===r.id).length,12);
   }
   for (const school of c.schools) for (const rarity of c.rarities) {
@@ -122,6 +122,7 @@ function validate() {
   }
   const ids = [...c.bases, ...c.artifacts, ...c.equipment].map(item => item.id);
   assert.equal(new Set(c.shapes.map(s=>s.id)).size,ids.length);
+  assert(c.inventory.spellUpgraded>c.inventory.spellSize && c.artifacts.every(a=>c.shapes.some(s=>s.id===a.id && Math.max(s.w,s.h)<=c.inventory.spellSize)));
   assert(c.inventory.upgraded > c.inventory.size && c.shop.prices.length === c.rarities.length);
   assert(c.shop.prices.every(n => n > c.dust.salvageYield));
   assert(c.encounters.every(e => positive(e.dust)));
@@ -142,6 +143,10 @@ function validate() {
   const road=c.run.road;
   const length=road.stretches.reduce((n,len)=>n+len+1,1);
   assert.equal(length,19);
+  assert.equal(road.maxNormals,2);
+  assert(c.artifacts.some(a=>a.id==='hex_vulnerability' && a.grade==='legendary' && a.wall==='any'));
+  for (const b of c.bases.filter(b=>b.category!=='necklace'))
+    assert.deepEqual(b.stats,[b.category==='armor'?'health':'damage']);
   assert(road.stretches.every(n=>n===3 || n===4) && road.widths.join()==='2,3');
   assert(road.firstElite>=10 && road.minElites===3 && road.maxElites===4);
   assert(road.chests<=road.stretches.length && road.sharedCamps<road.stretches.length);
@@ -175,7 +180,7 @@ function validate() {
   for (const weights of Object.values(c.dungeon1)) {
     assert.equal(weights.length, c.rarities.length);
     assert(weights.every(w => Number.isInteger(w) && w >= 0));
-    assert.equal(weights.reduce((a, b) => a + b, 0), 100);
+    assert.equal(weights.reduce((a, b) => a + b, 0), weights===c.dungeon1.elite?c.shop.slots:weights===c.dungeon1.eliteMagic?c.run.rewardCount:100);
   }
   for (const m of c.modifiers) {
     if (m.id === 'lifesteal') assert(positive(m.minHeal));
@@ -203,7 +208,7 @@ if (require.main === module) {
     assert.deepEqual(poisonTick(stacks), { damage: stacks, remaining });
   }
   for (const weights of Object.values(c.dungeon1)) {
-    const results = Array.from({ length: 100 }, (_, i) => rarityFor(weights, i));
+    const results = Array.from({ length: weights.reduce((sum,n)=>sum+n,0) }, (_, i) => rarityFor(weights, i));
     assert.deepEqual(c.rarities.map(r => results.filter(x => x === r).length), weights);
   }
   for (const r of c.rarities) for (const b of c.bases) for (const roll of [0, 0.5, 0.99999]) {

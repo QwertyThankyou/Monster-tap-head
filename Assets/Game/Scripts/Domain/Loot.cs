@@ -9,22 +9,28 @@ namespace Garden
         readonly Config c;
         readonly Random rng;
         readonly SchoolSpec school;
-        public Loot(Config config, Random random, SchoolSpec owner = null)
+        readonly int factor;
+        public Loot(Config config, Random random, SchoolSpec owner = null,bool second=false)
         {
             c = config;
             rng = random;
             school = owner ?? c.schools[0];
+            factor=second?c.power.secondGear:1;
         }
 
-        public int Roll(string room)
+        internal int GradeForSlot(string room,int slot,bool magic=false,int depth=0,int length=1)
         {
-            int roll = rng.Next(100);
-            int i = 0;
-            foreach (var weight in c.dungeon1.For(room))
+            var rules=c.dungeon1;
+            var weights=room=="elite" && magic?rules.eliteMagic:rules.For(room);
+            int span=room=="normal"?Math.Max(1,length-1):1;
+            int progress=Math.Min(depth,span);
+            int roll=room=="elite"?slot:rng.Next(100*span);
+            for(int i=0;i<weights.Length;i++)
             {
-                roll -= weight;
-                if (roll < 0) return i;
-                i++;
+                int weight=weights[i]*span;
+                if(room=="normal") weight+=(rules.late[i]-weights[i])*progress;
+                roll-=weight;
+                if (roll<0) return i;
             }
             throw new InvalidOperationException(room);
         }
@@ -40,8 +46,30 @@ namespace Garden
             };
             if (spec.stat=="damage") piece.Damage=c.rarities[grade].damage;
             else piece.Health=c.rarities[grade].health;
+            if(factor>1)
+            {
+                piece.Name+="  II";
+                piece.Damage*=factor;
+                piece.Health*=factor;
+            }
             return piece;
         }
+
+        Effect Stronger(Effect e)
+        {
+            // Состояния, выбор целей и число срабатываний не меняются.
+            switch(e.type)
+            {
+                case "addDamage": case "addHealing": case "raiseHealth": case "lowerHealth":
+                case "raiseAttack": case "lowerAttack": case "bloom": case "wither":
+                case "mark": case "moss": case "burn": case "dew": case "poison":
+                case "frontAllies": case "frontEnemies": case "bomb": case "seed": case "thorns":
+                    return new Effect{ type=e.type, amount=e.amount*factor,
+                        text=e.text?.Replace(e.amount.ToString(),(e.amount*factor).ToString()) };
+                default: return e;
+            }
+        }
+
         public Item Make(string id, int grade)
         {
             if (c.equipment.Any(g=>g.id==id)) return Named(id);
@@ -50,8 +78,11 @@ namespace Garden
             if (basis == null)
             {
                 var art = c.artifacts.First(a => a.id == id);
+                if(factor>1)
+                    art=new Artifact{id=art.id,category=art.category,grade=art.grade,level=art.level,school=art.school,
+                        name=art.name+"  II",wall=art.wall,effects=art.effects.Select(Stronger).ToArray()};
                 grade = Array.FindIndex(c.rarities,r=>r.id==art.grade);
-                return new Item { Shape = shape, Price = c.shop.prices[grade], Grade = grade, Spell = art, Name = art.name,
+                return new Item { Shape = shape, Price = c.shop.prices[grade], Grade = grade, Spell = art, Wall = art.wall, Name = art.name,
                     Details = string.Join(" · ", art.effects.Select(Describe)) };
             }
             var rarity = c.rarities[grade];
@@ -124,16 +155,11 @@ namespace Garden
                 case "raiseAttack": return "Атака союзника +"+e.amount+" до конца его хода";
                 case "lowerHealth": return "Здоровье врага −"+e.amount+" до конца его хода";
                 case "raiseHealth": return "Временное здоровье союзника +"+e.amount+" до конца его хода";
-                case "woundedDamage": return "+"+e.amount+" урона по раненому бойцу";
-                case "criticalHeal": return "+"+e.amount+" к лечению бойца ниже половины здоровья";
-                case "shieldDamage": return "+"+e.amount+" урона по бойцу со щитом";
-                case "shieldHeal": return "+"+e.amount+" к лечению бойца со щитом";
-                case "poisonDamage": return "+"+e.amount+" урона по отравленному бойцу";
-                case "poisonHeal": return "+"+e.amount+" к лечению отравленного бойца. Яд сохраняется";
+                case "burn": return "Ещё "+e.amount+" урона врагу в конце его хода";
+                case "dew": return "В конце хода союзник восстанавливает "+e.amount+" здоровья";
+                case "mark": return "Следующий удар по врагу наносит ещё "+e.amount+" урона";
+                case "moss": return "Следующий удар по союзнику слабее на "+e.amount;
                 case "poison": return "Вражеский боец получает яд +"+e.amount;
-                case "cleanse": return "Снять до "+e.amount+" яда с союзного бойца";
-                case "purify": return "Снять весь яд с союзного бойца";
-                case "removeShield": return "Снять щит вражеского бойца";
                 case "copyUnit": return "Копия рядом с целью";
                 case "blockAttacks": return "Блок атак: " + e.attacks;
                 case "incomingDamageMultiplier": return "Получаемый урон ×" + e.multiplier + " на ход";
@@ -150,16 +176,19 @@ namespace Garden
             : c.equipment.Where(g=>g.grade==tier && g.level<=level &&
                 (string.IsNullOrEmpty(g.school) || g.school==school.id)).Select(g=>g.id);
 
-        public List<Item> Offer(string room, bool spells,int level=0)
+        public List<Item> Offer(string room, bool spells,int level=0,int depth=0,int length=1)
         {
             var offer=new List<Item>();
-            for(int i=0;i<c.run.rewardCount;i++)
+            int count=spells?c.run.rewardCount:c.shop.slots;
+            for(int i=0;i<count;i++)
             {
-                int grade=Roll(room);
+                int grade=GradeForSlot(room,i,spells,depth,length);
                 string tier=c.rarities[grade].id;
                 var ids=Available(tier,spells,level);
                 var available=ids.Where(id=>offer.All(item=>item.Shape.id!=id)).ToArray();
-                offer.Add(Make(available[rng.Next(available.Length)],grade));
+                var chosen=Make(available[rng.Next(available.Length)],grade);
+                if (spells) chosen.Price=0;
+                offer.Add(chosen);
             }
             return offer;
         }

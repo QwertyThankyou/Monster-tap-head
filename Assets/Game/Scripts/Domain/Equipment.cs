@@ -85,7 +85,7 @@ namespace Garden
         public readonly List<Item> Gear = new List<Item>();
         public Item Crystal { get; private set; }
         public string Targeting(Config c) => Crystal == null ? c.spell.targeting : Crystal.Spell.effects.First().type;
-        public IEnumerable<Effect> Effects => Gear.OrderBy(i=>i.Y).ThenBy(i=>i.X).SelectMany(i => i.Spell.effects);
+        public IEnumerable<Effect> Effects => Gear.Where(i=>string.IsNullOrEmpty(i.Wall) || i.AtWall(Side)).OrderBy(i=>i.Y).ThenBy(i=>i.X).SelectMany(i => i.Spell.effects);
         public Foundation Core { get; internal set; }
         public bool Healing => Spell && Core != null && Core.School.healing;
         public int Power(Config c) => !Spell || Core == null ? 0 : Core.Power +
@@ -93,7 +93,14 @@ namespace Garden
         public int Health => (Core?.Health ?? 0) + Gear.Sum(i => i.Health);
         public bool Assembled => Spell ? Core != null : Health > 0;
         public string Blocked => Spell ? "Нужна душа магии" : "Установи основу или добавь здоровье доспехом";
-        public string Weapon => Gear.LastOrDefault(i => i.Base?.category == "weapon")?.Base.attack;
+        public string Weapon
+        {
+            get
+            {
+                string last=Gear.LastOrDefault(i=>i.Base?.category=="weapon")?.Base.attack;
+                return last=="meleeArc" && Gear.Any(i=>i.Base?.attack=="ranged")?"ranged":last;
+            }
+        }
         public string Role => Core == null ? "wall" : Weapon == "ranged" || Weapon == "support" ? Weapon : "melee";
         public string Name => Spell ? (Core == null ? "Без души" : SpellName()) :
             Core == null ? (Health > 0 ? "Стенка" : "Кукла") :
@@ -118,6 +125,7 @@ namespace Garden
             Core = source.Core;
             Spell = source.Spell;
             Side = source.Side;
+            MaxSide = source.MaxSide;
             if (candidate.Crystal)
             {
                 Crystal=candidate;
@@ -134,6 +142,7 @@ namespace Garden
 
         public Card Preview(Item original, Item candidate)
         {
+            if (original.Spell!=null && !string.IsNullOrEmpty(original.Wall) && !candidate.AtWall(Side)) return null;
             if (original.Crystal || Spell != (original.Spell != null) || candidate.X < 0 || candidate.Y < 0 ||
                 candidate.X + candidate.Width > Side || candidate.Y + candidate.Height > Side ||
                 Gear.Any(i => i != original && candidate.X < i.X+i.Width && candidate.X+candidate.Width > i.X &&

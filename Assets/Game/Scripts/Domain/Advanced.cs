@@ -112,18 +112,13 @@ namespace Garden
             if (v.Thorns>0) Hurt(u,v.Thorns);
         }
 
-        void OnPrimary(Unit u,Unit v,bool poisoned,bool first,bool extra)
+        void OnPrimary(Unit u,Unit v,bool first,bool extra)
         {
             if (v.General) return;
             int buff=u.Take("behindHit");
             if (buff>0 && Behind(u)!=null) Behind(u).Boost+=buff;
             v.Penalty+=u.Take("weakenHit");
             if (u.Take("denyHeal")>0) v.Deny=true;
-            if (poisoned && u.Role=="ranged")
-            {
-                int n=u.Once("backPoison");
-                if (n>0 && Behind(v)!=null) Behind(v).Poison+=n;
-            }
             if (first && v.Alive && u.Role=="ranged" && u.Bonus("silence")>0 && v.SilencedAt<Round-1)
             {
                 v.SilencedAt=Round;

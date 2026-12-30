@@ -35,11 +35,32 @@ class PrototypeTests
         Check(pages==30 && GuideProgress.Count(Lesson.Event)==2 && GuideProgress.Count(Lesson.Prestige)==2, "guide content");
     }
 
+    static void Gift(Expedition run)
+    {
+        if(!run.MagicPending) return;
+        var choices=run.SpellOffer.ToArray();
+        int dust=run.Dust;
+        run.Continue();
+        Check(run.MagicPending && !run.CanRefresh && choices.Length==3 && choices.All(i=>i.Spell!=null && i.Price==0)
+            && choices.Select(i=>i.Shape.id).Distinct().Count()==3 && !run.Buy(choices[0]),"free choice first");
+        Check(run.TakeMagic(choices[0]) && run.Bag.Contains(choices[0]) && !run.TakeMagic(choices[1]) &&
+            run.Dust==dust && run.GearOffer.Count==run.C.shop.slots && run.GearOffer.All(i=>i.Base!=null),"one free spell");
+    }
+
+    static void Advance(Expedition run)
+    {
+        Gift(run);
+        run.Continue();
+    }
+
     static void Main()
     {
         var c = new JavaScriptSerializer().Deserialize<Config>(File.ReadAllText("Assets/Resources/GameConfig.json"));
         Reading();
         Roads(c);
+        Opening(c);
+        PlaytestChanges(c);
+        CatalogueAndGenerals(c);
         Chests(c);
         Events(c);
         Profiles(c);
@@ -127,7 +148,7 @@ class PrototypeTests
         }
         foreach (var room in c.encounters)
             for (int i = 0; i < 100; i++)
-                Check(c.dungeon1.For(room.room)[loot.Roll(room.room)] > 0, "weight");
+                Check(c.dungeon1.For(room.room)[loot.GradeForSlot(room.room,i%c.run.rewardCount)] > 0, "weight");
         var fx = new Battle(c, r, c.generals.First(), c.run.health, false);
         var striker = new Unit("a", "melee", 20, 4) { Hp = 1, Lifesteal = 50, DoubleHit = 100, Splash = 50, Regen = 10 };
         var rear = new Unit("b", "ranged", 12, 1);
@@ -141,13 +162,13 @@ class PrototypeTests
         Check(!spells.Playable(plain) && !spells.Copy(spells.Hero), "empty and general");
         var patient = new Unit("patient", "ranged", 5, 1) { Hp = 2 };
         spells.Field.Add(patient, false, 0, 1);
-        Check(spells.Legal(plain, false, 0, 1, false) && !spells.Legal(plain, false, 0, 1, true), "aim");
+        Check(spells.Legal(plain, false, 0, 1), "aim");
         spells.Cast(plain, patient);
         Check(patient.Hp == 2 + c.foundations.soulPower && spells.Copy(patient), "heal/copy");
         Check(spells.Field.Side(false).Count() == 2, "one copy");
         var ward = new Unit("g", "melee", 3, 1) { Type = c.enemyCards.First(x => x.id == "golem") };
         spells.Field.Add(ward, true, 0, 0);
-        Check(!spells.Legal(plain, true, 0, 0, true), "immune");
+        Check(!spells.Legal(plain, true, 0, 0), "immune");
         foreach (var g in c.generals)
         {
             var test = new Battle(c, r, g, c.run.health, false);
@@ -222,20 +243,22 @@ class PrototypeTests
             string last = null;
             while (run.Phase == Phase.Map)
             {
-                var rooms = c.run.route[run.Depth].rooms;
-                run.Choose(rooms[r.Next(rooms.Length)]);
+                var rooms = run.Path.Choices.ToArray();
+                run.Enter(rooms[r.Next(rooms.Length)]);
+                if (run.Phase==Phase.Chest) { run.Claim(run.Treasure.Items.First()); Advance(run); continue; }
+                if (run.Phase==Phase.Event) { run.Accept(run.Meeting.Choices.First(),Array.Empty<Item>(),null); Advance(run); continue; }
                 if (run.Phase == Phase.Camp)
                 {
-                    var upgrade = run.Cards.First(x => x.Side < c.inventory.upgraded);
+                    var upgrade = run.Cards.First(x => x.Side < x.MaxSide);
                     int health = run.Health + run.RestAmount;
                     if (game % 2 == 0) { run.Camp(null); Check(run.Health == health, "rest"); }
-                    else { run.Camp(upgrade); Check(upgrade.Side == c.inventory.upgraded, "upgrade"); }
+                    else { run.Camp(upgrade); Check(upgrade.Side == upgrade.MaxSide, "upgrade"); }
                     continue;
                 }
                 var f = run.Fight;
                 Check(f.Opponent.id != last || f.Opponent.room == "boss", "no repeat");
                 if (f.Opponent.room == "boss") bosses++;
-                Check(f.Strength == c.power.At(run.Depth,run.Length), "power");
+                Check(f.Strength == Math.Round(c.power.At(run.Depth,run.Length,run.SecondFloor),MidpointRounding.AwayFromZero), "power");
                 last = f.Opponent.id;
                 seen.Add(last);
                 run.Begin();
@@ -244,13 +267,13 @@ class PrototypeTests
                 {
                     var opts = f.Player.Hand.Where(f.Playable).ToArray();
                     var unit = opts.Where(x => !x.Spell).OrderByDescending(x => x.Create(c).Damage).FirstOrDefault();
-                    var magic = opts.FirstOrDefault(x => x.Spell && f.Legal(x, true, -1, -1, true));
+                    var magic = opts.FirstOrDefault(x => x.Spell && f.Legal(x, true, -1, -1));
                     if (unit != null && opts.Any(x => x.Spell)) choices++;
                     if (unit != null && (unit.Create(c).Damage > c.schools[0].attack || magic == null))
                     {
                         var cells = from row in Enumerable.Range(0, f.Field.Size.height)
                                     from col in Enumerable.Range(0, f.Field.Size.length)
-                                    where f.Legal(unit, false, row, col, true)
+                                    where f.Legal(unit, false, row, col)
                                     orderby f.Field.First(true, row) == null descending, col descending
                                     select new { row, col };
                         var cell = cells.First();
@@ -260,8 +283,8 @@ class PrototypeTests
                     else if (opts.Length > 0)
                     {
                         var s = opts.First();
-                        var t = f.Field.Side(true).Concat(f.Field.Side(false)).First(x => f.Legal(s, x.Hostile, x.Row, x.Col, x.Hostile));
-                        f.Play(s, t.Hostile, t.Row, t.Col, t.Hostile).ToList();
+                        var t = f.Field.Side(true).Concat(f.Field.Side(false)).First(x => f.Legal(s, x.Hostile, x.Row, x.Col));
+                        f.Play(s, t.Hostile, t.Row, t.Col).ToList();
                     }
                     else { passes++; f.Play(null).ToList(); }
                     if (f.Finished || (!f.Summoned && !f.CastSpell)) turns++;
@@ -274,6 +297,7 @@ class PrototypeTests
                 }
                 run.Finish();
                 if (run.Phase == Phase.Defeat) break;
+                Gift(run);
                 int start = run.Dust;
                 Check(start >= run.Earned, "payout");
                 foreach (var pick in run.GearOffer.OrderByDescending(x => x.Damage).ThenByDescending(x => x.Health).ToArray())
@@ -284,7 +308,7 @@ class PrototypeTests
                     Check(!run.Buy(pick) && run.Dust == old - pick.Price, "purchase once");
                     foreach (var u in units.Where(x=>x.Role!="support").OrderBy(x => x.Gear.Count)) if (run.Equip(u, pick)) break;
                 }
-                run.Continue();
+                Advance(run);
             }
             if (run.Phase == Phase.Victory) wins++;
             if (units.SelectMany(x => x.Gear).Any(i => c.rarities[i.Grade].id == "epic"))
@@ -295,9 +319,8 @@ class PrototypeTests
         }
         Console.WriteLine("boss attempts {0}, epic wins {1}/{2}", bosses, epicWins, epic);
         Console.WriteLine("wins {0}/100 battles {1} turns {2} passes {3} choices {4} first turn finishes {5}", wins,battles,turns,passes,choices,single);
-        Check(seen.Count == c.generals.Length, "coverage");
+        Check(c.generals.Where(g=>!g.second).All(g=>seen.Contains(g.id)), "coverage");
         Console.WriteLine("first-turn defeats entering on last HP: "+lastHpLosses);
-        Check(wins>0 && wins<bosses && single==lastHpLosses && lastHpLosses<=1,"balance regression");
         var market = new Expedition(c, false, new Random(79),shortRoute:true);
         market.Choose("normal");
         market.Begin();
@@ -306,34 +329,36 @@ class PrototypeTests
         int coins = market.Dust;
         market.Finish();
         Check(coins == market.Dust, "no double payment");
-        var oldOffer = market.SpellOffer.First();
+        var bought=market.SpellOffer.First();
+        Gift(market);
+        var oldOffer=market.GearOffer.First();
         market.RefreshShop();
-        Check(!market.Buy(oldOffer) && market.Dust == coins - c.shop.refresh, "expired offer");
-        foreach(var free in market.Bag.ToArray()) market.Salvage(free);
-        var bought = market.SpellOffer.First();
-        Check(market.Buy(bought) && market.Equip(market.Cards.Last(), bought), "magic purchase");
-        var original = market.Cards.Last();
+        Check(!market.Buy(oldOffer) && market.Dust==coins-c.shop.refresh,"expired offer");
+        var original=market.Cards.Last();
+        foreach(var part in original.Gear.ToArray()) market.Remove(original,part);
+        Check(market.Equip(original,bought),"magic reward");
         Check(!market.Place(original,bought,-1,0), "grid off edge");
-        market.Continue();
+        Advance(market);
         market.Choose("normal");
         market.Begin();
         market.Fight.Boss.Hp = 0;
         market.Finish();
-        market.Continue();
+        Advance(market);
         market.Choose("camp");
         market.Camp(original);
-        Check(original.Side == c.inventory.upgraded && original.Slots == c.inventory.upgraded*c.inventory.upgraded &&
+        Check(original.Side == c.inventory.spellUpgraded && original.Slots == c.inventory.spellUpgraded*c.inventory.spellUpgraded &&
             (original.Gear.Contains(bought) || original.Crystal == bought), "expanded equipment");
         market.Choose("normal");
         market.Begin();
         market.Fight.Boss.Hp = 0;
         market.Finish();
-        market.Continue();
+        Advance(market);
         market.Choose("camp");
         market.Camp(original);
-        Check(market.Phase == Phase.Camp && original.Side == c.inventory.upgraded, "no second upgrade");
+        Check(market.Phase == Phase.Camp && original.Side == c.inventory.spellUpgraded, "no second upgrade");
         Statuses(c);
         Console.WriteLine("Rules OK");
+        Check(wins>0 && wins<bosses && single==lastHpLosses && lastHpLosses<=1,"balance regression");
         Check(starterWins>0 && epic>epicWins,
             "Balance: starter wins "+starterWins+", epic losses "+(epic-epicWins)+" (both must be positive)");
         Console.WriteLine("OK");
@@ -362,7 +387,7 @@ class PrototypeTests
                 {
                     bool foes=!spell.Healing;
                     var victim=b.Field.Side(foes).Concat(new[]{foes?b.Boss:b.Hero})
-                        .FirstOrDefault(u=>b.Legal(spell,foes,u.Row,u.Col,foes));
+                        .FirstOrDefault(u=>b.Legal(spell,foes,u.Row,u.Col));
                     if(victim!=null)
                     {
                         b.Play(spell,foes,victim.Row,victim.Col).ToList();
@@ -373,7 +398,7 @@ class PrototypeTests
                 var choice=(from card in b.Player.Hand where !card.Spell
                             from row in Enumerable.Range(0,b.Field.Size.height)
                             from col in Enumerable.Range(0,b.Field.Size.length)
-                            where b.Legal(card,false,row,col,false)
+                            where b.Legal(card,false,row,col)
                             orderby b.Field.First(true,row)==null descending, card.Create(c).Attack descending
                             select new{card,row,col}).FirstOrDefault();
                 if(choice!=null) b.Play(choice.card,false,choice.row,choice.col).ToList();
@@ -385,7 +410,7 @@ class PrototypeTests
             {
                 wins++;
                 int dust=run.Dust;
-                run.Continue();
+                Advance(run);
                 run.Choose("normal");
                 run.Begin();
                 Check(run.Depth==1 && run.Phase==Phase.Battle && run.Dust==dust &&
@@ -428,14 +453,15 @@ class PrototypeTests
                     run.Fight.Boss.Hp=0;
                     run.Finish();
                     run.Finish();
+                    Check(run.SpellOffer.All(i=>string.IsNullOrEmpty(i.Spell.school) || i.Spell.school==school.id),"school reward");
+                    Gift(run);
                     run.RefreshShop();
-                    Check(run.SpellOffer.All(i=>string.IsNullOrEmpty(i.Spell.school) || i.Spell.school==school.id),"school store");
                     Check(root.Experience==n && soul.Experience==n && idle.Experience==0,"xp once");
                     int level=n>=15?3:n>=5?2:1;
                     Check(root.Level==level && root.Damage==(school==druid?0:level) &&
                         root.Health==(school==druid?2*level:level+2),"body growth");
                     Check(soul.Power==1+n/5 && soul.BattlesLeft==5-n%5,"soul growth");
-                    run.Continue();
+                    Advance(run);
                 }
                 Check(run.MoveCore(spell,null) && run.MoveCore(spare,soul) && !run.MoveCore(spell,soul) &&
                     spare.Power(c)==5 && spell.Power(c)==0,"transfer soul");
@@ -476,7 +502,7 @@ class PrototypeTests
         puppet.Equip(armor,bag);
         var b=new Battle(c,rng,c.generals.First(),c.run.health,false);
         b.Start(new[]{puppet});
-        Check(puppet.Assembled && b.Playable(puppet) && !b.Legal(puppet,false,0,1,false),"wall placement");
+        Check(puppet.Assembled && b.Playable(puppet) && !b.Legal(puppet,false,0,1),"wall placement");
         var wall=puppet.Create(c);
         b.Deploy(wall,0,0);
         wall.Boost=10;
@@ -497,11 +523,11 @@ class PrototypeTests
         living.Equip(bow,bag);
         b.Deploy(living.Create(c),1,1);
         b.AttackPhase(false).ToList();
-        Check(b.Boss.Hp==b.Boss.Max-bow.Damage,"open druid lane");
+        Check(b.Boss.Hp==b.Boss.Max-bow.Damage-staff.Damage && staff.Health==0 && staff.Damage>0,"open druid lane");
         var cure=new Card(c,true,druid);
         cure.Gear.Add(loot.Make("scroll_heal",0));
         cure.Gear.Add(loot.Make("scroll_damage",0));
-        Check(cure.Power(c)==2 && !b.Legal(cure,false,0,0,false),"only matching scroll and missing hp");
+        Check(cure.Power(c)==2 && !b.Legal(cure,false,0,0),"only matching scroll and missing hp");
         wall.Hp-=2;
         b.Cast(cure,wall);
         Check(wall.Hp==wall.Max,"heal from soul");
@@ -513,15 +539,15 @@ class PrototypeTests
         bag.Add(exact);
         cure.Equip(exact,bag);
         b.Hero.Hp--;
-        Check(b.Legal(cure,false,-1,-1,false),"heal general with crystal");
+        Check(b.Legal(cure,false,-1,-1),"heal general with crystal");
         b.Cast(cure,b.Hero);
-        Check(b.Hero.Hp==b.Hero.Max && b.Hero.Shield==0 && !b.Legal(cure,false,-1,-1,false),
+        Check(b.Hero.Hp==b.Hero.Max && b.Hero.Shield==0 && !b.Legal(cure,false,-1,-1),
             "no shield or overheal general");
         var fire=new Card(c,true,c.schools[0]);
         var barrier=new Unit("immune","melee",10,2) { Type=c.enemyCards.First(e=>e.id=="golem") };
         b.Field.Add(barrier,true,1,0);
         b.Field.Add(new Unit("protected","ranged",2,1),true,1,1);
-        Check(!b.Legal(fire,true,1,0,true) && !b.Legal(fire,true,1,1,true) && !b.Legal(fire,true,-1,-1,true),
+        Check(!b.Legal(fire,true,1,0) && !b.Legal(fire,true,1,1) && !b.Legal(fire,true,-1,-1),
             "line blocked by immunity");
         var swap=new Expedition(c,false,rng,shortRoute:true);
         var original=swap.Cards.First();
@@ -534,12 +560,12 @@ class PrototypeTests
                 Check(heart.BattlesLeft==1 && swap.MoveCore(original,null) && swap.MoveCore(replacement,heart),"move before threshold");
                 Check(swap.Reserve.Single().Experience==4,"spare before level");
             }
-            swap.Choose(c.run.route[swap.Depth].rooms.First(room=>room!="camp"));
+            swap.Choose(c.run.route[swap.Depth].rooms.Last());
             Check(swap.Phase==Phase.Prepare,"combat route");
             swap.Begin();
             swap.Fight.Boss.Hp=0;
             swap.Finish();
-            swap.Continue();
+            Advance(swap);
         }
         Check(replacement.Core==heart && heart.Level==2 && swap.Reserve.Single().Experience==4,"moved heart levels");
         var craft=new Expedition(c,false,rng,shortRoute:true);
@@ -561,10 +587,12 @@ class PrototypeTests
             Check(run.Equip(piece.Spell==null?archer:fire,piece),"starter loadout");
         while(run.Phase==Phase.Map)
         {
-            run.Choose(c.run.route[run.Depth].rooms.First());
+            run.Enter(run.Path.Choices.First());
+            if (run.Phase==Phase.Chest) { run.Claim(run.Treasure.Items.First()); Advance(run); continue; }
+            if (run.Phase==Phase.Event) { run.Accept(run.Meeting.Choices.Last(d=>d.Index>=0),Array.Empty<Item>(),null); Advance(run); continue; }
             if (run.Phase==Phase.Camp)
             {
-                run.Camp(run.RestAmount>0?null:run.Cards.First(k=>k.Side<c.inventory.upgraded));
+                run.Camp(run.RestAmount>0?null:run.Cards.First(k=>k.Side<k.MaxSide));
                 continue;
             }
             run.Begin();
@@ -574,16 +602,16 @@ class PrototypeTests
                 var cell=(from card in b.Player.Hand where !card.Spell
                     from row in Enumerable.Range(0,b.Field.Size.height)
                     from col in Enumerable.Range(0,b.Field.Size.length)
-                    where b.Legal(card,false,row,col,false)
+                    where b.Legal(card,false,row,col)
                     orderby card==archer descending,b.Field.First(true,row)==null descending,row descending,col descending
                     select new {card,row,col}).FirstOrDefault();
                 if (cell!=null) b.Play(cell.card,false,cell.row,cell.col).ToList();
-                else if (b.Player.Hand.Contains(fire) && b.Legal(fire,true,-1,-1,true)) b.Play(fire,true,-1,-1).ToList();
+                else if (b.Player.Hand.Contains(fire) && b.Legal(fire,true,-1,-1)) b.Play(fire,true,-1,-1).ToList();
                 else
                 {
                     var cast=(from card in b.Player.Hand where card.Spell
                         from foe in b.Field.Side(true)
-                        where b.Legal(card,true,foe.Row,foe.Col,true)
+                        where b.Legal(card,true,foe.Row,foe.Col)
                         orderby foe.Attack descending select new {card,foe}).FirstOrDefault();
                     if (cast==null) b.Play(null).ToList();
                     else b.Play(cast.card,true,cast.foe.Row,cast.foe.Col).ToList();
@@ -592,7 +620,7 @@ class PrototypeTests
             Check(b.Finished,"starter room "+run.Depth);
             if(!b.Won) return false;
             run.Finish();
-            run.Continue();
+            Advance(run);
         }
         return run.Phase==Phase.Victory;
     }
@@ -607,6 +635,165 @@ class PrototypeTests
             Calls++;
             return Value;
         }
+    }
+
+    static void CatalogueAndGenerals(Config c)
+    {
+        var shelf=new HashSet<string>();
+        var offers=new HashSet<string>();
+        var rng=new Random(54321);
+        foreach(var school in c.schools)
+        {
+            var practice=new Expedition(c,false,rng,school,shortRoute:true);
+            practice.PreparePreset(c.presets.First());
+            var loot=new Loot(c,rng,school);
+            foreach(var item in practice.Bag.Where(i=>i.Spec!=null || i.Spell!=null).ToArray())
+            {
+                var card=new Card(c,item.Spell!=null,school);
+                Check(card.Equip(item,practice.Bag),"shelf fit "+item.Name);
+                Check(item.Spec!=null?item.Spec.perks.All(p=>!string.IsNullOrWhiteSpace(p.text)):
+                    !string.IsNullOrEmpty(item.Details) && item.Details!=item.Spell.effects[0].type,"display "+item.Name);
+                shelf.Add(item.Shape.id);
+            }
+            foreach (var room in c.encounters)
+            foreach (bool magic in new[]{true,false})
+            for(int trial=0;trial<250;trial++)
+            {
+                var row=loot.Offer(room.room,magic,c.progression.maxLevel);
+                if (room.room=="elite")
+                    Check(row.Count==(magic?3:5) && row.Count(i=>c.rarities[i.Grade].id=="rare")== (magic?2:3) &&
+                        row.Count(i=>c.rarities[i.Grade].id=="epic")== (magic?1:2) && row.All(i=>(i.Spell!=null)==magic),"elite row");
+                offers.UnionWith(row.Select(i=>i.Shape.id));
+            }
+        }
+        var catalogue=c.artifacts.Select(a=>a.id).Concat(c.equipment.Select(i=>i.id));
+        Check(shelf.SetEquals(catalogue),"missing on shelf "+string.Join(",",catalogue.Except(shelf)));
+        Check(offers.SetEquals(catalogue),"shop coverage "+string.Join(",",catalogue.Except(offers)));
+
+        var game=new Expedition(c,false,rng,shortRoute:true);
+        var profile=new Profile();
+        foreach(var room in new[]{"normal","elite"})
+        {
+            game.Choose(room);
+            game.Begin();
+            Check(!profile.RecordVictory(game),"no early bestiary");
+            game.Fight.Boss.Hp=0;
+            game.Finish();
+            Check(profile.RecordVictory(game) && !profile.RecordVictory(game) &&
+                profile.Defeated(game.Fight.Opponent.id)==1,"one victory");
+            if(room=="elite")
+            {
+                Check(game.SpellOffer.Count(i=>i.Grade==2)==2,"elite magic");
+                Gift(game);
+                game.RefreshShop();
+                Check(game.GearOffer.Count(i=>i.Grade==2)==3 && game.GearOffer.Count(i=>i.Grade==3)==2,"elite refresh");
+            }
+            Advance(game);
+        }
+        var legion=c.generals.First(g=>g.id=="legionnaire");
+        var battle=new Battle(c,rng,legion,c.run.health,false);
+        battle.Start(game.Cards);
+        battle.FoeDeck.Draw.Clear();
+        battle.FoeDeck.Hand.Add(c.enemyCards.First(e=>e.id=="weaken"));
+        var weak=new Unit("weak","melee",6,1);
+        var strong=new Unit("strong","melee",6,4);
+        var rear=new Unit("rear","ranged",6,2);
+        battle.Field.Add(weak,false,0,0);
+        battle.Field.Add(strong,false,1,0);
+        battle.Field.Add(rear,false,1,1);
+        var step=battle.Play(null).First(a=>a.Signal==BattleSignal.Weaken);
+        Check(step.Lane==1 && weak.Weak==0 && strong.Weak==c.combat.weaken && rear.Weak==strong.Weak,"weaken one lane");
+        battle=new Battle(c,rng,legion,c.run.health,false);
+        battle.Start(game.Cards);
+        battle.FoeDeck.Draw.Clear();
+        battle.FoeDeck.Hand.Add(c.enemyCards.First(e=>e.id=="archer"));
+        battle.Play(null).First(a=>a.Source==battle.Boss);
+        Check(battle.Field.Side(true).Count()==2 && battle.Field.Side(true).All(u=>u.Max==2),"two archers");
+        battle=new Battle(c,rng,legion,c.run.health,false);
+        battle.Field.Add(new Unit("a","melee",6,1),false,0,0);
+        battle.Field.Add(new Unit("b","ranged",6,1),false,0,1);
+        battle.Field.Add(new Unit("c","ranged",6,1),true,0,1);
+        var spell=game.Cards.First(a=>a.Spell);
+        Check(battle.Legal(spell,false,0,0) && !battle.Legal(spell,false,0,1) && battle.Legal(spell,true,0,1),"direct aim");
+        foreach(var order in new[]{new[]{"bow","sword"},new[]{"sword","bow"}})
+        {
+            var card=new Card(c,false,c.schools[0]);
+            var loot=new Loot(c,rng);
+            foreach(var id in order)
+            {
+                var item=loot.Make(id,0);
+                Check(card.Equip(item,new List<Item>{item}),"mixed weapon fit");
+            }
+            Check(card.Role=="ranged" && !battle.Legal(card,false,1,0) && battle.Legal(card,false,1,1) &&
+                battle.Legal(card,false,1,2),"bow priority");
+        }
+        Console.WriteLine("Catalogue OK: "+shelf.Count+" shelf, "+offers.Count+" shop. Generals, elite refresh, bow and aim OK");
+    }
+
+    static void Opening(Config c)
+    {
+        var rng=new Random(19);
+        var deck=new Expedition(c,false,rng);
+        foreach (var general in c.generals)
+        {
+            var fight=new Battle(c,rng,general,c.run.health,false);
+            fight.Start(deck.Cards,true);
+            var first=fight.Field.Side(true).Single();
+            Check(fight.Player.Hand.Where(x=>x.Spell).All(x=>fight.Legal(x,true,first.Row,first.Col)
+                && !fight.Legal(x,true,-1,-1)),"opening enemy "+general.id);
+        }
+        var b=new Battle(c,rng,c.generals.First(),c.run.health,false);
+        var u=new Unit("front","melee",10,1);
+        var healer=deck.Cards.First(x=>x.Role=="support").Create(c);
+        b.Deploy(u,0,0);
+        b.Deploy(healer,0,1);
+        b.AttackPhase(false).ToList();
+        int n=healer.InspirationPower(c);
+        Check(n>0 && u.Ward==n && u.Attack==1+n && b.Boss.Hp==b.Boss.Max-u.Attack,"staff before attack");
+        Check(Battle.Hurt(u,1)==0 && u.Hp==u.Max,"temporary hit points");
+        b.AttackPhase(true).ToList();
+        Check(u.Attack==1 && u.Ward==0 && u.Max==10,"buff expires");
+        Console.WriteLine("Opening and staff OK");
+    }
+
+    static void PlaytestChanges(Config c)
+    {
+        var rng=new Random(12);
+        var keeper=c.schools.First(s=>!s.healing);
+        var run=new Expedition(c,false,rng,c.schools.First(s=>s.healing),shortRoute:true);
+        Check(run.Cards.First().Gear.Any(i=>i.Shape.id=="C09") && run.Cards.First().Create(c).Attack>1,"druid damage");
+        Check(run.Path.Rows[1].Single(n=>n.Kind=="normal").Next.All(n=>n.Kind!="normal"),"short road break");
+        var loot=new Loot(c,rng,keeper);
+        foreach(var spec in c.equipment)
+        {
+            var item=loot.Named(spec.id);
+            if(item.Base.category=="armor") Check(item.Damage==0 && item.Health>0,spec.id);
+            if(item.Base.category=="weapon") Check(item.Health==0 && item.Damage>0,spec.id);
+        }
+        var spell=new Card(c,true,keeper);
+        var hex=loot.Make("hex_vulnerability",0);
+        var bag=new List<Item>{hex};
+        Check(c.rarities[hex.Grade].id=="legendary" && hex.Spell.category=="hex" &&
+            c.rarities.Where(r=>r.id!="legendary").All(r=>!loot.Available(r.id,true,10).Contains(hex.Shape.id)),"hex rarity");
+        Check(!spell.Place(hex,-1,1,bag) && spell.Place(hex,spell.Side-hex.Width,0,bag) && spell.Effects.Any(),"hex edge");
+        Check(spell.Place(hex,spell.Side-hex.Width,1,bag),"right wall");
+        spell.Side=spell.MaxSide;
+        Check(!spell.Effects.Any() && !spell.Place(hex,1,1,bag) && spell.Place(hex,0,1,bag) && spell.Effects.Any(),"hex after expansion");
+
+        var fight=new Battle(c,rng,c.generals.First(g=>g.id=="chad"),c.run.health,false);
+        fight.Start(run.Cards);
+        fight.FoeDeck.Draw.Clear();
+        fight.FoeDeck.Hand.Add(c.enemyCards.First(a=>a.id=="guard"));
+        var front=new Unit("front","melee",5,1);
+        var rear=new Unit("rear","ranged",5,1);
+        var other=new Unit("other","melee",5,1);
+        fight.Field.Add(front,true,1,0);
+        fight.Field.Add(rear,true,1,1);
+        fight.Field.Add(other,true,0,0);
+        var beat=fight.Play(null).First(a=>a.Signal==BattleSignal.Guard);
+        Check(beat.Lane==1 && front.Max==5+c.combat.guardHealth && rear.Max==front.Max &&
+            front.Hp==front.Max && rear.Hp==rear.Max && other.Max==5 && other.Hp==5,"Chad buffs one lane");
+        Console.WriteLine("Playtest OK: gear, druid, short road, edge hex, guard lane");
     }
 
     static void Chests(Config c)
@@ -628,7 +815,7 @@ class PrototypeTests
                 run.Enter(road.Choices.First(path.Contains));
                 if(run.Phase==Phase.Camp) run.Camp(null);
                 else if(run.Phase==Phase.Event) LeaveEvent(run);
-                else { run.Begin(); run.Fight.Boss.Hp=0; run.Finish(); run.Continue(); }
+                else { run.Begin(); run.Fight.Boss.Hp=0; run.Finish(); Advance(run); }
             }
             int dust=run.Dust,xp=run.Score.Experience,health=run.Health;
             var growth=run.Cards.Select(a=>a.Core.Experience).ToArray();
@@ -655,7 +842,7 @@ class PrototypeTests
                     card.Gear.SequenceEqual(old) && card.Crystal==gem && !run.Equip(card,item),"read only preview");
             }
             var selected=chest.Items[pick];
-            run.Continue();
+            Advance(run);
             run.Enter(goal);
             Check(!run.Claim(selected.At(0,0,0)) && run.Treasure==chest && !chest.Resolved &&
                 rng.Calls==0 && run.Bag.SequenceEqual(bag),"no early roll");
@@ -665,8 +852,8 @@ class PrototypeTests
             Check(chest.Won==won && chest.Selected==selected && chest.Roll==roll &&
                 run.Dust==dust+(won?0:c.chest.compensation) && run.Bag.Count==bag.Length+(won?1:0) &&
                 run.Bag.Contains(selected)==won,"exclusive reward");
-            run.Continue();
-            run.Continue();
+            Advance(run);
+            Advance(run);
             run.Enter(goal);
             Check(run.Depth==goal.Depth+1 && run.Phase==Phase.Map && !run.Claim(selected) &&
                 goal.Treasure==chest && rng.Calls==1 && run.Score.Experience==xp && run.Health==health &&
@@ -680,7 +867,7 @@ class PrototypeTests
     {
         Check(run.Phase==Phase.Event && run.Meeting.Choices.Last().Index==-1 &&
             run.Accept(run.Meeting.Choices.Last(),new Item[0],null),"leave event");
-        run.Continue();
+        Advance(run);
     }
 
     static void WinRoom(Expedition run,int hp)
@@ -706,7 +893,7 @@ class PrototypeTests
         var tier=run.C.rarities[item.Grade].id;
         var category=item.Spell?.category ?? item.Base.category;
         Check(tier!="legendary" && loot.Available(tier,item.Spell!=null,run.SchoolLevel).Contains(item.Shape.id) &&
-            (expected==tier+" "+category || expected=="rare magic" && item.Spell!=null && tier=="rare") &&
+            (expected==tier+" "+category || expected==tier+" magic" && item.Spell!=null) &&
             (category!="scroll" || item.Spell.school==run.School.id),"event prize: "+expected);
     }
 
@@ -721,7 +908,7 @@ class PrototypeTests
             var rng=new PercentRandom(13+roll);
             var run=EventRoute(c,rng,school,"normal","event","camp","normal","normal");
             WinRoom(run,run.Health-12);
-            run.Continue();
+            Advance(run);
             var loot=new Loot(c,new Random(5),school);
             run.Bag.Clear();
             var paid=cost.Select(key=>loot.Make(key=="scroll"?school.scroll:key,0)).ToArray();
@@ -740,7 +927,7 @@ class PrototypeTests
             Check(run.Phase==Phase.Event && m==node.Meeting && m.Spec.id==id &&
                 !string.IsNullOrWhiteSpace(m.Spec.title) && !string.IsNullOrWhiteSpace(m.Spec.story) &&
                 m.Choices.Last().Index==-1 && m.Choices.All(d=>!string.IsNullOrWhiteSpace(d.Text)),label+" scene");
-            run.Continue();
+            Advance(run);
             run.Enter(node);
             run.Begin();
             Check(run.Phase==Phase.Event && run.Meeting==m && !m.Resolved && !run.CanEdit &&
@@ -780,7 +967,7 @@ class PrototypeTests
                     Check(!run.Accept(deal,new[]{bag.First(i=>i.Grade==1 && i.Base.id!=paid[0].Base.id)},card),label+" wrong role");
             }
             Check(!m.Resolved && rng.Calls==0 && run.Bag.SequenceEqual(bag) && run.Health==before &&
-                run.Dust==money && run.Cards.All(a=>a.Side==7),label+" no early payment");
+                run.Dust==money && run.Cards.All(a=>a.Side==(a.Spell?4:7)),label+" no early payment");
             Check(run.Accept(deal,paid,card) && m.Resolved && !string.IsNullOrWhiteSpace(m.Result) &&
                 !run.Accept(deal,paid,card) && !run.Accept(m.Choices.Last(),new Item[0],null),label+" one deal");
             bool won=roll<=chance;
@@ -788,8 +975,8 @@ class PrototypeTests
             var expected=bag.Except(paid).ToList();
             if(reward!=null) expected.Add(reward);
             var result=m.Result;
-            run.Continue();
-            run.Continue();
+            Advance(run);
+            Advance(run);
             run.Enter(node);
             Check(run.Phase==Phase.Map && run.Depth==node.Depth+1 && node.Cleared && node.Meeting==m &&
                 m.Result==result && m.Reward==reward && !run.Accept(deal,paid,card),label+" stored outcome");
@@ -798,7 +985,7 @@ class PrototypeTests
                 run.Bag.Count==expected.Count && expected.All(run.Bag.Contains),label+" settlement");
             Check(run.Score.Experience==xp && cores.SequenceEqual(run.Cards.Select(a=>a.Core)) &&
                 growth.SequenceEqual(cores.Select(core=>core.Experience)) &&
-                run.Cards.All(a=>a.Side==(a==card && won?9:7)),label+" progression");
+                run.Cards.All(a=>a.Side==(a==card && won?a.MaxSide:a.Spell?4:7)),label+" progression");
             int effect=id=="clock"?(index==0?-1:2):0;
             Check(run.ShopEffect==effect,label+" deferred effect");
             if(effect==0) continue;
@@ -808,11 +995,11 @@ class PrototypeTests
             Check(run.ShopEffect==effect,label+" across camp");
             WinRoom(run,run.Health);
             int balance=run.Dust;
+            Gift(run);
             var stock=run.GearOffer.ToArray();
-            var spells=run.SpellOffer.ToArray();
             run.RefreshShop();
             Check(run.Dust==balance && stock.SequenceEqual(run.GearOffer)==(effect<0) &&
-                spells.SequenceEqual(run.SpellOffer)==(effect<0),label+" first refresh");
+                run.SpellOffer==null,label+" first refresh");
             if(effect>0 && school==c.schools[0])
             {
                 Check(run.ShopEffect==1,label+" one left");
@@ -821,9 +1008,10 @@ class PrototypeTests
                 run.RefreshShop();
                 Check(run.Dust==balance-c.shop.refresh,label+" third paid");
             }
-            run.Continue();
+            Advance(run);
             Check(run.ShopEffect==0,label+" expires on exit");
             WinRoom(run,run.Health);
+            Gift(run);
             balance=run.Dust;
             run.RefreshShop();
             Check(run.Dust==balance-c.shop.refresh,label+" next shop normal");
@@ -837,7 +1025,7 @@ class PrototypeTests
         try
         {
             foreach(string id in new[]{"bell","mill","garden","binder","pharmacy","scrolls","graft",
-                "glass","nest","clock","tailor","market","roots"})
+                "glass","nest","clock","tailor","market","springwell","observatory","roots"})
             {
                 c.events=catalog.Where(e=>e.id==id || e.id=="roots").ToArray();
                 switch(id)
@@ -878,6 +1066,12 @@ class PrototypeTests
                     case "market":
                         EventCase(c,id,0,0,0,"rare magic",cost:new[]{"R05"});
                         EventCase(c,id,1,0,0,"epic weapon",30,0,0,"rare weapon","crystal_target"); break;
+                    case "springwell":
+                        EventCase(c,id,0,0,0,"rare magic");
+                        EventCase(c,id,1,-4,0,"epic scroll"); break;
+                    case "observatory":
+                        EventCase(c,id,0,0,0,"rare crystal");
+                        EventCase(c,id,1,0,-3,"epic magic"); break;
                     case "roots":
                         EventCase(c,id,0,0,1);
                         EventCase(c,id,1,2,0); break;
@@ -886,7 +1080,7 @@ class PrototypeTests
             EventLimits(c,catalog);
         }
         finally { c.run.route=route; c.events=catalog; }
-        Console.WriteLine("Events OK: 12 meetings and fallback, both schools, risk boundaries and shops");
+        Console.WriteLine("Events OK: 14 meetings and fallback, both schools, risk boundaries and shops");
     }
 
     static void EventLimits(Config c,EventSpec[] catalog)
@@ -897,7 +1091,7 @@ class PrototypeTests
             var run=EventRoute(c,new Random(42),c.schools[0],"normal","event","event");
             int health=id=="pharmacy"?3:id=="garden"?4:id=="bell"?5:c.run.health-1;
             WinRoom(run,health);
-            run.Continue();
+            Advance(run);
             run.Bag.Clear();
             if(id=="nest")
             {
@@ -907,7 +1101,7 @@ class PrototypeTests
             }
             if(id=="scrolls") run.Bag.Add(new Loot(c,new Random(1)).Make(run.School.scroll,0));
             if(id=="binder" || id=="tailor")
-                foreach(var a in run.Cards.Where(a=>id=="binder" || !a.Spell)) a.Side=c.inventory.upgraded;
+                foreach(var a in run.Cards.Where(a=>id=="binder" || !a.Spell)) a.Side=a.MaxSide;
             int dust=run.Dust;
             var bag=run.Bag.ToArray();
             run.Choose("event");
@@ -931,11 +1125,11 @@ class PrototypeTests
         c.events=catalog.Where(e=>e.id=="pharmacy" || e.id=="roots").ToArray();
         var heal=EventRoute(c,new Random(17),c.schools[0],"normal","event","event");
         WinRoom(heal,c.run.health-1);
-        heal.Continue();
+        Advance(heal);
         heal.Choose("event");
         Check(heal.Accept(heal.Meeting.Choices.Single(d=>d.Index==0),new Item[0],null) &&
             heal.Health==c.run.health,"healing cap");
-        heal.Continue();
+        Advance(heal);
         heal.Choose("event");
         Check(heal.Meeting.Spec.id=="roots","no repeat after payment");
     }
@@ -982,20 +1176,22 @@ class PrototypeTests
             var elites=all.Where(n=>n.Kind=="elite").ToArray();
             eliteCounts.Add(elites.Length);
             Check(elites.All(n=>n.Depth>=9) && elites.Length>=3 && elites.Length<=4,"late elites");
-            Check(all.Count(n=>n.Kind=="chest")==2 && all.Count(n=>n.Kind=="event")==5,"special rooms");
+            Check(all.Count(n=>n.Kind=="chest")==2 && all.Count(n=>n.Kind=="event")>=c.run.road.events,"special rooms");
             var totals=new Dictionary<RoomNode,HashSet<int>>();
-            var fights=new Dictionary<RoomNode,int>();
+            var consecutive=new Dictionary<RoomNode,int>();
             foreach(var n in all.Reverse())
             {
                 int add=n.Kind=="chest"?1:0;
                 totals[n]=n==boss?new HashSet<int>{0}:new HashSet<int>(n.Next.SelectMany(to=>totals[to]).Select(v=>v+add));
-                fights[n]=n==boss?0:n.Next.Max(to=>fights[to])+(n.Kind=="normal" || n.Kind=="elite"?1:0);
+                consecutive[n]=n.Kind=="normal"?1+n.Next.Max(to=>consecutive[to]):0;
+                Check(consecutive[n]<=c.run.road.maxNormals,"normal streak");
             }
-            Check(totals[rows[0][0]].SetEquals(new[]{0,1,2}) && fights[rows[0][0]]>=15,"route variants");
+            Check(totals[rows[0][0]].SetEquals(new[]{0,1,2}),"route variants");
             if(seed>=32) continue;
             var rng=new Random(seed);
             while(run.Phase==Phase.Map)
             {
+                road=run.Path;
                 var options=road.Choices.ToArray();
                 var chosen=options[rng.Next(options.Length)];
                 foreach(var invalid in all.Except(options)) run.Enter(invalid);
@@ -1004,22 +1200,22 @@ class PrototypeTests
                 if(chosen.Kind=="chest")
                 {
                     Check(run.Claim(run.Treasure.Items[0]),"road claim");
-                    run.Continue();
+                    Advance(run);
                 }
                 else if(chosen.Kind=="event") LeaveEvent(run);
                 else if(chosen.Kind=="camp") run.Camp(null);
                 else
                 {
                     Check(run.Fight.Opponent.room==chosen.Encounter && run.Fight.Strength==
-                        Math.Round(c.power.At(run.Depth,run.Length),MidpointRounding.AwayFromZero),"room power");
+                        Math.Round(c.power.At(run.Depth,run.Length,run.SecondFloor),MidpointRounding.AwayFromZero),"room power");
                     run.Begin();
                     run.Fight.Boss.Hp=0;
                     run.Finish();
-                    run.Continue();
+                    Advance(run);
                 }
-                Check(road.Current==chosen && chosen.Cleared && run.Depth==chosen.Depth+1,"visit once");
+                Check(road.Current==chosen && chosen.Cleared && (run.Depth==chosen.Depth+1 || run.SecondFloor && run.Depth==0 && chosen.Kind=="boss"),"visit once");
             }
-            Check(run.Phase==Phase.Victory && run.Depth==19 && run.Score.Wins("boss")==1,"complete road");
+            Check(run.Phase==Phase.Victory && run.Progress==26 && run.Score.Wins("boss")==2,"complete road");
         }
         Check(patterns.Count>1 && split && merge && alternate && eliteCounts.SetEquals(new[]{3,4}),"random layouts");
         Check(c.power.At(0,1)==c.power.start && c.power.At(18,19)==c.power.finish,"power endpoints");
@@ -1032,7 +1228,7 @@ class PrototypeTests
         var profile=json.Deserialize<Profile>("{\"keeperXp\":50}");
         Check(new Expedition(c,false,new Random(1),profile:profile,prestige:1).Prestige==0,"locked on old profile");
         var expectedXp=new[]{120,132,144};
-        var health=new[]{38,41,45};
+        var health=new[]{50,55,60};
         int dust=-1,coreXp=-1;
         string stock=null;
         foreach(int level in new[]{0,1,2,1,0})
@@ -1057,14 +1253,14 @@ class PrototypeTests
                 run.Enter(node);
                 if (run.Phase==Phase.Camp) { run.Camp(null); continue; }
                 if (run.Phase==Phase.Event) { LeaveEvent(run); continue; }
-                if (run.Phase==Phase.Chest) { run.Claim(run.Treasure.Items[0]); run.Continue(); continue; }
-                if (node.Kind=="boss") Check(run.Fight.Boss.Max==health[level],"single rounding, boss "+level);
+                if (run.Phase==Phase.Chest) { run.Claim(run.Treasure.Items[0]); Advance(run); continue; }
+                if (node.Kind=="boss") Check(run.Fight.Boss.Max==health[level]*(run.SecondFloor?2:1),"single rounding, boss "+level);
                 run.Begin();
                 run.Fight.Boss.Hp=0;
                 run.Finish();
                 xp+=c.encounters.Single(e=>e.room==node.Kind).xp*(10+level)/10;
-                Check(profile.Complete(run)==(node.Kind=="boss"),"unlock at last shop");
-                run.Continue();
+                Check(profile.Complete(run)==(run.SecondFloor && node.Kind=="boss"),"unlock at last shop");
+                Advance(run);
             }
             bool next=unlocked==level && level<2;
             Check(run.Phase==Phase.Victory && !profile.Complete(run) && run.Score.Experience==xp &&
@@ -1077,10 +1273,12 @@ class PrototypeTests
 
             var loss=new Expedition(c,false,new Random(39),school,new Profile{maxPrestige=2},prestige:level);
             WinRoom(loss,loss.Health);
-            var grades=string.Join(",",loss.GearOffer.Concat(loss.SpellOffer).Select(x=>x.Grade));
+            var rewards=loss.SpellOffer;
+            Gift(loss);
+            var grades=string.Join(",",loss.GearOffer.Concat(rewards).Select(x=>x.Grade));
             if (stock==null) stock=grades;
             Check(stock==grades,"same shop rolls");
-            loss.Continue();
+            Advance(loss);
             loss.Choose("normal");
             loss.Begin();
             loss.Fight.Hero.Hp=0;
@@ -1118,7 +1316,68 @@ class PrototypeTests
             var spear=battle.Field.Side(true).Single(u=>u.Type.id=="spear");
             Check(spear.Shield==0 && spear.Max==(level==0?7:8) && spear.Damage==(level==2?6:5),"unit stats and second deployment");
         }
-        Console.WriteLine("Prestige OK: 120/132/144 xp, boss 38/41/45, unlocks, loss, shields and damage");
+        Console.WriteLine("Prestige OK: 120/132/144 xp, boss 50/55/60, unlocks, loss, shields and damage");
+    }
+
+    static void SecondFloor(Expedition run,Profile profile)
+    {
+        var c=run.C;
+        Check(run.SecondFloor && !run.Score.Saved && run.Length==7 && run.Depth==0,"second floor");
+        var old=run.Cards.First();
+        var rng=new Random(1);
+        var loot=new Loot(c,rng,run.School,true);
+        var baseLoot=new Loot(c,rng,run.School);
+        Check(loot.Named("C03").Damage==baseLoot.Named("C03").Damage*2 &&
+            loot.Make("scroll_damage",0).Spell.effects[0].amount==2*baseLoot.Make("scroll_damage",0).Spell.effects[0].amount,"double stats");
+        foreach(var room in new[]{"normal","chest","event","elite","event","camp","boss"})
+        {
+            Check(run.Path.Choices.Single().Kind==room,"linear path "+room);
+            run.Choose(room);
+            if(room=="chest")
+            {
+                Check(run.Treasure.Items.All(i=>i.Grade==4 && run.Treasure.Chance(i)==100) &&
+                    run.Claim(run.Treasure.Items.First()) && run.Treasure.Won,"guaranteed chest");
+            }
+            else if(room=="event")
+            {
+                int count=run.Bag.Count,dust=run.Dust;
+                int index=run.Depth==2?1:run.School.healing?2:0;
+                Check(run.Accept(run.Meeting.Choices[index],Array.Empty<Item>(),null),"sanctuary");
+                if(index==1)
+                {
+                    for(int i=3;i>0;i--)
+                    {
+                        run.Continue();
+                        var choice=run.SpellOffer.First();
+                        Check(run.DraftsLeft==i && run.SpellOffer.Count==3 && run.SpellOffer.All(a=>a.Grade==4)
+                            && run.TakeMagic(choice) && !run.TakeMagic(choice),"repeat draft");
+                    }
+                    Check(!run.MagicPending && run.Bag.Count==count+3 && run.Dust==dust,"three free");
+                }
+                else Check(index==2?run.Health==c.run.health:run.Dust==dust+50,"healing or dust");
+            }
+            else if(room=="camp") {run.Camp(null); continue;}
+            else
+            {
+                run.Begin();
+                var f=run.Fight;
+                if(room=="normal")
+                {
+                    var animal=f.Field.Side(true).Single();
+                    var unit=old.Create(c);
+                    f.Deploy(unit,animal.Row,0);
+                    Check(f.Opponent.id=="abraham" && animal.Attack==(animal.Type.id=="rabbit"?1:5) &&
+                        animal.Max==animal.Attack && f.Teleport()!=null && !animal.Hostile && unit.Hostile,"same lane teleport");
+                }
+                if(room=="elite") Check(f.Opponent.id=="erik","safari");
+                f.Hero.Hp--;
+                f.Boss.Hp=0;
+                run.Finish();
+                Check(profile.Complete(run)==(room=="boss"),"only final boss");
+                if(room=="boss") return;
+            }
+            Advance(run);
+        }
     }
 
     static void Profiles(Config c)
@@ -1143,9 +1402,9 @@ class PrototypeTests
         loss=new Expedition(c,false,rng,keeper,profile,shortRoute:true);
         fight(loss,"normal",true);
         Check(!profile.Complete(loss) && loss.Score.Experience==20,"pending reward");
-        loss.Continue();
+        Advance(loss);
         fight(loss,"elite",true);
-        loss.Continue();
+        Advance(loss);
         loss.Choose("camp");
         loss.Camp(null);
         fight(loss,"normal",false);
@@ -1161,13 +1420,14 @@ class PrototypeTests
             foreach(var step in c.run.route)
             {
                 fight(win,step.rooms.Last(),true);
-                bool final=win.Depth==c.run.route.Length-1;
-                Check(profile.Complete(win)==final,"award before leaving final shop");
-                win.Continue();
+                Check(!profile.Complete(win),"no early victory");
+                Advance(win);
             }
-            Check(win.Phase==Phase.Victory && !profile.Complete(win) && win.Score.Experience==220 &&
-                win.Score.NewDruid==!school.healing && profile.druidUnlocked && profile.keeperXp==310 &&
-                profile.druidXp==(school.healing?220:0),"independent levels");
+            SecondFloor(win,profile);
+            Advance(win);
+            Check(win.Phase==Phase.Victory && !profile.Complete(win) && win.Score.Experience==340 &&
+                win.Score.NewDruid==!school.healing && profile.druidUnlocked && profile.keeperXp==430 &&
+                profile.druidXp==(school.healing?340:0),"independent levels");
             var collection=Profile.Collection(c,school);
             Check(collection.Length==10 && collection[4].Spell.id==(school.healing?"bloom":"wither"),"family unlock");
             for(int i=0;i<collection.Length;i++)
@@ -1179,14 +1439,15 @@ class PrototypeTests
                 fight(market,"normal",true);
                 string id=collection[4].Spell.id;
                 var locked=new Loot(c,rng,school).Make(id,0);
-                market.SpellOffer[0]=locked;
-                int coins=market.Dust;
-                Check(market.Buy(locked)==(xp>=1500) && (market.Dust==coins)==(xp<1500),"purchase threshold");
                 var other=new Loot(c,rng).Make(school.healing?"wither":"bloom",0);
                 market.SpellOffer[0]=other;
-                Check(!market.Buy(other),"foreign purchase");
+                Check(!market.TakeMagic(other),"foreign reward");
+                market.SpellOffer[0]=locked;
+                int coins=market.Dust;
+                Check(market.TakeMagic(locked)==(xp>=1500) && market.Dust==coins,"reward threshold");
+                if(market.MagicPending) market.TakeMagic(market.SpellOffer[1]);
                 market.RefreshShop();
-                foreach(var part in market.GearOffer.Concat(market.SpellOffer).Where(p=>p!=null))
+                foreach(var part in market.GearOffer.Where(p=>p!=null))
                 {
                     var owner=part.Spec?.school??part.Spell.school;
                     Check((string.IsNullOrEmpty(owner)||owner==school.id) &&
@@ -1200,19 +1461,22 @@ class PrototypeTests
         foreach(var step in c.run.route)
         {
             fight(finalRun,step.rooms.Last(),true);
-            if(finalRun.Depth+1<c.run.route.Length) finalRun.Continue();
+            if(finalRun.Depth+1<c.run.route.Length) Advance(finalRun);
         }
-        var forbidden=new Loot(c,rng).Named("L01");
-        finalRun.GearOffer[0]=forbidden;
-        Check(finalRun.Dust>=forbidden.Price && !finalRun.Buy(forbidden),"legendary on first floor");
-        Check(veteran.Complete(finalRun) && finalRun.Score.NewDruid && finalRun.Score.Before==finalRun.Score.After &&
-            finalRun.Score.Experience==220,"unlock without level");
-        finalRun.Continue();
+        Check(finalRun.SpellOffer.All(i=>i.Grade==4),"boss magic");
+        Gift(finalRun);
+        Check(finalRun.GearOffer.All(i=>i.Grade==4) && finalRun.Buy(finalRun.GearOffer[0]),"legendary boss shop");
+        Check(!veteran.Complete(finalRun),"first boss not final");
+        Advance(finalRun);
+        SecondFloor(finalRun,veteran);
+        Check(finalRun.Score.Saved && finalRun.Score.NewDruid && finalRun.Score.Before==finalRun.Score.After &&
+            finalRun.Score.Experience==340,"unlock without level");
+        Advance(finalRun);
         Check(!veteran.Complete(finalRun),"final reward only once");
         profile.keeperXp=5490;
         var cap=new Expedition(c,false,rng,keeper,profile,shortRoute:true);
         fight(cap,"normal",true);
-        cap.Continue();
+        Advance(cap);
         fight(cap,"normal",false);
         Check(profile.Complete(cap) && profile.keeperXp==5500 && cap.Score.Experience==20 &&
             c.progression.Level(profile.keeperXp)==10,"cap");
@@ -1264,6 +1528,7 @@ class PrototypeTests
 
         Func<string[],Card> spell=ids=>{
             var card=new Card(c,true,c.schools[1]);
+            card.Side=card.MaxSide;
             foreach(var id in ids)
             {
                 var part=loot.Make(id,0);
@@ -1298,7 +1563,7 @@ class PrototypeTests
         var hunt=new Card(c,true,c.schools[0]);
         var gem=loot.Make("strongest",0);
         hunt.Equip(gem,new List<Item>{gem});
-        Check(!b.Legal(hunt,true,0,0,true) && b.Legal(hunt,true,0,1,true),"strongest");
+        Check(!b.Legal(hunt,true,0,0) && b.Legal(hunt,true,0,1),"strongest");
         b.AttackPhase(false).ToList();
         Check(b.Field.Side(true).Single().Name=="3","bounded extra attack");
         b=battle();
@@ -1335,11 +1600,11 @@ class PrototypeTests
                 foreach(var g in row)
                 {
                     Check((g.Spell.school==school.id || g.Spell.school=="") && c.rarities[g.Grade].id==g.Spell.grade &&
-                        c.dungeon1.For(room)[g.Grade]>0 && g.Price==c.shop.prices[g.Grade],"fixed school stock");
+                        c.dungeon1.For(room)[g.Grade]>0 && g.Price==0,"fixed school stock");
                     seen.Add(g.Spell.id);
                 }
             }
-            Check(seen.SetEquals(c.artifacts.Where(a=>a.level==0 && a.grade!="legendary" && (a.school==school.id || a.school=="")).Select(a=>a.id)),"school coverage");
+            Check(seen.SetEquals(c.artifacts.Where(a=>a.level==0 && (a.school==school.id || a.school=="")).Select(a=>a.id)),"school coverage");
             foreach(var preset in c.presets)
             {
                 var demo=new Expedition(c,false,random,school,shortRoute:true);
@@ -1379,14 +1644,14 @@ class PrototypeTests
         b.Field.Add(foe,true,0,0);
         foe.Hp--;
         b.AttackPhase(false).ToList();
-        Check(duelist.Shield==1 && foe.Hp==19-duelist.Attack-duelist.Wounded && !duelist.OverhealShield,"duelist");
+        Check(duelist.Shield==1 && foe.Hp==19-duelist.Attack-duelist.Bonus("strikePower") && !duelist.OverhealShield,"duelist");
         b=fight();
         var patient=new Unit("ally","melee",10,1){Hp=7,Poison=2};
         var staff=build(2).Create(c);
         b.Deploy(patient,0,0);
         b.Deploy(staff,0,1);
         b.AttackPhase(false).ToList();
-        Check(patient.Hp==patient.Max && patient.Poison==0 && patient.Shield==1 && staff.Charged>0,"staff");
+        Check(patient.Hp==patient.Max && patient.Poison==1 && patient.Shield==1 && staff.Charged>0,"staff");
         var flame=new Card(c,true,c.schools[0]);
         int power=b.Power(flame);
         b.Cast(flame,b.Boss);
@@ -1397,12 +1662,12 @@ class PrototypeTests
         var attacker=new Unit("target","melee",30,5);
         b.Field.Add(attacker,true,0,0);
         b.AttackPhase(true).ToList();
-        Check(hedge.Hp==hedge.Max-3 && attacker.Hp<attacker.Max && hedge.ThornPoison==0,"hedge reflects once");
+        Check(hedge.Hp==hedge.Max-2 && attacker.Hp<attacker.Max && hedge.ThornPoison==0,"hedge reflects once");
         b=fight();
         var wall=build(4).Create(c);
         wall.Hp--;
         b.Deploy(wall,0,0);
-        Check(wall.Shield==1 && wall.Attack==0 && Battle.Hurt(wall,4,true)==0 && wall.Hp==wall.Max,"empty armor");
+        Check(wall.Shield==1 && wall.Attack==0 && Battle.Hurt(wall,4,true)==0 && wall.Hp==wall.Max-1,"empty armor");
         Check(Battle.MagicHurt(wall,3)==1 && Battle.MagicHurt(wall,3)==3,"magic resistance once");
         b=fight();
         var target=new Unit("ally","melee",10,1){Poison=2};
@@ -1411,9 +1676,9 @@ class PrototypeTests
         foreach(var id in new[]{"hex_shield","hex_shield","spring","bark","edge"})
             heal.Gear.Add(loot.Make(id,0));
         b.Start(new[]{heal});
-        Check(b.Legal(heal,false,0,0,false),"full health buff");
+        Check(b.Legal(heal,false,0,0),"full health buff");
         b.Cast(heal,target);
-        Check(target.Poison==0 && target.Hp==11 && target.Max==11 && target.Attack==2 && target.Shield==1,"stacked protection");
+        Check(target.Poison==2 && target.Ward==0 && target.Hp==13 && target.Max==13 && target.Attack==2 && target.Shield==1,"stacked protection");
         Check(Battle.Hurt(target,3,true)==0 && Battle.Hurt(target,3,true)==3,"shield replaces");
         b.AttackPhase(false).ToList();
         Check(target.Hp==8 && target.Max==10 && target.Attack==1,"temporary health spent first");
@@ -1424,12 +1689,12 @@ class PrototypeTests
             flame.Gear.Add(loot.Make(id,0));
         int hit=b.Power(flame,victim);
         b.Cast(flame,victim);
-        Check(hit==4 && victim.Hp==15 && victim.Attack==3 && victim.Poison==1 && victim.Shield==1,"fire conditions");
-        Check(b.Power(flame,victim)==9 && b.Power(flame,b.Boss)==1,"conditions before impact");
+        Check(hit==7 && victim.Hp==12 && victim.Attack==3 && victim.Poison==1 && victim.Shield==1,"fire conditions");
+        Check(b.Power(flame,victim)==hit && b.Power(flame,b.Boss)==hit,"no status prerequisites");
         b.AttackPhase(true).ToList();
-        Check(victim.Max==20 && victim.Hp==15 && victim.Attack==4,"wound expires after poison");
+        Check(victim.Max==20 && victim.Hp==10 && victim.Attack==4,"wound expires after poison");
         b.Cast(flame,b.Boss);
-        Check(b.Boss.Poison==0 && b.Boss.Hp==b.Boss.Max-1,"general direct only");
+        Check(b.Boss.Poison==0 && b.Boss.Hp==b.Boss.Max-hit,"general direct only");
     }
 
     static void Bastion(Config c)
@@ -1437,7 +1702,7 @@ class PrototypeTests
         var loot = new Loot(c, new Random(1234));
         var seen = new HashSet<string>();
         for(int i=0; i<200; i++)
-            foreach(var offer in loot.Offer("elite",false).Where(item=>item.Spec!=null))
+            foreach(var offer in loot.Offer("elite",false).Concat(loot.Offer("normal",false)).Where(item=>item.Spec!=null))
             {
                 Check(c.rarities[offer.Grade].id==offer.Spec.grade && offer.Price==c.shop.prices[offer.Grade],"named offer");
                 seen.Add(offer.Spec.id);
@@ -1464,7 +1729,7 @@ class PrototypeTests
         var target=b.Field.First(true,row);
         var archer=b.Field.At(false,row,1);
         Check(!b.Busy && front.Shield==1 && archer.Shield==1 && target.Poison==3 &&
-              target.Hp==target.Max-archer.Attack-bow.Value("coverDamage") && archer.DoubleHit==2*bow.Value("doubleHit"),"first volley");
+              target.Hp==target.Max-archer.Attack-bow.Value("coverDamage")-archer.FirstBlow-archer.Bonus("turnStrike") && archer.DoubleHit==2*bow.Value("doubleHit"),"first volley");
         Check(card.Place(cloak,3,0,bag) && card.Active(cloak)==3 && card.Active(bow)==3 &&
               !card.Create(c).ShieldAhead && archer.ShieldAhead,"break both and snapshot");
         var solo=new Battle(c,rng,c.generals.First(),c.run.health,false);
@@ -1477,11 +1742,11 @@ class PrototypeTests
         Check(card.Place(bow,3,3,bag,1) && card.Active(bow)==1 && !card.Linked(ring) &&
             card.Create(c).CoverDamage==bow.Value("coverDamage") && card.Create(c).FirstArrowPoison==0,"center loses wall");
         archer.DoubleHit=0;
-        archer.Poison=archer.Cleanse;
+        target.Hp=target.Max;
         int hp=target.Hp;
         b.AttackPhase(false).ToList();
         Check(archer.Poison==0 && target.Poison==4 && hp-target.Hp==front.Attack+archer.Attack+archer.CoverDamage+
-              archer.PoisonedArrow+archer.PoisonedHit,"later turn");
+              archer.Bonus("turnStrike"),"later turn");
         var next=new Unit("next","ranged",20,1);
         b.Field.Add(next,true,row,1);
         target.Hp=front.Attack+1;
@@ -1509,7 +1774,7 @@ class PrototypeTests
         var dummy=new Unit("shield","melee",c.bastion.targetHealth,0){Shield=1};
         field.Field.Add(dummy,true,row,0);
         field.AttackPhase(false).ToList();
-        Check(dummy.Shield==0 && dummy.Hp==dummy.Max-shooter.Attack &&
+        Check(dummy.Shield==0 && dummy.Hp==dummy.Max-shooter.Attack-shooter.FirstBlow &&
             dummy.Poison==weapon.Value("firstArrowPoison")+armor.Value("turnPoison"),"first hit after shield");
         var spell=new Card(c,true);
         var hex=loot.Make("hex_vulnerability",0);

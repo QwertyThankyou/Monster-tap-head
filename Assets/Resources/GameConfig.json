@@ -95,6 +95,7 @@
       "body": "Источник живицы",
       "soul": "Душа исцеления",
       "healing": true,
+      "starterItem": "C09",
       "attack": 0,
       "health": 2,
       "attackGain": 0,
@@ -142,8 +143,46 @@
       "maxElites": 4,
       "chests": 2,
       "events": 5,
+      "maxNormals": 2,
       "sharedCamps": 2
     },
+    "secondRoute": [
+      {
+        "rooms": [
+          "normal"
+        ]
+      },
+      {
+        "rooms": [
+          "chest"
+        ]
+      },
+      {
+        "rooms": [
+          "event"
+        ]
+      },
+      {
+        "rooms": [
+          "elite"
+        ]
+      },
+      {
+        "rooms": [
+          "event"
+        ]
+      },
+      {
+        "rooms": [
+          "camp"
+        ]
+      },
+      {
+        "rooms": [
+          "boss"
+        ]
+      }
+    ],
     "route": [
       {
         "rooms": [
@@ -183,8 +222,10 @@
   },
   "power": {
     "start": 100,
-    "finish": 150,
-    "unitDamageShare": 0.7
+    "finish": 200,
+    "unitDamageShare": 0.7,
+    "secondBoss": 100,
+    "secondGear": 2
   },
   "prestige": [
     {
@@ -212,6 +253,7 @@
   "combat": {
     "minHit": 1,
     "supportHealing": 2,
+    "supportDivisor": 2,
     "weaken": 1,
     "weakenTurns": 1,
     "bardBonus": 2,
@@ -233,7 +275,9 @@
   },
   "inventory": {
     "size": 7,
-    "upgraded": 9
+    "upgraded": 9,
+    "spellSize": 4,
+    "spellUpgraded": 5
   },
   "bastion": {
     "grade": "rare",
@@ -502,9 +546,9 @@
       "neighbor": "",
       "perks": [
         {
-          "type": "woundedShot",
+          "type": "firstBlow",
           "amount": 1,
-          "text": "Первый выстрел по раненому бойцу наносит ещё 1 урона"
+          "text": "Первый удар наносит ещё 1 урона"
         }
       ]
     },
@@ -515,14 +559,14 @@
       "name": "Посох побелки",
       "basis": "staff",
       "grade": "common",
-      "stat": "health",
+      "stat": "damage",
       "wall": "",
       "neighbor": "",
       "perks": [
         {
-          "type": "firstCure",
+          "type": "staffPower",
           "amount": 1,
-          "text": "Первое лечение снимает 1 яда"
+          "text": "+1 к силе лечения"
         }
       ]
     },
@@ -610,9 +654,9 @@
       "neighbor": "",
       "perks": [
         {
-          "type": "poisonFang",
+          "type": "firstBlow",
           "amount": 1,
-          "text": "Первое попадание по отравленному бойцу наносит ещё 1 урона"
+          "text": "Первый удар наносит ещё 1 урона"
         }
       ]
     },
@@ -664,9 +708,9 @@
       "neighbor": "",
       "perks": [
         {
-          "type": "entryCure",
+          "type": "entryBoost",
           "amount": 1,
-          "text": "При выходе снять 1 яда с союзника впереди"
+          "text": "При выходе союзник впереди получает +1 к атаке на ход"
         }
       ]
     },
@@ -682,9 +726,9 @@
       "neighbor": "",
       "perks": [
         {
-          "type": "hunter",
+          "type": "strikePower",
           "amount": 2,
-          "text": "+2 урона основной цели под ядом"
+          "text": "+2 урона основной цели"
         }
       ]
     },
@@ -713,7 +757,7 @@
       "name": "Посох переплётчика",
       "basis": "staff",
       "grade": "uncommon",
-      "stat": "health",
+      "stat": "damage",
       "wall": "",
       "neighbor": "",
       "perks": [
@@ -864,9 +908,9 @@
           "text": "Вампиризм  12%"
         },
         {
-          "type": "wounded",
+          "type": "strikePower",
           "amount": 1,
-          "text": "+1 урона по раненому бойцу"
+          "text": "+1 урона основной цели"
         },
         {
           "type": "killHeal",
@@ -874,9 +918,9 @@
           "text": "Первое убийство лечит на 2"
         },
         {
-          "type": "overhealShield",
+          "type": "entryShield",
           "amount": 1,
-          "text": "Избыток лечения от удара даёт щит один раз за бой"
+          "text": "При выходе получить щит"
         }
       ]
     },
@@ -915,7 +959,7 @@
       "name": "Ивовый жезл",
       "basis": "staff",
       "grade": "rare",
-      "stat": "health",
+      "stat": "damage",
       "wall": "top",
       "neighbor": "necklace",
       "perks": [
@@ -925,9 +969,9 @@
           "text": "+1 к лечению раненого"
         },
         {
-          "type": "healCure",
+          "type": "healBoost",
           "amount": 1,
-          "text": "Лечение снимает 1 яда"
+          "text": "При лечении дать цели +1 к атаке на ход"
         },
         {
           "type": "firstShield",
@@ -1014,14 +1058,14 @@
       "neighbor": "ranged",
       "perks": [
         {
-          "type": "poisonedArrow",
+          "type": "firstBlow",
           "amount": 1,
-          "text": "Первый выстрел за ход по отравленному даёт +1 урона"
+          "text": "Первый удар наносит ещё 1 урона"
         },
         {
-          "type": "cleanse",
+          "type": "guardHit",
           "amount": 1,
-          "text": "В конце хода снять с себя 1 яда"
+          "text": "Первый удар слабее на 1"
         },
         {
           "type": "behindShield",
@@ -1057,9 +1101,9 @@
           "text": "При выходе лечить бойца впереди на 2"
         },
         {
-          "type": "purify",
+          "type": "guardDamage",
           "amount": 1,
-          "text": "Первое полученное лечение снимает весь яд"
+          "text": "Первый входящий урон снижен на 1"
         }
       ]
     },
@@ -1075,9 +1119,9 @@
       "neighbor": "weapon",
       "perks": [
         {
-          "type": "poisonedHit",
+          "type": "turnStrike",
           "amount": 1,
-          "text": "Раз за ход +1 урона по отравленному"
+          "text": "Первая атака за ход наносит ещё 1 урона"
         },
         {
           "type": "firstHitPoison",
@@ -1146,14 +1190,14 @@
           "text": "+1 к лечению посохом"
         },
         {
-          "type": "healCure",
+          "type": "healBoost",
           "amount": 1,
-          "text": "Лечение снимает 1 яда"
+          "text": "При лечении дать цели +1 к атаке на ход"
         },
         {
-          "type": "fullShield",
+          "type": "firstShield",
           "amount": 1,
-          "text": "Первое полное излечение даёт цели щит"
+          "text": "Первая помощь даёт союзнику щит"
         }
       ]
     },
@@ -1169,9 +1213,9 @@
       "neighbor": "armor",
       "perks": [
         {
-          "type": "guardPoison",
-          "amount": 2,
-          "text": "Первый урон ядом снижен на 2"
+          "type": "guardHit",
+          "amount": 1,
+          "text": "Первый удар слабее на 1"
         },
         {
           "type": "regen",
@@ -1184,9 +1228,9 @@
           "text": "Щит при выходе перед союзником"
         },
         {
-          "type": "breakHeal",
-          "amount": 2,
-          "text": "Первое разрушение щита лечит на 2"
+          "type": "dew",
+          "amount": 1,
+          "text": "В конце первого хода восстановить 1 здоровья"
         }
       ]
     },
@@ -1320,9 +1364,9 @@
           "text": "Вампиризм  18%"
         },
         {
-          "type": "weakBonus",
+          "type": "strikePower",
           "amount": 2,
-          "text": "+2 урона по основной цели с ослабленной атакой"
+          "text": "+2 урона основной цели"
         },
         {
           "type": "killWeaken",
@@ -1353,14 +1397,14 @@
           "text": "Двойной удар  18%"
         },
         {
-          "type": "hunter",
+          "type": "strikePower",
           "amount": 2,
-          "text": "+2 урона основной цели под ядом"
+          "text": "+2 урона основной цели"
         },
         {
-          "type": "transfer",
-          "amount": 1,
-          "text": "раз за ход при добивании перенести остаток яда на следующего врага в линии"
+          "type": "killPoison",
+          "amount": 2,
+          "text": "После убийства отравить следующего врага на 2"
         }
       ]
     },
@@ -1371,7 +1415,7 @@
       "name": "Посох двух ручьёв",
       "basis": "staff",
       "grade": "epic",
-      "stat": "health",
+      "stat": "damage",
       "wall": "top",
       "neighbor": "necklace",
       "perks": [
@@ -1381,9 +1425,9 @@
           "text": "+2 к лечению"
         },
         {
-          "type": "firstPurify",
+          "type": "firstShield",
           "amount": 1,
-          "text": "Первое лечение снимает весь яд"
+          "text": "Первая помощь даёт союзнику щит"
         },
         {
           "type": "magic",
@@ -1409,9 +1453,9 @@
       "neighbor": "armor",
       "perks": [
         {
-          "type": "shatter",
-          "amount": 1,
-          "text": "Перед первым ударом снять щит цели"
+          "type": "firstBlow",
+          "amount": 2,
+          "text": "Первый удар наносит ещё 2 урона"
         },
         {
           "type": "splash",
@@ -1424,9 +1468,9 @@
           "text": "Первый удар снижает атаку на 2"
         },
         {
-          "type": "steal",
+          "type": "entryShield",
           "amount": 1,
-          "text": "при снятии чужого щита получить свой"
+          "text": "При выходе получить щит"
         }
       ]
     },
@@ -1452,14 +1496,14 @@
           "text": "Регенерация  12%"
         },
         {
-          "type": "weakGuard",
-          "amount": 2,
-          "text": "Первый удар ослабленного врага слабее на 2"
+          "type": "turnGuard",
+          "amount": 1,
+          "text": "Первый удар за ход слабее на 1"
         },
         {
-          "type": "extend",
+          "type": "killWeaken",
           "amount": 1,
-          "text": "первое убийство продлевает ослабление врагов в линии на ход"
+          "text": "При первом убийстве снизить атаку врагов линии на 1"
         }
       ]
     },
@@ -1490,9 +1534,9 @@
           "text": "При выходе +1 к атаке союзнику позади"
         },
         {
-          "type": "breakLine",
+          "type": "frontShield",
           "amount": 1,
-          "text": "первое разрушение щита носителя лечит союзных бойцов в линии на 1"
+          "text": "При выходе на переднюю клетку получить щит"
         }
       ]
     },
@@ -1574,9 +1618,9 @@
       "neighbor": "meleeArc",
       "perks": [
         {
-          "type": "alone",
-          "amount": 2,
-          "text": "+2 урона по цели без соседей в линии"
+          "type": "turnStrike",
+          "amount": 1,
+          "text": "Первая атака за ход наносит ещё 1 урона"
         },
         {
           "type": "doubleHit",
@@ -1584,9 +1628,9 @@
           "text": "Двойной удар  18%"
         },
         {
-          "type": "bypass",
-          "amount": 1,
-          "text": "Первая атака игнорирует щит, не снимая его"
+          "type": "firstHitPoison",
+          "amount": 2,
+          "text": "Первое попадание накладывает 2 яда"
         },
         {
           "type": "killShield",
@@ -1607,9 +1651,9 @@
       "neighbor": "armor",
       "perks": [
         {
-          "type": "thaw",
+          "type": "guardHit",
           "amount": 1,
-          "text": "Первый пропуск атаки от заморозки отменяется"
+          "text": "Первый удар слабее на 1"
         },
         {
           "type": "magic",
@@ -1617,14 +1661,14 @@
           "text": "Колдовство  40%"
         },
         {
-          "type": "wakeFront",
-          "amount": 1,
-          "text": "При выходе снять оглушение с бойца впереди"
+          "type": "entryBoost",
+          "amount": 2,
+          "text": "При выходе дать союзнику впереди +2 к атаке на ход"
         },
         {
-          "type": "wakeBoost",
+          "type": "entryCharge",
           "amount": 2,
-          "text": "за отмену пропуска дать +2 к атаке освобождённому бойцу"
+          "text": "При выходе следующее заклинание получает +2 силы"
         }
       ]
     },
@@ -1645,9 +1689,9 @@
           "text": "Вампиризм  18%"
         },
         {
-          "type": "rage",
+          "type": "strikePower",
           "amount": 1,
-          "text": "+1 урона при неполном здоровье носителя"
+          "text": "+1 урона основной цели"
         },
         {
           "type": "killHeal",
@@ -1683,14 +1727,14 @@
           "text": "Регенерация  12%"
         },
         {
-          "type": "entryCure",
+          "type": "entryBoost",
           "amount": 1,
-          "text": "При выходе снять 1 яд с союзника впереди"
+          "text": "При выходе союзник впереди получает +1 к атаке на ход"
         },
         {
-          "type": "backPoison",
-          "amount": 1,
-          "text": "первый выстрел в отравленного врага за ход добавляет 1 яд соседнему врагу позади него"
+          "type": "turnPoison",
+          "amount": 2,
+          "text": "Первое попадание за ход накладывает 2 яда"
         }
       ]
     },
@@ -1716,14 +1760,14 @@
           "text": "Двойной удар  25%"
         },
         {
-          "type": "weakBonus",
+          "type": "strikePower",
           "amount": 2,
-          "text": "+2 урона ослабленным врагам"
+          "text": "+2 урона основной цели"
         },
         {
-          "type": "silenceShield",
+          "type": "shieldLine",
           "amount": 1,
-          "text": "первая сорванная атака даёт союзникам этой линии щит"
+          "text": "Первое попадание по носителю даёт щит его линии"
         }
       ]
     },
@@ -1734,7 +1778,7 @@
       "name": "Посох весны",
       "basis": "staff",
       "grade": "legendary",
-      "stat": "health",
+      "stat": "damage",
       "wall": "top",
       "neighbor": "necklace",
       "perks": [
@@ -1749,14 +1793,14 @@
           "text": "Колдовство  60%"
         },
         {
-          "type": "healPurify",
-          "amount": 1,
-          "text": "Лечение снимает яд"
+          "type": "healBoost",
+          "amount": 2,
+          "text": "При лечении дать цели +2 к атаке на ход"
         },
         {
-          "type": "fullLine",
+          "type": "shieldLine",
           "amount": 1,
-          "text": "первое полное излечение даёт щит всем союзным бойцам этой линии"
+          "text": "Первое попадание по носителю даёт щит его линии"
         }
       ]
     },
@@ -1810,9 +1854,9 @@
           "text": "Двойной удар  25%"
         },
         {
-          "type": "shatterArrow",
-          "amount": 1,
-          "text": "Первый выстрел снимает щит до попадания"
+          "type": "firstBlow",
+          "amount": 3,
+          "text": "Первый удар наносит ещё 3 урона"
         },
         {
           "type": "magic",
@@ -1881,14 +1925,14 @@
           "text": "Регенерация  18%"
         },
         {
-          "type": "poisonProof",
-          "amount": 1,
-          "text": "Первый урон ядом отменяется"
+          "type": "turnGuard",
+          "amount": 2,
+          "text": "Первый удар за ход слабее на 2"
         },
         {
-          "type": "spores",
-          "amount": 2,
-          "text": "один раз при гибели отравленного врага в линии добавить по 2 яда остальным врагам этой линии"
+          "type": "entryShield",
+          "amount": 1,
+          "text": "При выходе получить щит"
         }
       ]
     },
@@ -1980,14 +2024,14 @@
           "text": "Двойной удар  25%"
         },
         {
-          "type": "hunter",
+          "type": "strikePower",
           "amount": 2,
-          "text": "+2 урона по отравленным"
+          "text": "+2 урона основной цели"
         },
         {
-          "type": "extraTick",
-          "amount": 5,
-          "text": "раз за бой после попадания по цели с 5 и более яда немедленно разрешить один дополнительный тик её яда с обычным уменьшением стаков"
+          "type": "turnStrike",
+          "amount": 2,
+          "text": "Первая атака за ход наносит ещё 2 урона"
         }
       ]
     },
@@ -2051,9 +2095,9 @@
           "text": "Регенерация  18%"
         },
         {
-          "type": "breakArmy",
-          "amount": 2,
-          "text": "при первом разрушении щита носителя вернуть по 2 здоровья раненым бойцам своей армии"
+          "type": "shieldLine",
+          "amount": 1,
+          "text": "Первое попадание по носителю даёт щит его линии"
         }
       ]
     },
@@ -2069,9 +2113,9 @@
       "neighbor": "support",
       "perks": [
         {
-          "type": "wakeFront",
-          "amount": 1,
-          "text": "При выходе снять с союзника впереди пропуск атаки"
+          "type": "entryBoost",
+          "amount": 2,
+          "text": "При выходе дать союзнику впереди +2 к атаке на ход"
         },
         {
           "type": "regen",
@@ -2124,7 +2168,97 @@
       10,
       15
     ],
-    "refresh": 2
+    "refresh": 2,
+    "slots": 5,
+    "top": 3
+  },
+  "secondChest": {
+    "options": [
+      {
+        "grade": "legendary",
+        "chance": 100
+      },
+      {
+        "grade": "legendary",
+        "chance": 100
+      },
+      {
+        "grade": "legendary",
+        "chance": 100
+      }
+    ]
+  },
+  "sanctuary": {
+    "id": "sanctuary",
+    "title": "Дар глубин",
+    "story": "Три источника бьют из камня. Выбери один дар.",
+    "answers": [
+      {
+        "dust": 0,
+        "hp": 0,
+        "sacrifice": "",
+        "count": 0,
+        "chance": 100,
+        "success": {
+          "dust": 50,
+          "hp": 0,
+          "refresh": 0,
+          "expand": false,
+          "prize": ""
+        },
+        "failure": {
+          "dust": 0,
+          "hp": 0,
+          "refresh": 0,
+          "expand": false,
+          "prize": ""
+        }
+      },
+      {
+        "dust": 0,
+        "hp": 0,
+        "sacrifice": "",
+        "count": 0,
+        "chance": 100,
+        "success": {
+          "dust": 0,
+          "hp": 0,
+          "refresh": 0,
+          "expand": false,
+          "prize": "",
+          "drafts": 3
+        },
+        "failure": {
+          "dust": 0,
+          "hp": 0,
+          "refresh": 0,
+          "expand": false,
+          "prize": ""
+        }
+      },
+      {
+        "dust": 0,
+        "hp": 0,
+        "sacrifice": "",
+        "count": 0,
+        "chance": 100,
+        "success": {
+          "dust": 0,
+          "hp": 0,
+          "refresh": 0,
+          "expand": false,
+          "prize": "",
+          "restore": true
+        },
+        "failure": {
+          "dust": 0,
+          "hp": 0,
+          "refresh": 0,
+          "expand": false,
+          "prize": ""
+        }
+      }
+    ]
   },
   "events": [
     {
@@ -2716,6 +2850,104 @@
       ]
     },
     {
+      "id": "springwell",
+      "title": "Чернильный источник",
+      "story": "На воде проступают руны. Набери чернила в ладонь или отдай немного здоровья за целый флакон.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareMagic"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 0,
+          "hp": 4,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "epicScroll"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "observatory",
+      "title": "Обсерватория мотыльков",
+      "story": "Мотыльки кружат над линзой. Возьми кристалл или вложи в линзу пыль и прочти проявившиеся знаки.",
+      "answers": [
+        {
+          "dust": 0,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "rareCrystal"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        },
+        {
+          "dust": 3,
+          "hp": 0,
+          "sacrifice": "",
+          "count": 0,
+          "chance": 100,
+          "success": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": "epicMagic"
+          },
+          "failure": {
+            "dust": 0,
+            "hp": 0,
+            "refresh": 0,
+            "expand": false,
+            "prize": ""
+          }
+        }
+      ]
+    },
+    {
       "id": "roots",
       "title": "Развилка корней",
       "story": "В развилке корней блестит капля росы, а рядом золотится горстка пыли. При первом прикосновении корни начнут смыкаться.",
@@ -2979,7 +3211,7 @@
     {
       "id": "scroll_damage",
       "w": 1,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
@@ -2991,24 +3223,24 @@
     {
       "id": "scroll_damage_rare",
       "w": 2,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "scroll_damage_epic",
       "w": 2,
-      "h": 4,
-      "icon": 5
-    },
-    {
-      "id": "scroll_damage_legendary",
-      "w": 3,
       "h": 3,
       "icon": 5
     },
     {
+      "id": "scroll_damage_legendary",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
       "id": "scroll_heal",
-      "w": 3,
+      "w": 2,
       "h": 1,
       "icon": 6
     },
@@ -3020,26 +3252,26 @@
     },
     {
       "id": "scroll_heal_rare",
-      "w": 3,
+      "w": 2,
       "h": 2,
       "icon": 6
     },
     {
       "id": "scroll_heal_epic",
-      "w": 4,
+      "w": 3,
       "h": 2,
       "icon": 6
     },
     {
       "id": "scroll_heal_legendary",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 6
     },
     {
       "id": "blunt",
       "w": 1,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
@@ -3051,24 +3283,24 @@
     {
       "id": "blunt_rare",
       "w": 2,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "blunt_epic",
       "w": 2,
-      "h": 4,
-      "icon": 5
-    },
-    {
-      "id": "blunt_legendary",
-      "w": 3,
       "h": 3,
       "icon": 5
     },
     {
+      "id": "blunt_legendary",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
       "id": "edge",
-      "w": 3,
+      "w": 2,
       "h": 1,
       "icon": 6
     },
@@ -3080,25 +3312,25 @@
     },
     {
       "id": "edge_rare",
-      "w": 3,
+      "w": 2,
       "h": 2,
       "icon": 6
     },
     {
       "id": "edge_epic",
-      "w": 4,
+      "w": 3,
       "h": 2,
       "icon": 6
     },
     {
       "id": "edge_legendary",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 6
     },
     {
       "id": "wound",
-      "w": 3,
+      "w": 2,
       "h": 1,
       "icon": 5
     },
@@ -3110,26 +3342,26 @@
     },
     {
       "id": "wound_rare",
-      "w": 3,
+      "w": 2,
       "h": 2,
       "icon": 5
     },
     {
       "id": "wound_epic",
-      "w": 4,
+      "w": 3,
       "h": 2,
       "icon": 5
     },
     {
       "id": "wound_legendary",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "bark",
       "w": 1,
-      "h": 3,
+      "h": 2,
       "icon": 6
     },
     {
@@ -3141,19 +3373,19 @@
     {
       "id": "bark_rare",
       "w": 2,
-      "h": 3,
+      "h": 2,
       "icon": 6
     },
     {
       "id": "bark_epic",
       "w": 2,
-      "h": 4,
+      "h": 3,
       "icon": 6
     },
     {
       "id": "bark_legendary",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 6
     },
     {
@@ -3165,25 +3397,25 @@
     {
       "id": "flame_uncommon",
       "w": 2,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "flame_rare",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "flame_epic",
-      "w": 3,
-      "h": 4,
+      "w": 2,
+      "h": 3,
       "icon": 5
     },
     {
       "id": "flame_legendary",
-      "w": 4,
-      "h": 4,
+      "w": 3,
+      "h": 3,
       "icon": 5
     },
     {
@@ -3194,26 +3426,26 @@
     },
     {
       "id": "aid_uncommon",
-      "w": 3,
+      "w": 2,
       "h": 2,
       "icon": 6
     },
     {
       "id": "aid_rare",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 6
     },
     {
       "id": "aid_epic",
-      "w": 4,
-      "h": 3,
+      "w": 3,
+      "h": 2,
       "icon": 6
     },
     {
       "id": "aid_legendary",
-      "w": 4,
-      "h": 4,
+      "w": 3,
+      "h": 3,
       "icon": 6
     },
     {
@@ -3225,25 +3457,25 @@
     {
       "id": "siege_uncommon",
       "w": 1,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "siege_rare",
       "w": 1,
-      "h": 4,
+      "h": 3,
       "icon": 5
     },
     {
       "id": "siege_epic",
       "w": 2,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "siege_legendary",
       "w": 2,
-      "h": 4,
+      "h": 3,
       "icon": 5
     },
     {
@@ -3254,25 +3486,25 @@
     },
     {
       "id": "shelter_uncommon",
-      "w": 3,
+      "w": 2,
       "h": 1,
       "icon": 6
     },
     {
       "id": "shelter_rare",
-      "w": 4,
+      "w": 3,
       "h": 1,
       "icon": 6
     },
     {
       "id": "shelter_epic",
-      "w": 3,
+      "w": 2,
       "h": 2,
       "icon": 6
     },
     {
       "id": "shelter_legendary",
-      "w": 4,
+      "w": 3,
       "h": 2,
       "icon": 6
     },
@@ -3285,7 +3517,7 @@
     {
       "id": "spring",
       "w": 1,
-      "h": 3,
+      "h": 2,
       "icon": 8
     },
     {
@@ -3303,19 +3535,19 @@
     {
       "id": "salt",
       "w": 1,
-      "h": 4,
+      "h": 3,
       "icon": 5
     },
     {
       "id": "antidote",
-      "w": 4,
+      "w": 3,
       "h": 1,
       "icon": 6
     },
     {
       "id": "hex_shield",
       "w": 2,
-      "h": 3,
+      "h": 2,
       "icon": 8
     },
     {
@@ -3333,25 +3565,25 @@
     {
       "id": "wither_uncommon",
       "w": 2,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "wither_rare",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "wither_epic",
-      "w": 3,
-      "h": 4,
+      "w": 2,
+      "h": 3,
       "icon": 5
     },
     {
       "id": "wither_legendary",
-      "w": 4,
-      "h": 4,
+      "w": 3,
+      "h": 3,
       "icon": 5
     },
     {
@@ -3362,26 +3594,26 @@
     },
     {
       "id": "bloom_uncommon",
-      "w": 3,
+      "w": 2,
       "h": 2,
       "icon": 6
     },
     {
       "id": "bloom_rare",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 6
     },
     {
       "id": "bloom_epic",
-      "w": 4,
-      "h": 3,
+      "w": 3,
+      "h": 2,
       "icon": 6
     },
     {
       "id": "bloom_legendary",
-      "w": 4,
-      "h": 4,
+      "w": 3,
+      "h": 3,
       "icon": 6
     },
     {
@@ -3411,37 +3643,37 @@
     {
       "id": "soloDamage",
       "w": 1,
-      "h": 3,
+      "h": 2,
       "icon": 5
     },
     {
       "id": "frontHeal",
-      "w": 3,
+      "w": 2,
       "h": 1,
       "icon": 6
     },
     {
       "id": "mark",
       "w": 2,
-      "h": 3,
+      "h": 2,
       "icon": 7
     },
     {
       "id": "moss",
-      "w": 3,
+      "w": 2,
       "h": 2,
       "icon": 8
     },
     {
       "id": "rearDamage",
-      "w": 3,
+      "w": 2,
       "h": 1,
       "icon": 5
     },
     {
       "id": "rearHeal",
       "w": 1,
-      "h": 3,
+      "h": 2,
       "icon": 6
     },
     {
@@ -3458,7 +3690,7 @@
     },
     {
       "id": "mute",
-      "w": 3,
+      "w": 2,
       "h": 2,
       "icon": 7
     },
@@ -3471,60 +3703,60 @@
     {
       "id": "blade",
       "w": 2,
-      "h": 4,
+      "h": 3,
       "icon": 5
     },
     {
       "id": "reserve",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 8
     },
     {
       "id": "hex_vulnerability",
-      "w": 3,
-      "h": 4,
+      "w": 2,
+      "h": 3,
       "icon": 5
     },
     {
       "id": "echo",
-      "w": 4,
-      "h": 3,
+      "w": 3,
+      "h": 2,
       "icon": 6
     },
     {
       "id": "freeze",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 7
     },
     {
       "id": "restore",
       "w": 2,
-      "h": 4,
+      "h": 3,
       "icon": 8
     },
     {
       "id": "noHeal",
-      "w": 4,
+      "w": 3,
       "h": 2,
       "icon": 7
     },
     {
       "id": "thorns",
-      "w": 3,
-      "h": 3,
+      "w": 2,
+      "h": 2,
       "icon": 8
     },
     {
       "id": "strip",
       "w": 2,
-      "h": 4,
+      "h": 3,
       "icon": 7
     },
     {
       "id": "protect",
-      "w": 4,
+      "w": 3,
       "h": 2,
       "icon": 8
     },
@@ -3560,20 +3792,20 @@
     },
     {
       "id": "hex_copy",
-      "w": 3,
-      "h": 4,
+      "w": 2,
+      "h": 2,
       "icon": 9
     },
     {
       "id": "bomb",
-      "w": 4,
-      "h": 3,
+      "w": 3,
+      "h": 2,
       "icon": 7
     },
     {
       "id": "seed",
-      "w": 4,
-      "h": 4,
+      "w": 3,
+      "h": 3,
       "icon": 8
     },
     {
@@ -3811,25 +4043,39 @@
   ],
   "dungeon1": {
     "normal": [
-      72,
-      25,
+      48,
+      32,
+      17,
       3,
-      0,
+      0
+    ],
+    "late": [
+      8,
+      17,
+      54,
+      21,
       0
     ],
     "elite": [
-      32,
-      40,
-      18,
-      10,
+      0,
+      0,
+      3,
+      2,
+      0
+    ],
+    "eliteMagic": [
+      0,
+      0,
+      2,
+      1,
       0
     ],
     "boss": [
       0,
       0,
       0,
-      100,
-      0
+      0,
+      100
     ]
   },
   "modifiers": [
@@ -3901,8 +4147,7 @@
       "gender": "m",
       "category": "armor",
       "stats": [
-        "health",
-        "damage"
+        "health"
       ]
     },
     {
@@ -3931,7 +4176,7 @@
       "gender": "m",
       "category": "weapon",
       "stats": [
-        "health"
+        "damage"
       ],
       "attack": "support"
     },
@@ -4039,13 +4284,38 @@
   },
   "enemyStats": [
     {
+      "id": "rabbit",
+      "damage": 1,
+      "health": 1
+    },
+    {
+      "id": "sheep",
+      "damage": 5,
+      "health": 5
+    },
+    {
+      "id": "lion",
+      "damage": 2,
+      "health": 8
+    },
+    {
+      "id": "camel",
+      "damage": 3,
+      "health": 3
+    },
+    {
+      "id": "boar",
+      "damage": 4,
+      "health": 4
+    },
+    {
       "id": "scout",
       "health": 2,
       "damage": 1
     },
     {
       "id": "archer",
-      "health": 1,
+      "health": 2,
       "damage": 1
     },
     {
@@ -4121,12 +4391,39 @@
     {
       "room": "boss",
       "tier": 3,
-      "health": 25,
+      "health": 50,
       "dust": 16,
       "xp": 60
     }
   ],
   "enemyCards": [
+    {
+      "id": "rabbit",
+      "name": "Кролик",
+      "kind": "melee",
+      "fixedStats": true
+    },
+    {
+      "id": "sheep",
+      "name": "Овца",
+      "kind": "melee",
+      "fixedStats": true
+    },
+    {
+      "id": "lion",
+      "name": "Лев",
+      "kind": "melee"
+    },
+    {
+      "id": "camel",
+      "name": "Верблюд",
+      "kind": "ranged"
+    },
+    {
+      "id": "boar",
+      "name": "Кабан",
+      "kind": "melee"
+    },
     {
       "id": "rally",
       "name": "Боевой клич",
@@ -4144,7 +4441,7 @@
       "id": "weaken",
       "name": "Упадок сил",
       "kind": "spell",
-      "target": "enemyArmy",
+      "target": "enemyLane",
       "effect": "weaken"
     },
     {
@@ -4214,7 +4511,7 @@
       "id": "guard",
       "name": "Стойкость",
       "kind": "spell",
-      "target": "alliedUnits",
+      "target": "alliedLane",
       "effect": "survivalBuff"
     },
     {
@@ -4394,10 +4691,51 @@
           "copies": 2
         }
       ]
+    },
+    {
+      "id": "abraham",
+      "name": "Авраам, мастер телепортов",
+      "tier": 1,
+      "room": "normal",
+      "strategy": "defender",
+      "second": true,
+      "deck": [
+        {
+          "card": "rabbit",
+          "copies": 4
+        },
+        {
+          "card": "sheep",
+          "copies": 2
+        }
+      ]
+    },
+    {
+      "id": "erik",
+      "name": "Эрик, последний сафари-охотник",
+      "tier": 2,
+      "room": "elite",
+      "strategy": "defender",
+      "second": true,
+      "deck": [
+        {
+          "card": "lion",
+          "copies": 2
+        },
+        {
+          "card": "camel",
+          "copies": 2
+        },
+        {
+          "card": "boar",
+          "copies": 2
+        }
+      ]
     }
   ],
   "artifacts": [
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_damage",
       "name": "Уголь",
@@ -4412,6 +4750,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_damage_uncommon",
       "name": "Уголь",
@@ -4426,6 +4765,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_damage_rare",
       "name": "Уголь",
@@ -4440,6 +4780,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_damage_epic",
       "name": "Уголь",
@@ -4454,6 +4795,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_damage_legendary",
       "name": "Уголь",
@@ -4468,6 +4810,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_heal",
       "name": "Капля",
@@ -4482,6 +4825,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_heal_uncommon",
       "name": "Капля",
@@ -4496,6 +4840,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_heal_rare",
       "name": "Капля",
@@ -4510,6 +4855,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_heal_epic",
       "name": "Капля",
@@ -4524,6 +4870,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "scroll_heal_legendary",
       "name": "Капля",
@@ -4538,6 +4885,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "blunt",
       "name": "Тупая кромка",
@@ -4552,6 +4900,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "blunt_uncommon",
       "name": "Тупая кромка",
@@ -4566,6 +4915,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "blunt_rare",
       "name": "Тупая кромка",
@@ -4580,6 +4930,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "blunt_epic",
       "name": "Тупая кромка",
@@ -4594,6 +4945,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "blunt_legendary",
       "name": "Тупая кромка",
@@ -4608,6 +4960,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "edge",
       "name": "Острие",
@@ -4622,6 +4975,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "edge_uncommon",
       "name": "Острие",
@@ -4636,6 +4990,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "edge_rare",
       "name": "Острие",
@@ -4650,6 +5005,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "edge_epic",
       "name": "Острие",
@@ -4664,6 +5020,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "edge_legendary",
       "name": "Острие",
@@ -4678,6 +5035,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "wound",
       "name": "Рана",
@@ -4692,6 +5050,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "wound_uncommon",
       "name": "Рана",
@@ -4706,6 +5065,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "wound_rare",
       "name": "Рана",
@@ -4720,6 +5080,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "wound_epic",
       "name": "Рана",
@@ -4734,6 +5095,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "wound_legendary",
       "name": "Рана",
@@ -4748,6 +5110,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "bark",
       "name": "Кора",
@@ -4762,6 +5125,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "bark_uncommon",
       "name": "Кора",
@@ -4776,6 +5140,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "bark_rare",
       "name": "Кора",
@@ -4790,6 +5155,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "bark_epic",
       "name": "Кора",
@@ -4804,6 +5170,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "bark_legendary",
       "name": "Кора",
@@ -4818,6 +5185,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "flame",
       "name": "Раздувание пламени",
@@ -4826,12 +5194,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "woundedDamage",
+          "type": "burn",
           "amount": 2
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "flame_uncommon",
       "name": "Раздувание пламени",
@@ -4840,12 +5209,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "woundedDamage",
+          "type": "burn",
           "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "flame_rare",
       "name": "Раздувание пламени",
@@ -4854,12 +5224,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "woundedDamage",
+          "type": "burn",
           "amount": 4
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "flame_epic",
       "name": "Раздувание пламени",
@@ -4868,12 +5239,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "woundedDamage",
+          "type": "burn",
           "amount": 5
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "flame_legendary",
       "name": "Раздувание пламени",
@@ -4882,12 +5254,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "woundedDamage",
+          "type": "burn",
           "amount": 6
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "aid",
       "name": "Первая помощь",
@@ -4896,12 +5269,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "criticalHeal",
+          "type": "dew",
           "amount": 2
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "aid_uncommon",
       "name": "Первая помощь",
@@ -4910,12 +5284,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "criticalHeal",
+          "type": "dew",
           "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "aid_rare",
       "name": "Первая помощь",
@@ -4924,12 +5299,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "criticalHeal",
+          "type": "dew",
           "amount": 4
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "aid_epic",
       "name": "Первая помощь",
@@ -4938,12 +5314,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "criticalHeal",
+          "type": "dew",
           "amount": 5
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "aid_legendary",
       "name": "Первая помощь",
@@ -4952,12 +5329,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "criticalHeal",
+          "type": "dew",
           "amount": 6
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "siege",
       "name": "Осада",
@@ -4966,12 +5344,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "shieldDamage",
+          "type": "addDamage",
           "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "siege_uncommon",
       "name": "Осада",
@@ -4980,12 +5359,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "shieldDamage",
+          "type": "addDamage",
           "amount": 4
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "siege_rare",
       "name": "Осада",
@@ -4994,12 +5374,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "shieldDamage",
+          "type": "addDamage",
           "amount": 5
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "siege_epic",
       "name": "Осада",
@@ -5008,12 +5389,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "shieldDamage",
+          "type": "addDamage",
           "amount": 6
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "siege_legendary",
       "name": "Осада",
@@ -5022,12 +5404,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "shieldDamage",
+          "type": "addDamage",
           "amount": 7
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "shelter",
       "name": "Укрытие",
@@ -5036,12 +5419,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "shieldHeal",
+          "type": "addHealing",
           "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "shelter_uncommon",
       "name": "Укрытие",
@@ -5050,12 +5434,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "shieldHeal",
+          "type": "addHealing",
           "amount": 4
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "shelter_rare",
       "name": "Укрытие",
@@ -5064,12 +5449,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "shieldHeal",
+          "type": "addHealing",
           "amount": 5
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "shelter_epic",
       "name": "Укрытие",
@@ -5078,12 +5464,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "shieldHeal",
+          "type": "addHealing",
           "amount": 6
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "shelter_legendary",
       "name": "Укрытие",
@@ -5092,12 +5479,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "shieldHeal",
+          "type": "addHealing",
           "amount": 7
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "splinter",
       "name": "Заноза",
@@ -5112,6 +5500,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "spring",
       "name": "Родник",
@@ -5120,25 +5509,28 @@
       "school": "druid",
       "effects": [
         {
-          "type": "cleanse",
+          "type": "raiseHealth",
           "amount": 2
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "extinguish",
-      "name": "Гашение",
+      "name": "Раскалённая метка",
       "category": "hex",
       "grade": "uncommon",
       "school": "keeper",
       "effects": [
         {
-          "type": "removeShield"
+          "type": "mark",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "wormwood",
       "name": "Полынь",
@@ -5147,11 +5539,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "purify"
+          "type": "moss",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "salt",
       "name": "Соль",
@@ -5160,26 +5554,28 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "poisonDamage",
+          "type": "addDamage",
           "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "antidote",
-      "name": "Противоядие",
+      "name": "Медовая настойка",
       "category": "scroll",
       "grade": "uncommon",
       "school": "druid",
       "effects": [
         {
-          "type": "poisonHeal",
+          "type": "addHealing",
           "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "hex_shield",
       "name": "Барьер",
@@ -5194,6 +5590,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "crystal_target",
       "name": "Кристалл цели",
@@ -5207,6 +5604,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "wither",
       "name": "Увядание",
@@ -5221,6 +5619,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "wither_uncommon",
       "name": "Увядание",
@@ -5235,6 +5634,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "wither_rare",
       "name": "Увядание",
@@ -5249,6 +5649,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "wither_epic",
       "name": "Увядание",
@@ -5263,6 +5664,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "wither_legendary",
       "name": "Увядание",
@@ -5277,6 +5679,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "bloom",
       "name": "Расцвет",
@@ -5291,6 +5694,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "bloom_uncommon",
       "name": "Расцвет",
@@ -5305,6 +5709,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "bloom_rare",
       "name": "Расцвет",
@@ -5319,6 +5724,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "bloom_epic",
       "name": "Расцвет",
@@ -5333,6 +5739,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 5,
       "id": "bloom_legendary",
       "name": "Расцвет",
@@ -5347,6 +5754,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 2,
       "id": "burn",
       "name": "След угля",
@@ -5362,6 +5770,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 2,
       "id": "dew",
       "name": "Капля росы",
@@ -5377,6 +5786,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "fullDamage",
       "name": "Первая искра",
@@ -5385,13 +5795,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "fullDamage",
-          "amount": 2,
-          "text": "+2 к урону по бойцу с полным здоровьем"
+          "type": "addDamage",
+          "amount": 2
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "freshHeal",
       "name": "Молодой лист",
@@ -5400,13 +5810,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "freshHeal",
-          "amount": 2,
-          "text": "+2 к лечению бойца, который вышел на поле в этом ходу"
+          "type": "addHealing",
+          "amount": 2
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "soloDamage",
       "name": "Пепельный мел",
@@ -5415,13 +5825,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "soloDamage",
-          "amount": 2,
-          "text": "+2 к урону по бойцу, который стоит один на своей стороне линии"
+          "type": "burn",
+          "amount": 2
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "frontHeal",
       "name": "Перевязь",
@@ -5430,13 +5840,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "frontHeal",
-          "amount": 2,
-          "text": "+2 к лечению переднего союзного бойца"
+          "type": "dew",
+          "amount": 2
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "mark",
       "name": "Чёрная метка",
@@ -5452,6 +5862,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "moss",
       "name": "Слой мха",
@@ -5467,6 +5878,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "rearDamage",
       "name": "Раскол строя",
@@ -5475,13 +5887,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "rearDamage",
-          "amount": 3,
-          "text": "+3 к урону по бойцу, за которым есть союзник"
+          "type": "mark",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "rearHeal",
       "name": "Надёжный тыл",
@@ -5490,13 +5902,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "rearHeal",
-          "amount": 3,
-          "text": "+3 к лечению бойца, перед которым стоит союзник"
+          "type": "moss",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 6,
       "id": "strongest",
       "name": "Осколок охотника",
@@ -5512,6 +5924,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 6,
       "id": "injured",
       "name": "Сердцевина рощи",
@@ -5527,6 +5940,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "mute",
       "name": "Безмолвие",
@@ -5535,13 +5949,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "mute",
-          "amount": 1,
-          "text": "Отменяет ближайшее действие вражеской поддержки на ход"
+          "type": "lowerAttack",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "wake",
       "name": "Пробуждение",
@@ -5550,13 +5964,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "wake",
-          "amount": 1,
-          "text": "Снимает с союзника пропуск действия от оглушения или заморозки"
+          "type": "raiseAttack",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "blade",
       "name": "Клин пламени",
@@ -5565,13 +5979,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "blade",
-          "amount": 5,
-          "text": "+5 к урону по бойцу, чья атака выше его текущего здоровья"
+          "type": "addDamage",
+          "amount": 5
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "reserve",
       "name": "Запас сил",
@@ -5580,18 +5994,18 @@
       "school": "druid",
       "effects": [
         {
-          "type": "reserve",
-          "amount": 3,
-          "text": "Превращает избыток прямого лечения союзного бойца во временное здоровье до конца хода, максимум 3 за срабатывание"
+          "type": "raiseHealth",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "any",
       "level": 8,
       "id": "hex_vulnerability",
-      "name": "Клеймо разлома",
-      "category": "scroll",
-      "grade": "epic",
+      "name": "Сглаз уязвимости",
+      "category": "hex",
+      "grade": "legendary",
       "school": "keeper",
       "effects": [
         {
@@ -5604,6 +6018,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 8,
       "id": "echo",
       "name": "Второе цветение",
@@ -5612,13 +6027,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "echo",
-          "amount": 1,
-          "text": "Повторяет базовое лечение каждого затронутого союзного бойца на ближайшем союзнике позади него"
+          "type": "addHealing",
+          "amount": 5
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "freeze",
       "name": "Стужа",
@@ -5634,6 +6049,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "restore",
       "name": "Круговорот",
@@ -5642,13 +6058,13 @@
       "school": "druid",
       "effects": [
         {
-          "type": "restore",
-          "amount": 1,
-          "text": "Снимает временные снижения атаки и здоровья союзного бойца. Истечение снятого эффекта повторно ничего не возвращает"
+          "type": "bloom",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "noHeal",
       "name": "Пепельные оковы",
@@ -5664,6 +6080,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "thorns",
       "name": "Терновая кожа",
@@ -5679,6 +6096,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "strip",
       "name": "Лишение",
@@ -5687,13 +6105,13 @@
       "school": "keeper",
       "effects": [
         {
-          "type": "strip",
-          "amount": 1,
-          "text": "Снимает все временные прибавки к атаке у вражеского бойца"
+          "type": "wither",
+          "amount": 3
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "protect",
       "name": "Перехват",
@@ -5704,11 +6122,12 @@
         {
           "type": "protect",
           "amount": 1,
-          "text": "Союзный боец один раз принимает на себя следующий удар по бойцу перед ним. Перенаправленный удар нельзя перехватить повторно"
+          "text": "Союзник примет следующий удар за бойца перед собой"
         }
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "crystal_lane",
       "name": "Кристалл линии",
@@ -5724,6 +6143,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "crystal_field",
       "name": "Кристалл поля",
@@ -5739,6 +6159,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "army",
       "name": "Кристалл войска",
@@ -5754,6 +6175,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 10,
       "id": "frontEnemies",
       "name": "Багровая призма",
@@ -5769,6 +6191,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 10,
       "id": "frontAllies",
       "name": "Солнце кроны",
@@ -5784,6 +6207,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "hex_copy",
       "name": "Зеркало двойника",
@@ -5799,6 +6223,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "bomb",
       "name": "Обугленная кукла",
@@ -5814,6 +6239,7 @@
       ]
     },
     {
+      "wall": "",
       "level": 0,
       "id": "seed",
       "name": "Семя бессмертия",

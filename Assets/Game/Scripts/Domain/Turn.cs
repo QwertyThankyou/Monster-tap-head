@@ -14,12 +14,13 @@ namespace Garden
         public bool CanPass => !Finished && !Busy;
         public bool Used(Card card) => card.Spell ? CastSpell : Summoned;
 
-        public void Start(IEnumerable<Card> cards)
+        public void Start(IEnumerable<Card> cards,bool openingEnemy=false)
         {
             if (Player != null) throw new InvalidOperationException();
             Player = new Deck<Card>(cards, c.hand, rng);
             FoeDeck = new Deck<Enemy>(Opponent.deck.SelectMany(entry =>
                 Enumerable.Repeat(c.enemyCards.First(e => e.id == entry.card), entry.copies)), c.enemyHand, rng);
+            if (openingEnemy) OpeningEnemy();
             int pairs=c.hand.limit/2;
             Player.Opening(card=>!card.Spell,pairs);
             Player.Opening(card=>card.Spell,pairs);
@@ -27,9 +28,9 @@ namespace Garden
         }
 
         // Блокировка ввода вступает в силу до первого шага анимации.
-        public IEnumerable<Beat> Play(Card card, bool enemy = false, int row = 0, int col = 0, bool? aimEnemy = null)
+        public IEnumerable<Beat> Play(Card card, bool enemy = false, int row = 0, int col = 0)
         {
-            if (card == null ? !CanPass : !Player.Hand.Contains(card) || !Legal(card, enemy, row, col, aimEnemy ?? !card.Healing))
+            if (card == null ? !CanPass : !Player.Hand.Contains(card) || !Legal(card, enemy, row, col))
                 return Array.Empty<Beat>();
             Busy = true;
             return Resolve(card, enemy, row, col);

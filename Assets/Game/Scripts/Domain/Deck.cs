@@ -8,10 +8,12 @@ namespace Garden
         public readonly bool Spell;
         public int Side { get; internal set; }
         public int Slots => Side * Side;
+        public int MaxSide { get; private set; }
         public Card(Config c, bool spell, SchoolSpec school = null)
         {
             Spell = spell;
-            Side = c.inventory.size;
+            Side = spell?c.inventory.spellSize:c.inventory.size;
+            MaxSide = spell?c.inventory.spellUpgraded:c.inventory.upgraded;
             if (school != null) Core = new Foundation(c.foundations,school,spell);
         }
     }

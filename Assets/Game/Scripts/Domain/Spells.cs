@@ -8,24 +8,6 @@ namespace Garden
         public int Power(Card spell, Unit target=null)
         {
             int amount=spell.Power(c)+Field.Side(false).Sum(u=>u.Charged+u.EntryCharge);
-            if (target!=null && !target.General)
-            {
-                foreach (var e in spell.Effects)
-                {
-                    if (e.type=="fullDamage" && !spell.Healing && target.Hp==target.Max ||
-                        e.type=="soloDamage" && !spell.Healing && !Allies(target).Any(a=>a!=target) ||
-                        e.type=="rearDamage" && !spell.Healing && Behind(target)!=null ||
-                        e.type=="blade" && !spell.Healing && target.Attack>target.Hp ||
-                        e.type=="freshHeal" && spell.Healing && target.Fresh ||
-                        e.type=="rearHeal" && spell.Healing && Ahead(target)!=null ||
-                        e.type=="frontHeal" && spell.Healing && Ahead(target)==null ||
-                        e.type=="woundedDamage" && !spell.Healing && target.Hp<target.Max ||
-                        e.type=="criticalHeal" && spell.Healing && target.Hp*2<target.Max ||
-                        e.type==(spell.Healing?"shieldHeal":"shieldDamage") && target.Shield>0 ||
-                        e.type==(spell.Healing?"poisonHeal":"poisonDamage") && target.Poison>0)
-                        amount+=e.amount;
-                }
-            }
             return amount*(100+Field.Side(false).Sum(u=>u.Magic))/100;
         }
         IEnumerable<Unit> Recipients(Card spell, Unit target)
@@ -46,25 +28,18 @@ namespace Garden
         bool Applies(Card card, Unit target)
         {
             if (target.Type?.magicImmune==true) return false;
-            if (!card.Healing || target.Hp<target.Max && !target.NoHeal && !target.Deny) return true;
-            if (!target.General && !target.Hostile && (card.Targeting(c)=="frontAllies" ||
-                card.Effects.Any(e=>e.type=="bloom" || e.type=="dew" || e.type=="moss" ||
-                    e.type=="thorns" || e.type=="seed" || e.type=="protect" || e.type=="reserve" ||
-                    e.type=="wake" && (target.Sleep>0 || target.Silencer!=null) ||
-                    e.type=="restore" && (target.Penalty+target.Weak>0 || target.Boost<0 || target.TempMax<0 || target.Cloud>0) ||
-                    e.type=="echo" && Behind(target)!=null && Behind(target).Hp<Behind(target).Max))) return true;
-            return !target.General && card.Effects.Any(e=>e.type=="blockAttacks" ||
-                e.type=="incomingDamageMultiplier" && target.Hostile || e.type=="copyUnit" && Field.Adjacent(target)>=0 ||
-                !target.Hostile && (e.type=="raiseAttack" || e.type=="raiseHealth" ||
-                    target.Poison>0 && (e.type=="cleanse" || e.type=="purify")));
+            if (!card.Healing) return true;
+            return target.Hp<target.Max && !target.NoHeal && !target.Deny ||
+                !target.General && card.Effects.Any(e=>e.type=="blockAttacks" || e.type=="copyUnit" ||
+                    !target.Hostile && (e.type=="raiseAttack" || e.type=="raiseHealth" || e.type=="bloom" || e.type=="thorns"));
         }
 
         IEnumerable<Unit> Army(bool enemy) => Field.Side(enemy).Concat(new[] { enemy ? Boss : Hero });
 
-        public bool Legal(Card card, bool enemy, int row, int col, bool aimEnemy) =>
-            !Busy && IsTarget(card, enemy, row, col, aimEnemy);
+        public bool Legal(Card card, bool enemy, int row, int col) =>
+            !Busy && IsTarget(card, enemy, row, col);
 
-        bool IsTarget(Card card, bool enemy, int row, int col, bool aimEnemy)
+        bool IsTarget(Card card, bool enemy, int row, int col)
         {
             if (Finished || card == null || !card.Assembled || Used(card)) return false;
             if (!card.Spell) return !enemy && Field.Free(false, row, col, card.Role);
@@ -76,7 +51,7 @@ namespace Garden
                 if (row<0) return false;
                 if (mode=="firstInLane" || mode=="wholeLane" || mode=="army")
                 {
-                    if (enemy!=aimEnemy || mode=="firstInLane" && target!=Field.First(enemy,row)) return false;
+                    if (mode=="firstInLane" && target!=Field.First(enemy,row)) return false;
                 }
                 else if (!Recipients(card,target).Contains(target)) return false;
             }
@@ -87,10 +62,10 @@ namespace Garden
 
         bool HasTarget(Card card)
         {
-            if (IsTarget(card, true, -1, -1, true) || IsTarget(card, false, -1, -1, false)) return true;
+            if (IsTarget(card, true, -1, -1) || IsTarget(card, false, -1, -1)) return true;
             for (int row = 0; row < Field.Size.height; row++)
                 for (int col = 0; col < Field.Size.length; col++)
-                    if (IsTarget(card, false, row, col, false) || IsTarget(card, true, row, col, true)) return true;
+                    if (IsTarget(card, false, row, col) || IsTarget(card, true, row, col)) return true;
             return false;
         }
 
@@ -117,11 +92,8 @@ namespace Garden
             foreach (var hit in targets)
             {
                 var u=hit.unit;
-                int excess=hit.power-(u.Max-u.Hp);
-                bool allowed=!u.NoHeal && !u.Deny;
-                total += healing ? Heal(u,hit.power) : Hurt(u,hit.power);
-                if (allowed && healing && excess>0 && !u.Hostile && !u.General)
-                    u.Temporary(System.Math.Min(excess,effects.Where(e=>e.type=="reserve").Sum(e=>e.amount)));
+                if (healing) total+=Heal(u,hit.power);
+                else total+=Hurt(u,hit.power);
             }
             foreach (var hit in targets)
             {
@@ -150,10 +122,8 @@ namespace Garden
                         {
                             case "burn": u.Delayed.Add(-effect.amount); break;
                             case "mark": u.Mark+=effect.amount; break;
-                            case "mute": if (u.Role=="support") u.Sleep=System.Math.Max(u.Sleep,effect.amount); break;
                             case "freeze": u.Frozen=true; u.Sleep=System.Math.Max(u.Sleep,effect.amount); break;
                             case "noHeal": u.NoHeal=true; break;
-                            case "strip": u.Boost=System.Math.Min(0,u.Boost); break;
                             case "bomb": u.Bomb=effect.amount; break;
                         }
                     }
@@ -163,12 +133,6 @@ namespace Garden
                         {
                             case "dew": u.Delayed.Add(effect.amount); break;
                             case "moss": u.Moss+=effect.amount; break;
-                            case "wake": u.Sleep=0; u.Frozen=false; u.Silencer=null; break;
-                            case "restore":
-                                u.Weak=u.WeakTime=u.CloudTime=u.Penalty=u.LaterPenalty=0;
-                                u.Cloud=0; u.Boost=System.Math.Max(0,u.Boost);
-                                if (u.TempMax<0) u.Temporary(-u.TempMax);
-                                break;
                             case "thorns": u.Thorns=effect.amount; break;
                             case "protect": u.Protect=true; break;
                             case "seed": u.Seed=effect.amount; break;
@@ -176,9 +140,6 @@ namespace Garden
                     }
                     if (effect.type == "blockAttacks") u.Shield = effect.attacks;
                     if (effect.type=="poison" && u.Hostile) u.Poison+=effect.amount;
-                    if (effect.type=="cleanse" && !u.Hostile) u.Poison=System.Math.Max(0,u.Poison-effect.amount);
-                    if (effect.type=="purify" && !u.Hostile) u.Poison=0;
-                    if (effect.type=="removeShield" && u.Hostile) BreakShield(u);
                     if (effect.type == "incomingDamageMultiplier" && u.Hostile)
                     {
                         u.Multiplier = effect.multiplier;
@@ -186,12 +147,6 @@ namespace Garden
                     }
                 }
             }
-            foreach(var effect in effects.Where(e=>e.type=="echo"))
-                foreach(var hit in targets.Where(h=>h.unit.Alive && !h.unit.General && !h.unit.Hostile))
-                {
-                    var rear=Behind(hit.unit);
-                    if (rear!=null && rear.Type?.magicImmune!=true) total+=Heal(rear,spell.Core.Power);
-                }
             foreach(var owner in Field.Side(false).ToArray())
             {
                 Heal(owner,owner.CastHeal);

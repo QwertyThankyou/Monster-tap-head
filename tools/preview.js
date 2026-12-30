@@ -41,11 +41,12 @@ function poisonTick(stacks) {
 
 module.exports = { generate, rarityFor, encounter, poisonTick };
 if (require.main === module) {
-  for (const room of Object.keys(c.dungeon1)) {
+  for (const room of c.encounters.map(e=>e.room)) {
     const tier = c.generals.find(g => g.room === room).tier;
     console.log(room, encounter(room, tier).name);
   }
   for (const [room, weights] of Object.entries(c.dungeon1)) {
-    console.log(room, generate(rarityFor(weights, Math.random() * 100)));
+    if (room.startsWith('elite')) console.log(room, Array.from({length:weights.reduce((sum,n)=>sum+n,0)},(_,i)=>generate(rarityFor(weights,i))));
+    else console.log(room, generate(rarityFor(weights, Math.random() * 100)));
   }
 }

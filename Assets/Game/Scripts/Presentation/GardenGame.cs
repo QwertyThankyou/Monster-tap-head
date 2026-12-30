@@ -26,7 +26,7 @@ namespace Garden
         int schoolIndex;
         bool shelf, sample;
         Card selected, editing;
-        bool practice, warnEmpty, aimEnemy, menu, inventory, quit;
+        bool practice, warnEmpty, menu, inventory, quit;
         string pile, tip, notice;
         float noticeUntil, stepStart, duration;
         Beat current;
@@ -69,6 +69,7 @@ namespace Garden
         void OnDestroy()
         {
             if (cores) cores.Release();
+            if (chestBoard) Destroy(chestBoard);
         }
 
         void NewGame(bool tutorial, bool training = false,bool preview=false,bool shortRoute=false)
@@ -89,13 +90,18 @@ namespace Garden
             salvage = null;
             deckPage = bagPage = 0;
             CancelDrag();
-            if (tutorial) run.Choose(c.run.route.First().rooms.First());
+            if (tutorial) EnterRoom(run.Path.Choices.First());
         }
 
         void Update()
         {
             if (Scale <= 0) return;
             input.Read(Offset, Scale);
+            if (bestiary)
+            {
+                if (input.Cancel) bestiary=false;
+                return;
+            }
             if (GuideInput()) { mapDrag=false; return; }
             if (!menu && !inventory && !quit && run.Phase==Phase.Map) RoadInput();
             if (menu) { if(input.Cancel) { shelf=selecting=false; if (!profile.CanPlay(c.schools[schoolIndex])) schoolIndex=0; } return; }
@@ -109,7 +115,7 @@ namespace Garden
                 else if (run.Phase==Phase.Chest && chestItem!=null) ResetChest();
                 else if (run.Phase==Phase.Event && CancelEvent()) return;
                 else if (practice && current == null) menu = true;
-                else if (inventory) inventory = false;
+                else if (inventory && run.Phase!=Phase.Prepare) inventory = false;
                 else if (pile != null) pile = null;
                 else if (selected != null) selected = null;
                 else if (current == null) quit = true;
@@ -154,13 +160,26 @@ namespace Garden
             if (F.Used(card)) return;
             if (!card.Assembled) { Message(card.Blocked); return; }
             selected = selected == card ? null : card;
-            aimEnemy = selected?.Healing != true;
         }
 
         void Message(string text)
         {
             notice = text;
             noticeUntil = Time.unscaledTime + 3;
+        }
+
+        void EnterRoom(RoomNode room)
+        {
+            run.Enter(room);
+            if (run.Phase==Phase.Prepare) ShowBag();
+        }
+
+        void StartFight()
+        {
+            CancelDrag();
+            notice=null;
+            if (run.HasAssembly) Begin();
+            else warnEmpty=true;
         }
 
         void ShowBag()
@@ -171,6 +190,7 @@ namespace Garden
 
         void Begin()
         {
+            inventory=false;
             selected = null;
             warnEmpty = false;
             history.Clear();
@@ -179,7 +199,7 @@ namespace Garden
 
         void Act(bool enemy, int row, int col)
         {
-            var steps = F.Play(selected, enemy, row, col, aimEnemy);
+            var steps = F.Play(selected, enemy, row, col);
             if (!F.Busy) return;
             selected = null;
             StartCoroutine(Animate(steps));
@@ -230,9 +250,10 @@ namespace Garden
             Fill(-W, -H, 3 * W, 3 * H, Fade(Ink, menu ? 0.21f : 0.54f));
             tip = null;
             pending = null;
-            CheckGuide();
+            if (!bestiary) CheckGuide();
             if (Reading) input.Consume();
-            if (menu) Title();
+            if (bestiary) BestiaryScreen();
+            else if (menu) Title();
             else if (run.Phase==Phase.Victory || run.Phase==Phase.Defeat) End();
             else if (warnEmpty)
             {
@@ -244,6 +265,7 @@ namespace Garden
             }
             else if (quit) Confirm();
             else if (run.Phase==Phase.Chest) ChestScreen();
+            else if (run.MagicPending) MagicReward();
             else if (run.Phase==Phase.Event) EventScreen();
             else if (inventory || run.Phase == Phase.Reward) Inventory();
             else if (pile != null) Pile();
@@ -265,7 +287,7 @@ namespace Garden
                 float x = Mathf.Clamp(input.Position.x - 180, 8, W - 408);
                 style.fontSize=18;
                 style.fontStyle=FontStyle.Normal;
-                float height=Mathf.Clamp(style.CalcHeight(new GUIContent(tip),372)+28,56,200);
+                float height=Mathf.Clamp(style.CalcHeight(new GUIContent(tip),372)+28,56,input.Terms?480:200);
                 float y = input.Position.y > H/2 ? input.Position.y-height-22 : input.Position.y+24;
                 if (!menu && (inventory || Market))
                 {
@@ -273,6 +295,7 @@ namespace Garden
                     else if (input.Position.y>700) { x=680; y=550-height; }
                 }
                 else if (!menu && run.Phase==Phase.Battle && input.Position.y>645) y=564-height;
+                y=Mathf.Clamp(y,4,H-height-4);
                 Box(x,y,400,height,Ink,Gold);
                 Text(x+14,y+6,372,height-12,tip,18,Paper);
             }
@@ -286,7 +309,7 @@ namespace Garden
                 pending = null;
                 DrawGuide();
             }
-            else DrawCue();
+            else if (!bestiary) DrawCue();
             GUI.matrix = old;
             input.Consume();
             pending?.Invoke();

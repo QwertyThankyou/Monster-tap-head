@@ -8,14 +8,14 @@ namespace Garden
     public sealed class RoadSpec
     {
         public int[] stretches,widths;
-        public int changePercent,firstElite,minElites,maxElites,chests,events,sharedCamps;
+        public int changePercent,firstElite,minElites,maxElites,chests,events,maxNormals,sharedCamps;
         public int Length => 1+stretches.Sum()+stretches.Length;
     }
 
     public sealed class RoomNode
     {
         public readonly int Depth,Column;
-        public readonly string Kind;
+        public string Kind { get; internal set; }
         public string Id => Depth+"."+Column;
         public string Encounter => Kind;
         public Meeting Meeting { get; internal set; }
@@ -36,11 +36,12 @@ namespace Garden
         public readonly bool Generated;
         public RoomNode Current { get; private set; }
         public IEnumerable<RoomNode> Choices => Current==null ? Rows[0].AsEnumerable() : Current.Next;
-        public Road(Stage[] stages)
+        public Road(Stage[] stages,int limit)
         {
             Rows=stages.Select((stage,d)=>stage.rooms.Select((kind,i)=>new RoomNode(kind,d,i)).ToArray()).ToArray();
             for(int d=1;d<Rows.Length;d++)
                 foreach(var from in Rows[d-1]) from.Next.AddRange(Rows[d]);
+            LimitNormals(limit);
         }
 
         public Road(RoadSpec rules,Random rng)
@@ -66,7 +67,7 @@ namespace Garden
                 rows[d][0]="camp";
 
             // Одно особое место на ряд. Сундуки разделены слиянием, так что можно собрать оба.
-            // Крайняя дорога непрерывна при любой смене ширины. Оставляем на ней боевой путь.
+            // Оставляем на крайней дороге альтернативу сундукам.
             var reserved=new int[rows.Count];
             foreach(var block in blocks)
             {
@@ -85,6 +86,28 @@ namespace Garden
 
             Rows=rows.Select((row,d)=>row.Select((kind,i)=>new RoomNode(kind,d,i)).ToArray()).ToArray();
             for(int d=1;d<Rows.Length;d++) Connect(Rows[d-1],Rows[d],rng);
+            LimitNormals(rules.maxNormals);
+        }
+
+        // На слиянии учитываем самую длинную серию со всех входящих дорог.
+        void LimitNormals(int limit)
+        {
+            var streak=new Dictionary<RoomNode,int>();
+            foreach(var node in Rows.SelectMany(row=>row))
+            {
+                streak.TryGetValue(node,out int count);
+                if (node.Kind!="normal") continue;
+                if (Generated && count>=limit)
+                {
+                    node.Kind=node.Next.Any(n=>n.Kind=="event")?"camp":"event";
+                    continue;
+                }
+                // На короткой карте оставляем развилку после элиты, после двух боёв ведём на привал.
+                if (!Generated && count+1>=limit && node.Next.Any(n=>n.Kind!="normal"))
+                    node.Next.RemoveAll(n=>n.Kind=="normal");
+                foreach(var next in node.Next)
+                    streak[next]=Math.Max(count+1,streak.TryGetValue(next,out int prior)?prior:0);
+            }
         }
 
         static void Place(List<string[]> rows,List<int> free,int[] reserved,int depth,string kind,Random rng)

@@ -8,7 +8,7 @@ namespace Garden
     {
         string Status(Unit u)
         {
-            string s = "";
+            string s = u.Inspiration>0 ? "Атака +"+u.Inspiration+"  Врем. HP "+u.Ward+" " : "";
             if (u.Poison > 0) s += "Яд " + u.Poison + " ";
             if (u.Sleep > 0 || u.Digest > 0 || u.Silencer!=null || u.Skip) s += "Пропуск ";
             if (u.Shield > 0) s += "Щит ";
@@ -27,11 +27,41 @@ namespace Garden
             return s;
         }
 
+        string UnitHelp(Unit u)
+        {
+            string text=u.Name+"\n"+Ability(u);
+            if(u.Inspiration>0) text+="\nДо конца хода атака +"+u.Inspiration+", временное здоровье "+u.Ward+".";
+            if(u.Splash>0) text+="\n"+Explain("splash",u.Splash,"");
+            if(u.DoubleHit>0) text+="\n"+Explain("doubleHit",u.DoubleHit,"");
+            if(u.Lifesteal>0) text+="\n"+Explain("lifesteal",u.Lifesteal,"");
+            if(u.Magic>0) text+="\n"+Explain("magic",u.Magic,"");
+            if(u.Regen>0) text+="\n"+Explain("regen",u.Regen,"");
+            if(u.Shield>0) text+="\nАктивен щит.";
+            if(u.Poison>0) text+="\nЯд — "+u.Poison+" зарядов.";
+            if(u.Vulnerable>0) text+="\nУязвимость умножает входящий урон на "+u.Multiplier+".";
+            if(u.Mark>0) text+="\nМетка добавит "+u.Mark+" урона при следующем ударе.";
+            if(u.Moss>0) text+="\nМох снизит следующий урон на "+u.Moss+".";
+            if(u.Seed>0) text+="\nСемя спасёт от гибели и оставит "+u.Seed+" здоровья.";
+            if(u.Thorns>0) text+="\nШипы вернут атакующему "+u.Thorns+" урона.";
+            if(u.Bomb>0) text+="\nПри гибели кукла взорвётся и нанесёт "+u.Bomb+" урона.";
+            if(u.Rally>0) text+="\nКлич повышает атаку на "+u.Rally+".";
+            if(u.Growth>0) text+="\nНакоплено усиление магии на "+u.Growth+".";
+            if(u.NoHeal || u.Deny) text+="\nБоец не может восстановить здоровье.";
+            if(u.Sleep>0 || u.Skip || u.Digest>0 || u.Silencer!=null) text+="\nБоец пропускает атаку.";
+            if(u.WeakTime>0 || u.CloudTime>0 || u.Penalty>0) text+="\nСлабость временно снижает атаку до "+u.Attack+".";
+            if(u.Protect) text+="\nПерехват защищает союзника от удара.";
+            return ExtraHelp(text);
+        }
+
         string Ability(Unit u)
         {
             if (u.Role=="wall") return "Без основы только защищает. Лечение и защита работают.";
             switch (u.Type?.id)
             {
+                case "lion": return "Лев прикрывает линию большим запасом здоровья.";
+                case "camel": return "Плюётся в первого бойца на линии из дальнего ряда.";
+                case "boar": return "Кабан атакует в ближнем бою.";
+                case "sheep": case "rabbit": return "Авраам может обменять зверя на твоего бойца в этой линии.";
                 case "archer": return "Призывает лучника в соседнюю свободную клетку.";
                 case "golem": return "Заклинания на него не действуют.";
                 case "mage": return "Каждый ход усиливает урон заклинаний своей стороны.";
@@ -43,16 +73,15 @@ namespace Garden
                 case "rose": return "Отравляет атакующего в ответ на удар.";
                 case "collector": return "Снимает яд, нанося урон за каждый стак: ×" + u.Type.damagePerConsumedStack;
             }
-            if (u.Role == "support") return "Лечит первого союзника впереди.";
+            if (u.Role == "support") return "Лечит ближайшего впереди на "+u.SupportPower(c)+" и даёт +"+u.InspirationPower(c)+" к атаке и здоровью до конца хода. Не суммируется.";
             return u.Role == "ranged" ? "Дальний бой" : "Ближний бой";
         }
 
         bool Ready => !practice && run.Phase == Phase.Battle && !F.Busy;
-        bool Lit(bool enemy, int row, int col) => Ready && selected != null && F.Legal(selected, enemy, row, col, aimEnemy);
+        bool Lit(bool enemy, int row, int col) => Ready && selected != null && F.Legal(selected, enemy, row, col);
 
         void Battlefield()
         {
-            bool before = run.Phase == Phase.Prepare;
             DrawArena();
             Fill(0, 575, W, 325, Fade(Ink, 0.93f));
             Fill(0, 575, W, 1, Edge);
@@ -71,17 +100,7 @@ namespace Garden
                 }
                 return;
             }
-            if (before)
-            {
-                Text(110, 601, 1220, 55, "Победи вражеского генерала и защити своего", 32, Paper, true);
-                string advice = !run.HasAssembly ? "Нет доступных карт. Верни основы через снаряжение или пропускай ходы." :
-                    run.School.healing ? "Лечение, щит и усиление атаки. Для атаки живице нужно оружие или усиление." :
-                    "Огонь, яд и ослабление. Кристалл цели позволяет выбрать генерала.";
-                Text(96,665,1248,76,advice+"\nОт центра поля · ближний бой — ряды 1 и 2, стрелки и поддержка — 2 и 3.",22,run.HasAssembly?Dim:Red);
-                Button(319, 776, 384, 74, "Снарядить карты", ShowBag);
-                Button(737, 776, 384, 74, "Начать", ()=>{if (run.HasAssembly) Begin(); else warnEmpty=true;}, true);
-            }
-            else Hand();
+            Hand();
         }
 
         string SpellTip(Unit u)
@@ -102,12 +121,12 @@ namespace Garden
             if (Ready && !F.Player.Hand.Any(F.Playable)) return "Нет доступных целей. Заверши ход, чтобы существа атаковали.";
             if (selected == null && F.Summoned) return "Теперь можно применить заклинание или завершить ход.";
             if (selected == null && F.CastSpell) return "Теперь можно выставить существо или завершить ход.";
-            if (selected == null) return F.Round == 1 ? "Сыграй существо и заклинание в любом порядке. Атаки пройдут в конце хода." :
+            if (selected == null) return F.Round == 1 ? "Противник уже на поле. Сыграй существо и заклинание в любом порядке." :
                 F.Round == 2 ? $"В руке до {c.hand.limit} карт. Добор до {c.hand.drawPerTurn} за ход. Неразыгранные карты остаются." :
                 "Выбери карту   ·   Слева у бойца атака, справа здоровье   ·   Правый клик отменяет выбор";
             if (!F.Player.Hand.Contains(selected) || !F.Playable(selected)) return selected.Healing ? "Некого лечить. Выбери раненого бойца позже." : "Нет целей для этой карты. Выбери другую.";
             if (selected.Role=="wall") return "Выбери переднюю клетку. Без основы кукла только защищает.";
-            if (!selected.Spell) return selected.Role == "support" ? "Поставь целителя позади союзника." :
+            if (!selected.Spell) return selected.Role == "support" ? "Поставь лекаря за союзником. Он лечит и усиливает атаку и здоровье на ход." :
                 selected.Role == "ranged" ? "Выбери 2-й или 3-й ряд от центра." : "Ближний бой — 1-й или 2-й ряд от центра.";
             switch (selected.Targeting(c))
             {
@@ -118,12 +137,9 @@ namespace Garden
                 case "wholeField": return "Нажми на цель. Эффект затронет ОБЕ армии и генералов.";
                 case "singleTarget": return (selected.Healing?"Лечение  ":"Урон  ")+F.Power(selected)+"   ·   Точная цель. Генералу доступны только урон и лечение.";
                 default:
-                    if (!F.Field.Side(aimEnemy).Any(u => Lit(aimEnemy, u.Row, u.Col)))
-                        return aimEnemy ? "Нет доступных врагов на линиях. Можно сменить сторону." :
-                            "Нет доступных союзников на линиях. Для генерала нужен кристалл цели.";
                     return (selected.Healing ? "Лечение" : "Урон") + " " + F.Power(selected) +
-                        (selected.Targeting(c) == "wholeLane" ? "   •   Выбери линию" : "   •   Выбери переднего бойца") +
-                        (aimEnemy ? " врага" : " своей армии");
+                        (selected.Targeting(c)=="wholeLane"?"   •   Выбери линию любой стороны":
+                        "   •   Нажми на переднего бойца любой стороны");
             }
         }
 
@@ -135,9 +151,7 @@ namespace Garden
             {
                 CoreArt(CoreIcon(selected.Core),24,584,58);
                 Text(90,585,198,62,selected.Core.Name,19,selected.Healing?Mint:Gold,true,true);
-                if (selected.Targeting(c) == "army" || selected.Targeting(c) == "wholeLane" || selected.Targeting(c) == "firstInLane")
-                    Button(294, 592, 229, 48, aimEnemy ? "Кристалл / Враг" : "Кристалл / Союзник", () => aimEnemy = !aimEnemy);
-                Text(530, 584, 876, 64, Hint(), 20, Gold, true);
+                Text(300, 584, 1106, 64, Hint(), 20, Gold, true);
             }
             else Text(20, 584, 1400, 64, Hint(), 22, Gold, true);
             Button(24, 679, 165, 61, "Добор   " + F.Player.Draw.Count, () => OpenPile("Добор"));
@@ -181,7 +195,15 @@ namespace Garden
                     string info=card.Core==null?"Без основы только защищает":card.Core.Name+"  ·  Ур. "+card.Core.Level;
                     if (card.Gear.Any()) info+="\n"+string.Join("\n",card.Gear.Select(a=>a.Name));
                     if (card.Crystal!=null) info+="\n"+card.Crystal.Name;
-                    Hit(x,649,w,239,()=>SelectCard(card),active?null:info);
+                    if (input.Terms)
+                    {
+                        var effects=card.Gear.SelectMany(item=>item.Spec==null ? new[]{ItemHelp(item)} :
+                            item.Spec.perks.Take(card.Active(item)).Select(p=>Explain(p.type,p.amount,p.text)));
+                        info=card.Name+"\n"+string.Join("\n",effects);
+                        if(card.Crystal!=null) info+="\n"+card.Crystal.Details;
+                    }
+                    else if(card.Gear.Any()) info+="\nAlt — эффекты карты";
+                    Hit(x,649,w,239,()=>SelectCard(card),active && !input.Terms?null:info);
                 }
             }
         }

@@ -29,6 +29,7 @@ namespace Garden
         public int Before { get; internal set; }
         public int After { get; internal set; }
         public bool Saved { get; internal set; }
+        internal int lastVictory=-1;
         public bool NewDruid { get; internal set; }
         public PrestigeSpec NewPrestige { get; internal set; }
         internal void Record(int depth,Encounter room)
@@ -42,6 +43,23 @@ namespace Garden
     [Serializable]
     public sealed class Profile
     {
+        [Serializable] public class Victory { public string id; public int count; }
+        public List<Victory> victories=new List<Victory>();
+        public int Defeated(string id) => victories?.FirstOrDefault(v=>v.id==id)?.count??0;
+
+        // Учитываем победу сразу при входе в лавку, даже если забег затем прервут.
+        public bool RecordVictory(Expedition run)
+        {
+            if (run.Phase!=Phase.Reward || run.Score.lastVictory==run.Progress) return false;
+            run.Score.lastVictory=run.Progress;
+            if (victories==null) victories=new List<Victory>();
+            string id=run.Fight.Opponent.id;
+            var entry=victories.FirstOrDefault(v=>v.id==id);
+            if (entry==null) victories.Add(new Victory{id=id,count=1});
+            else entry.count++;
+            return true;
+        }
+
         public int keeperXp,druidXp;
         public bool druidUnlocked;
         public int maxPrestige;
@@ -53,7 +71,7 @@ namespace Garden
         {
             var score=run.Score;
             bool won=run.Phase==Phase.Victory ||
-                run.Phase==Phase.Reward && run.Depth+1==run.Length;
+                run.SecondFloor && run.Phase==Phase.Reward && run.Depth+1==run.Length;
             if (score.Saved || !won && run.Phase!=Phase.Defeat) return false;
             var rules=run.C.progression;
             score.Before=Experience(run.School);
@@ -62,7 +80,7 @@ namespace Garden
             else keeperXp=score.After;
             score.NewDruid=won && !run.School.healing && !druidUnlocked;
             druidUnlocked|=score.NewDruid;
-            if (won && run.Path.Generated && run.Prestige==maxPrestige && maxPrestige+1<run.C.prestige.Length)
+            if (won && run.LongRoute && run.Prestige==maxPrestige && maxPrestige+1<run.C.prestige.Length)
             {
                 maxPrestige++;
                 score.NewPrestige=run.C.prestige[maxPrestige];

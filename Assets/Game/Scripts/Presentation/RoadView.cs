@@ -198,12 +198,14 @@ namespace Garden
             Text(60,290,252,31,"Пыль  "+run.Dust+"   ·   "+run.Mode.name,16,Dim);
             Button(68,329,236,48,"Колода и инвентарь",ShowBag);
             Box(49,415,274,131,Cream,Sepia,2,13);
-            Text(55,425,262,32,run.Path.Generated?"ТЕРНОВЫЙ САД":"КОРОТКИЙ ПУТЬ",18,Sepia,true);
+            Text(55,425,262,32,run.SecondFloor?"ТЕРНОВЫЙ САД  ·  II":run.LongRoute?"ТЕРНОВЫЙ САД  ·  I":"КОРОТКИЙ ПУТЬ   ·   I",18,Sepia,true);
             Text(60,462,252,34,"Ряд "+(run.Depth+1)+" из "+run.Length,24,Sepia,true);
             Text(56,499,260,32,"Колесо или свайп по карте",16,Sepia);
             Button(52,563,268,54,"К отряду",Home,true);
             Button(52,630,268,48,"Меню",()=>quit=true);
-            if (run.Path.Generated)
+            if (run.SecondFloor)
+                Text(48,699,276,98,"Второй этаж. Новые вещи сильнее. Победи Смотрителя, чтобы завершить поход.",17,Sepia,true);
+            else if (run.Path.Generated)
             {
                 Box(48,699,276,89,Cream,Sepia,1);
                 if (run.ShopEffect==0)
@@ -253,12 +255,16 @@ namespace Garden
             Text(1108,445,264,35,"РЯД  "+(focus.Depth+1),17,Dim,true);
             Text(1102,482,276,46,Room(focus.Kind),28,Gold,true);
             var encounter=c.encounters.FirstOrDefault(e=>e.room==focus.Encounter);
-            string info=focus.Kind=="chest" ? "Одна попытка   ·   без боя\n"+string.Join(" / ",c.chest.options.Select(o=>o.chance+"%"))+
+            string info=focus.Kind=="chest" ? "Одна попытка   ·   без боя\nМяч в зелёной зоне — вещь"+
                 "\nПри неудаче +"+c.chest.compensation+" пыли" : focus.Kind=="event"?
                 (focus.Meeting?.Spec.title??"Сделка без боя и лавки\nМожно уйти без потерь"):
                 encounter==null?"Отдых или расширение сетки карты":(
-                "Мощность  "+Math.Round(c.power.At(focus.Depth,run.Length),MidpointRounding.AwayFromZero)+"%\n"+
+                "Мощность  "+Math.Round(c.power.At(focus.Depth,run.Length,run.SecondFloor),MidpointRounding.AwayFromZero)+"%\n"+
                 encounter.dust+" пыли   ·   "+run.Mode.Experience(encounter)+" опыта");
+            if (run.SecondFloor && focus.Kind=="chest") info="Выбери легендарную вещь. Успех гарантирован.";
+            if (run.SecondFloor && focus.Kind=="event") info=c.sanctuary.title+"\nПыль, магия или лечение";
+            if (focus.Kind=="elite")
+                info+="\nЛавка   ·   редких "+c.dungeon1.elite[2]+", эпических "+c.dungeon1.elite[3];
             if (encounter!=null && run.Prestige>0)
                 info+="\nЗдоровье +"+(run.Mode.health-100)+"%"+
                     (run.Mode.damage>100?" · Урон +"+(run.Mode.damage-100)+"%":"")+
@@ -270,7 +276,7 @@ namespace Garden
                 NextJunction(end);
             Text(1107,643,266,72,reason,19,accessible?Mint:Dim,true);
             if (enter && mapFocus==focus)
-                Button(1112,752,256,54,"Войти",()=>{run.Enter(focus); mapFocus=null;},true);
+                Button(1112,752,256,54,"Войти",()=>{EnterRoom(focus); mapFocus=null;},true);
             else if (mapFocus!=null)
                 Button(1112,752,256,54,"К обзору",()=>mapFocus=null);
             else Text(1109,744,262,60,enter?"Нажми на узел для входа":"Осмотр не меняет путь",17,Gold);

@@ -76,6 +76,7 @@ namespace Garden
             Button(80, 684, 450, 62, "Обучение   /   бой с Вороном", () => NewGame(true));
             Button(80, 762, 450, 62, "Стрелок бастиона   /   тренировка", StartPractice);
             Text(80, 835, 450, 50, "Выбор мышью    ·    1–9  карты    ·    Esc  назад", 17, Dim);
+            Button(978,815,236,52,"Бестиарий",OpenBestiary);
             Button(724,815,240,52,"Справка   F1",OpenHelp);
             Button(715,745,650,56,"Тестовая полка   ·   Готовые сборки",()=>shelf=true);
             if (!Application.isEditor) Button(1230, 815, 170, 52, "Выйти", () => Application.Quit());
@@ -122,11 +123,9 @@ namespace Garden
             Button(532,616,376,58,"Справка   F1",OpenHelp);
         }
 
-        void GeneralTrait()
+        void Trait(General general,out string title,out string rule,out string advice,out Color accent)
         {
-            string title, rule, advice;
-            Color accent;
-            switch (F.Opponent.id)
+            switch (general.id)
             {
                 case "raven":
                     title = "Боевой клич";
@@ -135,20 +134,20 @@ namespace Garden
                     accent = Gold;
                     break;
                 case "madMage":
-                    title = "Урон заклинаний   +" + F.EnemyMagic;
+                    title = "Усиление заклинаний";
                     rule = "Живые маги усиливают генерала каждый ход.";
                     advice = "Убей мага-накопителя, чтобы убрать весь его вклад. Големы невосприимчивы к магии.";
                     accent = Hex("CCAAFF");
                     break;
                 case "legionnaire":
                     title = "Двойной строй";
-                    rule = "Лучники выходят парами. Легионер ослабляет твою армию.";
+                    rule = "Лучники выходят парами. Слабость действует на одну линию.";
                     advice = "Бей по линии, пока черепаха не прикрыла лучников. Для призыва нужна соседняя клетка.";
                     accent = Hex("FFA575");
                     break;
                 case "chad":
                     title = "Стойкость";
-                    rule = "Чад укрепляет армию. Бард меняет силу передних бойцов.";
+                    rule = "Чад укрепляет бойцов одной линии. Бард меняет силу передних бойцов.";
                     advice = "Достань барда точным заклинанием. Он усиливает союзника перед собой и ослабляет твоего бойца.";
                     accent = Hex("96D5FF");
                     break;
@@ -158,6 +157,18 @@ namespace Garden
                     advice = "Подставь цветку слабого бойца. Пока цветок переваривает добычу, он пропускает атаку.";
                     accent = Mint;
                     break;
+                case "abraham":
+                    title = "Телепортация";
+                    rule = "Перед атакой меняет своего зверя на твоего бойца в одной линии.";
+                    advice = "Выставляй слабых бойцов напротив зверей. Обмен сохраняет урон и эффекты.";
+                    accent = Mint;
+                    break;
+                case "erik":
+                    title = "Сафари";
+                    rule = "Лев держит удар, верблюд плюётся издалека, кабан атакует вблизи.";
+                    advice = "Обойди льва через открытую линию или порази верблюда точным заклинанием.";
+                    accent = Gold;
+                    break;
                 case "gardener":
                     title = "Сбор яда";
                     rule = "Розы отравляют в ответ. Собиратели превращают яд в урон.";
@@ -165,11 +176,17 @@ namespace Garden
                     accent = Hex("B4E879");
                     break;
                 default:
-                    title = F.Opponent.name;
-                    rule = advice = F.Plan.name;
+                    title = general.name;
+                    rule = advice = general.strategy;
                     accent = Paper;
                     break;
             }
+        }
+
+        void GeneralTrait()
+        {
+            Trait(F.Opponent,out var title,out var rule,out var advice,out var accent);
+            if (F.Opponent.id=="madMage") title+="   +"+F.EnemyMagic;
             bool active = current != null && current.Signal != BattleSignal.None;
             Box(220, 6, 718, 64, Color.Lerp(Panel, accent, active ? 0.18f : 0.025f), active ? accent : Edge, active ? 2 : 1);
             Tile(fighters, Sprite(F.Boss), new Rect(231, 7, 61, 61));
@@ -203,11 +220,15 @@ namespace Garden
                 Text(778, 0, 150, 76, "Пыль   " + run.Dust, 20, Gold, true);
             }
             if (run.CanEdit) Button(960, 14, 304, 48, "Колода и инвентарь", ShowBag);
-            if (run.Phase == Phase.Battle) Button(960, 14, 304, 48, "Журнал боя", () => OpenPile("Журнал боя"));
+            if (run.Phase == Phase.Battle)
+            {
+                Button(950,14,146,48,"Журнал боя",()=>OpenPile("Журнал боя"));
+                Button(1106,14,158,48,"Бестиарий",F.Busy || current!=null?null:(Action)OpenBestiary);
+            }
             Button(1280, 14, 130, 48, "Меню", current != null ? null : (Action)(() => quit = true));
         }
 
-        string[] LostEdges() => editing.Gear.Where(i=>i.AtWall(editing.Side) && !i.AtWall(c.inventory.upgraded))
+        string[] LostEdges() => editing.Gear.Where(i=>i.AtWall(editing.Side) && !i.AtWall(editing.MaxSide))
             .Select(i=>i.Name).ToArray();
 
         void Camp()
@@ -222,10 +243,10 @@ namespace Garden
             CardArt(editing,804,338,466,155);
             Button(813, 515, 58, 60, "<", () => ChangeUpgrade(-1));
             Button(1203, 515, 58, 60, ">", () => ChangeUpgrade(1));
-            Text(880, 499, 316, 95, CardTitle(editing) + "\nСетка   " + editing.Side + "×" + editing.Side + " → " + c.inventory.upgraded + "×" + c.inventory.upgraded, 22, Paper, true);
+            Text(880, 499, 316, 95, CardTitle(editing) + "\nСетка   " + editing.Side + "×" + editing.Side + " → " + editing.MaxSide + "×" + editing.MaxSide, 22, Paper, true);
             var lost = LostEdges();
             if (lost.Any()) Text(795,584,482,40,"Потеряют стенку: " + string.Join(", ",lost),17,Red,true);
-            Button(818, 628, 438, 66, editing.Side == c.inventory.upgraded ? "Уже улучшена" : "Улучшить карту", editing.Side == c.inventory.upgraded ? null : (Action)(() => run.Camp(editing)), true);
+            Button(818, 628, 438, 66, editing.Side == editing.MaxSide ? "Уже улучшена" : "Улучшить карту", editing.Side == editing.MaxSide ? null : (Action)(() => run.Camp(editing)), true);
         }
 
         void ChangeUpgrade(int delta)

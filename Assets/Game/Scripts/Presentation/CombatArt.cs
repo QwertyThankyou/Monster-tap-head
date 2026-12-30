@@ -24,18 +24,15 @@ namespace Garden
             if (unit.General)
             {
                 if (!unit.Hostile) return 3;
-                switch (F.Opponent.id)
-                {
-                    case "raven": return 4;
-                    case "legionnaire": return 5;
-                    case "madMage": return 6;
-                    case "chad": return 7;
-                    case "vineLady": return 13;
-                    default: return 15;
-                }
+                return GeneralIcon(F.Opponent.id);
             }
             switch (unit.Type?.id)
             {
+                case "lion": return 10;
+                case "camel": return 13;
+                case "boar": return 8;
+                case "rabbit": return 4;
+                case "sheep": return 9;
                 case "scout": return 4;
                 case "turtle": return 10;
                 case "golem": return 9;
@@ -120,6 +117,7 @@ namespace Garden
             }
             else if(hot && u!=null && current==null)
                 tip=selected?.Spell==true && u.Type?.magicImmune==true ? "Иммунитет к магии" : u.Name+"\nАтака "+u.Attack+"   Здоровье "+u.Hp+" / "+u.Max+"\n"+Ability(u)+"\n"+Status(u);
+            if (hot && input.Terms && u!=null && current==null) tip=UnitHelp(u);
         }
 
         void DrawLeader(Unit u)
@@ -200,6 +198,11 @@ namespace Garden
             GUI.matrix=matrix;
             if(!u.General)
             {
+                var tint=u.Hostile?Red:Mint;
+                string role=u.Type?.id=="rose"?"Роза":u.Type?.id=="maw"?"Цветок":
+                    u.Type?.id=="collector"?"Сборщик":u.Type?.id=="spear"?"Копьё":u.Name.Split(' ','-')[0];
+                Box(pos.x-80,floor-25,67,23,Ink,tint,1,6);
+                Text(pos.x-80,floor-25,67,23,role,14,tint,true);
                 float hp=t<0.5f && current!=null && snapshot.TryGetValue(u,out int prev)?prev:u.Hp;
                 Box(pos.x-44,floor+1,88,26,Ink,Edge);
                 Text(pos.x-43,floor,42,26,u.Attack.ToString(),17,Gold,true);
@@ -260,6 +263,7 @@ namespace Garden
             Color hue = channel ? Hex("CE98FF") : weaken ? Red : guard ? Mint : Gold;
             foreach (var u in F.Field.Side(!weaken))
             {
+                if (current.Lane>=0 && u.Row!=current.Lane) continue;
                 var p = Point(u);
                 if (channel)
                 {

@@ -24,7 +24,7 @@ module.exports = {
   schools: [
     { id: 'keeper', name: 'Хранительница', body: 'Сердце', soul: 'Душа огня', healing: false,
       attack: 1, health: 3, attackGain: 1, healthGain: 1, scroll: 'scroll_damage', weapons, spellKit: ['scroll_damage','splinter','blunt'] },
-    { id: 'druid', name: 'Друид', body: 'Источник живицы', soul: 'Душа исцеления', healing: true,
+    { id: 'druid', name: 'Друид', body: 'Источник живицы', soul: 'Душа исцеления', healing: true, starterItem: 'C09',
       attack: 0, health: 2, attackGain: 0, healthGain: 2, scroll: 'scroll_heal', weapons, spellKit: ['scroll_heal','hex_shield','edge'] },
   ],
   // Рабочие величины для первого плейтеста. route — развилки по порядку.
@@ -36,8 +36,9 @@ module.exports = {
     road: {
       stretches: [3,3,4,4], widths: [2,3], changePercent: 55,
       firstElite: 10, minElites: 3, maxElites: 4,
-      chests: 2, events: 5, sharedCamps: 2,
+      chests: 2, events: 5, maxNormals: 2, sharedCamps: 2,
     },
+    secondRoute: ['normal','chest','event','elite','event','camp','boss'].map(room=>({ rooms:[room] })),
     route: [
       { rooms: ['normal'] }, { rooms: ['normal', 'elite'] },
       { rooms: ['camp', 'normal'] }, { rooms: ['normal', 'elite'] },
@@ -45,14 +46,14 @@ module.exports = {
     ],
   },
   // Мощность в процентах. Отсчёт глубины начинается с нуля.
-  power: { start: 100, finish: 150, unitDamageShare: 0.7 },
+  power: { start: 100, finish: 200, unitDamageShare: 0.7, secondBoss: 100, secondGear: 2 },
   prestige: [
     { name: 'Обычная', health: 100, damage: 100, xp: 100, firstShield: 0 },
     { name: 'Престиж I', health: 110, damage: 100, xp: 110, firstShield: 0 },
     { name: 'Престиж II', health: 120, damage: 110, xp: 120, firstShield: 1 },
   ],
   combat: {
-    minHit: 1, supportHealing: 2, weaken: 1, weakenTurns: 1, bardBonus: 2,
+    minHit: 1, supportHealing: 2, supportDivisor: 2, weaken: 1, weakenTurns: 1, bardBonus: 2,
     guardHealth: 4, poisonStacks: 3, cloudTurns: 1, lowDamage: 2, mediumDamage: 5,
     swordArc: 0.51, actionSeconds: 0.39, abilitySeconds: 0.95,
   },
@@ -61,7 +62,7 @@ module.exports = {
     crystalSlots: 1,
   },
   camp: { healFraction: 0.3 },
-  inventory: { size: 7, upgraded: 9 },
+  inventory: { size: 7, upgraded: 9, spellSize: 4, spellUpgraded: 5 },
   // Эффекты по порядку: всегда, два у стенки, связь с соседом.
   bastion: { grade: 'rare', targetHealth: 20, trialRow: 1, items: bastion },
   presets: [
@@ -86,7 +87,11 @@ module.exports = {
       { grade: 'epic', chance: 10 },
     ],
   },
-  shop: { prices: [4, 6, 8, 10, 15], refresh: 2 },
+  shop: { prices: [4, 6, 8, 10, 15], refresh: 2, slots: 5, top: 3 },
+  secondChest: { options: Array.from({length:3},()=>({grade:'legendary',chance:100})) },
+  sanctuary: { id:'sanctuary', title:'Дар глубин',
+    story:'Три источника бьют из камня. Выбери один дар.',
+    answers:[answer({}, {dust:50}), answer({}, {drafts:3}), answer({}, {restore:true})] },
   events: [
     { id: 'bell', title: 'Колокол без языка',
       story: 'В колоколе на ветке вместо языка качается тонкая цепочка. Старуха у корней шепчет, что за звон придётся отдать что-то дорогое.',
@@ -160,6 +165,18 @@ module.exports = {
         answer({ sacrifice: 'rareGear' }, { prize: 'rareMagic' }),
         answer({ sacrifice: 'rareMagic', chance: 30 }, { prize: 'epicWeapon' }, { prize: 'rareWeapon' }),
       ] },
+    { id: 'springwell', title: 'Чернильный источник',
+      story: 'На воде проступают руны. Набери чернила в ладонь или отдай немного здоровья за целый флакон.',
+      answers: [
+        answer({}, { prize: 'rareMagic' }),
+        answer({ hp: 4 }, { prize: 'epicScroll' }),
+      ] },
+    { id: 'observatory', title: 'Обсерватория мотыльков',
+      story: 'Мотыльки кружат над линзой. Возьми кристалл или вложи в линзу пыль и прочти проявившиеся знаки.',
+      answers: [
+        answer({}, { prize: 'rareCrystal' }),
+        answer({ dust: 3 }, { prize: 'epicMagic' }),
+      ] },
     { id: 'roots', title: 'Развилка корней',
       story: 'В развилке корней блестит капля росы, а рядом золотится горстка пыли. При первом прикосновении корни начнут смыкаться.',
       answers: [
@@ -183,9 +200,12 @@ module.exports = {
     { id: 'legendary', m: 'Легендарный', n: 'Легендарное', health: 11, damage: 5, count: 3, special: true },
   ],
   dungeon1: {
-    normal: [72, 25, 3, 0, 0],
-    elite: [32, 40, 18, 10, 0],
-    boss: [0, 0, 0, 100, 0],
+    // Обычная комната — веса в начале и конце этажа. Элита — число вещей каждого ранга.
+    normal: [48, 32, 17, 3, 0],
+    late: [8, 17, 54, 21, 0],
+    elite: [0, 0, 3, 2, 0],
+    eliteMagic: [0, 0, 2, 1, 0],
+    boss: [0, 0, 0, 0, 100],
   },
   // От необычной до легендарной. Промежуточные значения doubleHit и magic пробные.
   modifiers: [
@@ -200,10 +220,10 @@ module.exports = {
   ],
   // Один бонус из stats. Два доспеха из старых примеров объединены в одну основу.
   bases: [
-    { id: 'armor', name: 'доспех', gender: 'm', category: 'armor', stats: ['health', 'damage'] },
+    { id: 'armor', name: 'доспех', gender: 'm', category: 'armor', stats: ['health'] },
     { id: 'sword', name: 'меч', gender: 'm', category: 'weapon', stats: ['damage'], attack: 'meleeArc' },
     { id: 'bow', name: 'лук', gender: 'm', category: 'weapon', stats: ['damage'], attack: 'ranged' },
-    { id: 'staff', name: 'посох', gender: 'm', category: 'weapon', stats: ['health'], attack: 'support' },
+    { id: 'staff', name: 'посох', gender: 'm', category: 'weapon', stats: ['damage'], attack: 'support' },
     { id: 'necklace', name: 'ожерелье', gender: 'n', category: 'necklace', stats: ['health', 'damage'] },
   ],
   // Приоритеты идут от главного к запасному. Числа копий и новые карты — пробные.
@@ -223,7 +243,9 @@ module.exports = {
   poison: { damagePerStack: 1, remainingFraction: 0.75, rounding: 'floor' },
   // Числа для карт существ. Имена совпадают с id из enemyCards.
   enemyStats: [
-    { id: 'scout', health: 2, damage: 1 }, { id: 'archer', health: 1, damage: 1 },
+    { id:'rabbit', damage:1, health:1 }, { id:'sheep', damage:5, health:5 },
+    { id:'lion', damage:2, health:8 }, { id:'camel', damage:3, health:3 }, { id:'boar', damage:4, health:4 },
+    { id: 'scout', health: 2, damage: 1 }, { id: 'archer', health: 2, damage: 1 },
     { id: 'turtle', health: 7, damage: 1 }, { id: 'mage', health: 2, damage: 2 },
     { id: 'golem', health: 5, damage: 2 }, { id: 'knight', health: 13, damage: 2 },
     { id: 'bard', health: 3, damage: 1 }, { id: 'maw', health: 8, damage: 3 },
@@ -234,12 +256,17 @@ module.exports = {
   encounters: [
     { room: 'normal', tier: 1, health: 16, dust: 7, xp: 20 },
     { room: 'elite', tier: 2, health: 22, dust: 11, xp: 40 },
-    { room: 'boss', tier: 3, health: 25, dust: 16, xp: 60 },
+    { room: 'boss', tier: 3, health: 50, dust: 16, xp: 60 },
   ],
   enemyCards: [
+    { id:'rabbit', name:'Кролик', kind:'melee', fixedStats:true },
+    { id:'sheep', name:'Овца', kind:'melee', fixedStats:true },
+    { id:'lion', name:'Лев', kind:'melee' },
+    { id:'camel', name:'Верблюд', kind:'ranged' },
+    { id:'boar', name:'Кабан', kind:'melee' },
     { id: 'rally', name: 'Боевой клич', kind: 'spell', target: 'alliedUnits', damageBonus: 1 },
     { id: 'scout', name: 'Ворон-разведчик', kind: 'ranged', effect: 'basic' },
-    { id: 'weaken', name: 'Упадок сил', kind: 'spell', target: 'enemyArmy', effect: 'weaken' },
+    { id: 'weaken', name: 'Упадок сил', kind: 'spell', target: 'enemyLane', effect: 'weaken' },
     { id: 'archer', name: 'Лучник легиона', kind: 'ranged', hp: 'low', summon: 'archer', adjacent: true, recursive: false },
     { id: 'turtle', name: 'Черепаха легиона', kind: 'melee', hp: 'high', attack: 'low' },
     { id: 'wave', name: 'Волна огня', kind: 'spell', target: 'enemyLane', damage: 'low' },
@@ -248,7 +275,7 @@ module.exports = {
     { id: 'golem', name: 'Голем', kind: 'melee', magicImmune: true },
     { id: 'knight', name: 'Рыцарь в броне', kind: 'melee', hp: 'high', attack: 'low', weakenTurns: 1 },
     { id: 'bard', name: 'Бард-отступник', kind: 'support', hp: 'low', attack: 'low', weakenTurns: 1, effects: ['weakenEnemyFront', 'buffAlliedFront'] },
-    { id: 'guard', name: 'Стойкость', kind: 'spell', target: 'alliedUnits', effect: 'survivalBuff' },
+    { id: 'guard', name: 'Стойкость', kind: 'spell', target: 'alliedLane', effect: 'survivalBuff' },
     { id: 'maw', name: 'Зубастый цветок', kind: 'melee', effect: 'devour', digestTurns: 1 },
     { id: 'thorn', name: 'Шипомёт', kind: 'ranged', effect: 'applyPoison' },
     { id: 'vine', name: 'Сковывающая лоза', kind: 'spell', target: 'singleEnemy', stunTurns: 1 },
@@ -270,6 +297,10 @@ module.exports = {
       deck: [{ card: 'maw', copies: 2 }, { card: 'thorn', copies: 2 }, { card: 'vine', copies: 2 }, { card: 'cloud', copies: 2 }] },
     { id: 'gardener', name: 'Рыцарь — смотритель сада', tier: 3, room: 'boss', strategy: 'harvester',
       deck: [{ card: 'rose', copies: 3 }, { card: 'spear', copies: 3 }, { card: 'collector', copies: 2 }] },
+    { id:'abraham', name:'Авраам, мастер телепортов', tier:1, room:'normal', strategy:'defender', second:true,
+      deck:[{ card:'rabbit', copies:4 },{ card:'sheep', copies:2 }] },
+    { id:'erik', name:'Эрик, последний сафари-охотник', tier:2, room:'elite', strategy:'defender', second:true,
+      deck:[{ card:'lion', copies:2 },{ card:'camel', copies:2 },{ card:'boar', copies:2 }] },
   ],
 
   artifacts: [],
@@ -291,19 +322,19 @@ function gear(id, name, basis, w, h, stat, first, wall = '', second, third, neig
   c.equipment.push({ school, level, id, name, basis, grade, stat, wall, neighbor, perks });
 }
 const A = 'damage', Z = 'health';
-gear('C03','Охотничий лук','bow',2,4,A,perk('woundedShot',1,'Первый выстрел по раненому бойцу наносит ещё # урона'));
-gear('C04','Посох побелки','staff',1,4,Z,perk('firstCure',1,'Первое лечение снимает # яда'));
+gear('C03','Охотничий лук','bow',2,4,A,perk('firstBlow',1,'Первый удар наносит ещё # урона'));
+gear('C04','Посох побелки','staff',1,4,A,perk('staffPower',1,'+# к силе лечения'));
 gear('C05','Куртка садовника','armor',3,2,Z,perk('guardMelee',1,'Первый удар вблизи слабее на #'));
 gear('C06','Медная сетка','armor',2,3,Z,perk('guardArrow',1,'Первый выстрел слабее на #'));
 gear('C07','Плетёный жилет','armor',3,3,Z,perk('firstRecovery',1,'Первое полученное лечение восстанавливает ещё # здоровья'));
 gear('C08','Фартук стеклодува','armor',2,2,Z,perk('guardSpell',1,'Первый прямой урон магией врага снижен на #'));
-gear('C09','Клык землеройки','necklace',2,1,A,perk('poisonFang',1,'Первое попадание по отравленному бойцу наносит ещё # урона'));
+gear('C09','Клык землеройки','necklace',2,1,A,perk('firstBlow',1,'Первый удар наносит ещё # урона'));
 gear('C10','Узелок росы','necklace',1,2,Z,perk('dew',1,'В конце первого хода восстановить # здоровья'));
 gear('C11','Жестяной звонок','necklace',2,2,A,perk('entryBoost',1,'При выходе дать +# к атаке союзнику впереди на ход'));
-gear('C12','Льняная нить','necklace',3,1,Z,perk('entryCure',1,'При выходе снять # яда с союзника впереди'));
-gear('U01','Клинок охотника','sword',2,4,A,perk('hunter',2,'+# урона основной цели под ядом'));
+gear('C12','Льняная нить','necklace',3,1,Z,perk('entryBoost',1,'При выходе союзник впереди получает +# к атаке на ход'));
+gear('U01','Клинок охотника','sword',2,4,A,perk('strikePower',2,'+# урона основной цели'));
 gear('U02','Лук пасечника','bow',2,3,A,perk('turnPoison',1,'Первое попадание за ход накладывает # яда'));
-gear('U03','Посох переплётчика','staff',2,4,Z,perk('healBoost',1,'При лечении дать цели +# к атаке на ход'));
+gear('U03','Посох переплётчика','staff',2,4,A,perk('healBoost',1,'При лечении дать цели +# к атаке на ход'));
 gear('U04','Садовый серп','sword',3,2,A,'splash');
 gear('U07','Доспех шипов','armor',3,2,Z,perk('reflect',1,'Вернуть # урона ударившему вблизи бойцу'));
 gear('U08','Моховой плащ','armor',2,3,Z,'regen');
@@ -313,40 +344,41 @@ gear('R01','Лук бастиона','bow',2,4,A,perk('coverDamage',1,'Союз�
   'left',perk('firstArrowPoison',1,'Первый выстрел даёт # яда'),'doubleHit',
   'armor',perk('shieldAhead',1,'Первый выстрел даёт щит союзнику впереди'));
 gear('R02','Игла кровососа','sword',1,5,A,'lifesteal',
-  'right',perk('wounded',1,'+# урона по раненому бойцу'),perk('killHeal',2,'Первое убийство лечит на #'),
-  'necklace',perk('overhealShield',1,'Избыток лечения от удара даёт щит один раз за бой'));
+  'right',perk('strikePower',1,'+# урона основной цели'),perk('killHeal',2,'Первое убийство лечит на #'),
+  'necklace',perk('entryShield',1,'При выходе получить щит'));
 gear('R03','Тесак прореживания','sword',3,3,A,'splash',
   'bottom',perk('firstBlow',1,'+# урона при первом ударе'),perk('killBoost',2,'Первое убийство даёт +# к атаке на следующий ход'));
-gear('R04','Ивовый жезл','staff',1,5,Z,perk('staffPower',1,'+# к лечению раненого'),
-  'top',perk('healCure',1,'Лечение снимает # яда'),perk('firstShield',1,'Первое лечение даёт цели щит'),
+gear('R04','Ивовый жезл','staff',1,5,A,perk('staffPower',1,'+# к лечению раненого'),
+  'top',perk('healBoost',1,'При лечении дать цели +# к атаке на ход'),perk('firstShield',1,'Первое лечение даёт цели щит'),
   'necklace',perk('selfCare',1,'При лечении союзника лечить себя на #'));
 gear('R05','Панцирь ежа','armor',3,3,Z,perk('guardHit',2,'Первый удар по носителю слабее на #'),
   'top',perk('reflect',1,'Вернуть # урона за ближнее попадание'),'regen',
   'necklace',perk('thornPoison',2,'Первое отражение накладывает # яда'));
 gear('R06','Кирпичная кираса','armor',4,2,Z,perk('entryShield',1,'При выходе получить щит'),
   'bottom',perk('guardSpell',2,'Первый прямой урон магией снижен на #'),perk('rescue',2,'Первое падение ниже половины здоровья лечит на #'));
-gear('R07','Плащ стрелка','armor',3,2,Z,perk('poisonedArrow',1,'Первый выстрел за ход по отравленному даёт +# урона'),
-  'top',perk('cleanse',1,'В конце хода снять с себя # яда'),perk('behindShield',1,'Щит при выходе за союзником'),
+gear('R07','Плащ стрелка','armor',3,2,Z,perk('firstBlow',1,'Первый удар наносит ещё # урона'),
+  'top',perk('guardHit',1,'Первый удар слабее на #'),perk('behindShield',1,'Щит при выходе за союзником'),
   'ranged',perk('turnPoison',1,'Первое попадание за ход даёт # яда'));
 gear('R08','Латы ручья','armor',2,4,Z,'regen',
-  'right',perk('entryHeal',2,'При выходе лечить бойца впереди на #'),perk('purify',1,'Первое полученное лечение снимает весь яд'));
-gear('R09','Кольцо пасеки','necklace',2,2,A,perk('poisonedHit',1,'Раз за ход +# урона по отравленному'),
+  'right',perk('entryHeal',2,'При выходе лечить бойца впереди на #'),perk('guardDamage',1,'Первый входящий урон снижен на #'));
+gear('R09','Кольцо пасеки','necklace',2,2,A,perk('turnStrike',1,'Первая атака за ход наносит ещё # урона'),
   'bottom',perk('firstHitPoison',1,'Первый удар даёт # яда'),'doubleHit',
   'weapon',perk('killPoison',2,'Первое убийство даёт # яда следующему врагу на линии'));
 gear('R10','Хрустальный шип','necklace',1,3,Z,'magic',
   'any',perk('entryCharge',1,'При выходе усилить следующее заклинание на #'),perk('castHeal',1,'Первое заклинание владельца лечит носителя на #'));
 gear('R11','Шнур полевого врача','necklace',3,1,Z,perk('firstBoost',1,'Первое лечение союзника даёт ему +# к атаке'),
-  'top',perk('staffPower',1,'+# к лечению посохом'),perk('healCure',1,'Лечение снимает # яда'),
-  'support',perk('fullShield',1,'Первое полное излечение даёт цели щит'));
-gear('R12','Каменный желудь','necklace',2,2,Z,perk('guardPoison',2,'Первый урон ядом снижен на #'),
+  'top',perk('staffPower',1,'+# к лечению посохом'),perk('healBoost',1,'При лечении дать цели +# к атаке на ход'),
+  'support',perk('firstShield',1,'Первая помощь даёт союзнику щит'));
+gear('R12','Каменный желудь','necklace',2,2,Z,perk('guardHit',1,'Первый удар слабее на #'),
   'left','regen',perk('frontShield',1,'Щит при выходе перед союзником'),
-  'armor',perk('breakHeal',2,'Первое разрушение щита лечит на #'));
+  'armor',perk('dew',1,'В конце первого хода восстановить # здоровья'));
 
 // Версии одного семейства имеют фиксированные размеры и силу. Старый id остаётся у стартовой версии.
-function magic(id, name, category, school, grade, w, h, icon, effect, level=0) {
+function magic(id, name, category, school, grade, w, h, icon, effect, level=0, wall='') {
   if (effect.text) effect.text=effect.text.replace('#',effect.amount);
-  c.artifacts.push({ level, id, name, category, grade, school, effects: [effect.text ? {...effect,text:effect.text.replace('#',effect.amount)} : effect] });
-  c.shapes.push({ id, w, h, icon });
+  c.artifacts.push({ wall, level, id, name, category, grade, school, effects: [effect.text ? {...effect,text:effect.text.replace('#',effect.amount)} : effect] });
+  // Маленькая сетка должна вмещать несколько свитков.
+  c.shapes.push({ id, w: w>2?w-1:w, h: h>2?h-1:h, icon });
 }
 function family(id, name, school, type, amounts, sizes, level=0) {
   amounts.forEach((amount, i) => {
@@ -364,50 +396,50 @@ family('edge','Острие',life,'raiseAttack',scale,wide);
 family('wound','Рана',fire,'lowerHealth',scale,wide);
 family('bark','Кора',life,'raiseHealth',scale,narrow);
 const injured = [2,3,4,5,6], protectedPower = [3,4,5,6,7];
-family('flame','Раздувание пламени',fire,'woundedDamage',injured,[[2,2],[2,3],[3,3],[3,4],[4,4]]);
-family('aid','Первая помощь',life,'criticalHeal',injured,[[2,2],[3,2],[3,3],[4,3],[4,4]]);
-family('siege','Осада',fire,'shieldDamage',protectedPower,[[1,2],[1,3],[1,4],[2,3],[2,4]]);
-family('shelter','Укрытие',life,'shieldHeal',protectedPower,[[2,1],[3,1],[4,1],[3,2],[4,2]]);
+family('flame','Раздувание пламени',fire,'burn',injured,[[2,2],[2,3],[3,3],[3,4],[4,4]]);
+family('aid','Первая помощь',life,'dew',injured,[[2,2],[3,2],[3,3],[4,3],[4,4]]);
+family('siege','Осада',fire,'addDamage',protectedPower,[[1,2],[1,3],[1,4],[2,3],[2,4]]);
+family('shelter','Укрытие',life,'addHealing',protectedPower,[[2,1],[3,1],[4,1],[3,2],[4,2]]);
 magic('splinter','Заноза','hex',fire,'common',2,2,7,{type:'poison',amount:1});
-magic('spring','Родник','hex',life,'common',1,3,8,{type:'cleanse',amount:2});
-magic('extinguish','Гашение','hex',fire,'uncommon',2,2,7,{type:'removeShield'});
-magic('wormwood','Полынь','hex',life,'uncommon',2,2,8,{type:'purify'});
-magic('salt','Соль','scroll',fire,'uncommon',1,4,5,{type:'poisonDamage',amount:3});
-magic('antidote','Противоядие','scroll',life,'uncommon',4,1,6,{type:'poisonHeal',amount:3});
+magic('spring','Родник','hex',life,'common',1,3,8,{type:'raiseHealth',amount:2});
+magic('extinguish','Раскалённая метка','hex',fire,'uncommon',2,2,7,{type:'mark',amount:3});
+magic('wormwood','Полынь','hex',life,'uncommon',2,2,8,{type:'moss',amount:3});
+magic('salt','Соль','scroll',fire,'uncommon',1,4,5,{type:'addDamage',amount:3});
+magic('antidote','Медовая настойка','scroll',life,'uncommon',4,1,6,{type:'addHealing',amount:3});
 magic('hex_shield','Барьер','hex','','rare',2,3,8,{type:'blockAttacks',attacks:1});
 magic('crystal_target','Кристалл цели','crystal','','rare',1,1,11,{type:'singleTarget'});
 family('wither','Увядание',fire,'wither',scale,[[2,2],[2,3],[3,3],[3,4],[4,4]],5);
 family('bloom','Расцвет',life,'bloom',scale,[[2,2],[3,2],[3,3],[4,3],[4,4]],5);
 magic('burn','След угля','hex','keeper','common',1,2,7,{type:'burn',amount:1,text:'Каждый выживший вражеский боец в области получает # урон в конце своего хода'},2);
 magic('dew','Капля росы','hex','druid','common',2,1,8,{type:'dew',amount:1,text:'Каждый союзный боец в области восстанавливает # здоровье в конце своего хода'},2);
-magic('fullDamage','Первая искра','scroll','keeper','common',2,1,5,{type:'fullDamage',amount:2,text:'+# к урону по бойцу с полным здоровьем'},0);
-magic('freshHeal','Молодой лист','scroll','druid','common',1,2,6,{type:'freshHeal',amount:2,text:'+# к лечению бойца, который вышел на поле в этом ходу'},0);
-magic('soloDamage','Пепельный мел','scroll','keeper','common',1,3,5,{type:'soloDamage',amount:2,text:'+# к урону по бойцу, который стоит один на своей стороне линии'},0);
-magic('frontHeal','Перевязь','scroll','druid','common',3,1,6,{type:'frontHeal',amount:2,text:'+# к лечению переднего союзного бойца'},0);
+magic('fullDamage','Первая искра','scroll','keeper','common',2,1,5,{type:'addDamage',amount:2},0);
+magic('freshHeal','Молодой лист','scroll','druid','common',1,2,6,{type:'addHealing',amount:2},0);
+magic('soloDamage','Пепельный мел','scroll','keeper','common',1,3,5,{type:'burn',amount:2},0);
+magic('frontHeal','Перевязь','scroll','druid','common',3,1,6,{type:'dew',amount:2},0);
 magic('mark','Чёрная метка','hex','keeper','uncommon',2,3,7,{type:'mark',amount:2,text:'Ближайшая атака по отмеченному бойцу наносит на # урона больше, затем метка исчезает'},0);
 magic('moss','Слой мха','hex','druid','uncommon',3,2,8,{type:'moss',amount:2,text:'Ближайшая атака по бойцу наносит на # урона меньше, вплоть до нуля'},0);
-magic('rearDamage','Раскол строя','scroll','keeper','uncommon',3,1,5,{type:'rearDamage',amount:3,text:'+# к урону по бойцу, за которым есть союзник'},0);
-magic('rearHeal','Надёжный тыл','scroll','druid','uncommon',1,3,6,{type:'rearHeal',amount:3,text:'+# к лечению бойца, перед которым стоит союзник'},0);
+magic('rearDamage','Раскол строя','scroll','keeper','uncommon',3,1,5,{type:'mark',amount:3},0);
+magic('rearHeal','Надёжный тыл','scroll','druid','uncommon',1,3,6,{type:'moss',amount:3},0);
 magic('strongest','Осколок охотника','crystal','keeper','rare',1,1,10,{type:'strongest',amount:1,text:'Выбрать врага с наибольшей атакой в указанной линии. При равенстве выбрать ближайшего'},6);
 magic('injured','Сердцевина рощи','crystal','druid','rare',1,1,10,{type:'injured',amount:1,text:'Выбрать союзника с наибольшей потерей здоровья в линии. При равенстве выбрать ближайшего'},6);
-magic('mute','Безмолвие','hex','keeper','rare',3,2,7,{type:'mute',amount:1,text:'Отменяет ближайшее действие вражеской поддержки на ход'},0);
-magic('wake','Пробуждение','hex','druid','rare',2,2,8,{type:'wake',amount:1,text:'Снимает с союзника пропуск действия от оглушения или заморозки'},0);
-magic('blade','Клин пламени','scroll','keeper','rare',2,4,5,{type:'blade',amount:5,text:'+# к урону по бойцу, чья атака выше его текущего здоровья'},0);
-magic('reserve','Запас сил','hex','druid','rare',3,3,8,{type:'reserve',amount:3,text:'Превращает избыток прямого лечения союзного бойца во временное здоровье до конца хода, максимум # за срабатывание'},0);
-magic('hex_vulnerability','Клеймо разлома','scroll','keeper','epic',3,4,5,{type:'incomingDamageMultiplier',amount:1,text:'Каждый выживший вражеский боец в области получает вдвое больше урона до конца своего ближайшего хода',multiplier:2,turns:1},8);
-magic('echo','Второе цветение','scroll','druid','epic',4,3,6,{type:'echo',amount:1,text:'Повторяет базовое лечение каждого затронутого союзного бойца на ближайшем союзнике позади него'},8);
+magic('mute','Безмолвие','hex','keeper','rare',3,2,7,{type:'lowerAttack',amount:3},0);
+magic('wake','Пробуждение','hex','druid','rare',2,2,8,{type:'raiseAttack',amount:3},0);
+magic('blade','Клин пламени','scroll','keeper','rare',2,4,5,{type:'addDamage',amount:5},0);
+magic('reserve','Запас сил','hex','druid','rare',3,3,8,{type:'raiseHealth',amount:3},0);
+magic('hex_vulnerability','Сглаз уязвимости','hex','keeper','legendary',3,4,5,{type:'incomingDamageMultiplier',amount:1,text:'Каждый выживший вражеский боец в области получает вдвое больше урона до конца своего ближайшего хода',multiplier:2,turns:1},8,'any');
+magic('echo','Второе цветение','scroll','druid','epic',4,3,6,{type:'addHealing',amount:5},8);
 magic('freeze','Стужа','hex','keeper','epic',3,3,7,{type:'freeze',amount:1,text:'Вражеский боец пропускает ближайшую атаку или действие поддержки'},0);
-magic('restore','Круговорот','hex','druid','epic',2,4,8,{type:'restore',amount:1,text:'Снимает временные снижения атаки и здоровья союзного бойца. Истечение снятого эффекта повторно ничего не возвращает'},0);
+magic('restore','Круговорот','hex','druid','epic',2,4,8,{type:'bloom',amount:3},0);
 magic('noHeal','Пепельные оковы','hex','keeper','epic',4,2,7,{type:'noHeal',amount:1,text:'Вражеский боец не может восстановить здоровье до конца своего ближайшего хода'},0);
 magic('thorns','Терновая кожа','hex','druid','epic',3,3,8,{type:'thorns',amount:2,text:'До конца ближайшего хода врага возвращает атакующему бойцу # урона за каждое попадание. Отражение не вызывает ответное отражение'},0);
-magic('strip','Лишение','hex','keeper','epic',2,4,7,{type:'strip',amount:1,text:'Снимает все временные прибавки к атаке у вражеского бойца'},0);
-magic('protect','Перехват','hex','druid','epic',4,2,8,{type:'protect',amount:1,text:'Союзный боец один раз принимает на себя следующий удар по бойцу перед ним. Перенаправленный удар нельзя перехватить повторно'},0);
+magic('strip','Лишение','hex','keeper','epic',2,4,7,{type:'wither',amount:3},0);
+magic('protect','Перехват','hex','druid','epic',4,2,8,{type:'protect',amount:1,text:'Союзник примет следующий удар за бойца перед собой'},0);
 magic('crystal_lane','Кристалл линии','crystal','','legendary',1,1,10,{type:'wholeLane',amount:1,text:'Все бойцы одной стороны в выбранной линии'},0);
 magic('crystal_field','Кристалл поля','crystal','','legendary',1,1,10,{type:'wholeField',amount:1,text:'Обе армии и оба генерала. У генералов срабатывает только прямое действие'},0);
 magic('army','Кристалл войска','crystal','','legendary',1,1,10,{type:'army',amount:1,text:'Все бойцы выбранной стороны во всех линиях, без генерала'},0);
 magic('frontEnemies','Багровая призма','crystal','keeper','legendary',1,1,10,{type:'frontEnemies',amount:1,text:'Передний враг каждой занятой линии получает полное заклинание и −# к атаке на ход'},10);
 magic('frontAllies','Солнце кроны','crystal','druid','legendary',1,1,10,{type:'frontAllies',amount:1,text:'Передний союзник каждой занятой линии получает полное заклинание и +# к атаке на ход'},10);
-magic('hex_copy','Зеркало двойника','hex','','legendary',3,4,9,{type:'copyUnit',amount:1,text:'Создаёт копию каждого затронутого бойца на свободной соседней клетке его стороны'},0);
+magic('hex_copy','Зеркало двойника','hex','','legendary',2,2,9,{type:'copyUnit',amount:1,text:'Создаёт копию каждого затронутого бойца на свободной соседней клетке его стороны'},0);
 magic('bomb','Обугленная кукла','hex','keeper','legendary',4,3,7,{type:'bomb',amount:3,text:'Следующая гибель отмеченного врага до конца его хода наносит # урона соседним бойцам его стороны в линии. Не вызывает цепного взрыва'},0);
 magic('seed','Семя бессмертия','hex','druid','legendary',4,4,8,{type:'seed',amount:1,text:'Союзный боец один раз переживает смертельный удар с # здоровьем. Не защищает генерала или от потери максимального здоровья'},0);
 gear('C01','Меч надлома','sword',2,4,'damage',perk('weakenHit',1,'Первый удар снижает атаку цели на #'));
@@ -416,27 +448,27 @@ gear('U05','Пепельный панцирь','armor',3,3,'health',perk('retali
 gear('U06','Берёзовая кора','armor',3,3,'health',perk('rearLife',2,'При первом попадании в носителя союзник позади получает +# здоровья до конца следующего хода владельца'));
 gear('U09','Печать тишины','necklace',2,2,'damage',perk('denyHeal',1,'Первый раненый носителем враг пропускает ближайшее лечение до конца своего хода'));
 gear('U10','Тёплая почка','necklace',2,2,'health',perk('bud',1,'Первое полученное за ход лечение даёт носителю +# к атаке'));
-gear('E01','Косарь сумерек','sword',2,5,'damage','splash','right','lifesteal',perk('weakBonus',2,'+# урона по основной цели с ослабленной атакой'),'armor',perk('killWeaken',1,'первое убийство снижает атаку оставшихся врагов в линии на #'));
-gear('E02','Лук змееловов','bow',3,4,'damage',perk('turnPoison',2,'Первый удар за ход даёт # яда'),'left','doubleHit',perk('hunter',2,'+# урона основной цели под ядом'),'necklace',perk('transfer',1,'раз за ход при добивании перенести остаток яда на следующего врага в линии'));
-gear('E03','Посох двух ручьёв','staff',2,5,'health',perk('staffPower',2,'+# к лечению'),'top',perk('firstPurify',1,'Первое лечение снимает весь яд'),'magic','necklace',perk('share',1,'раз за ход ещё один раненый союзник той же линии получает половину фактического лечения'));
-gear('E04','Молот надлома','sword',4,3,'damage',perk('shatter',1,'Перед первым ударом снять щит цели'),'bottom','splash',perk('weakenHit',2,'Первый удар снижает атаку на #'),'armor',perk('steal',1,'при снятии чужого щита получить свой'));
-gear('E05','Латы затмения','armor',3,3,'health',perk('lineDebuff',2,'Первый полученный урон снижает атаку всех врагов своей линии на #'),'right','regen',perk('weakGuard',2,'Первый удар ослабленного врага слабее на #'),'meleeArc',perk('extend',1,'первое убийство продлевает ослабление врагов в линии на ход'));
-gear('E06','Бастион корней','armor',3,3,'health',perk('shieldLine',1,'После первого полученного удара выжившие союзные бойцы этой линии получают щит'),'left','regen',perk('rearBoost',1,'При выходе +# к атаке союзнику позади'),'necklace',perk('breakLine',1,'первое разрушение щита носителя лечит союзных бойцов в линии на #'));
+gear('E01','Косарь сумерек','sword',2,5,'damage','splash','right','lifesteal',perk('strikePower',2,'+# урона основной цели'),'armor',perk('killWeaken',1,'первое убийство снижает атаку оставшихся врагов в линии на #'));
+gear('E02','Лук змееловов','bow',3,4,'damage',perk('turnPoison',2,'Первый удар за ход даёт # яда'),'left','doubleHit',perk('strikePower',2,'+# урона основной цели'),'necklace',perk('killPoison',2,'После убийства отравить следующего врага на #'));
+gear('E03','Посох двух ручьёв','staff',2,5,A,perk('staffPower',2,'+# к лечению'),'top',perk('firstShield',1,'Первая помощь даёт союзнику щит'),'magic','necklace',perk('share',1,'раз за ход ещё один раненый союзник той же линии получает половину фактического лечения'));
+gear('E04','Молот надлома','sword',4,3,'damage',perk('firstBlow',2,'Первый удар наносит ещё # урона'),'bottom','splash',perk('weakenHit',2,'Первый удар снижает атаку на #'),'armor',perk('entryShield',1,'При выходе получить щит'));
+gear('E05','Латы затмения','armor',3,3,'health',perk('lineDebuff',2,'Первый полученный урон снижает атаку всех врагов своей линии на #'),'right','regen',perk('turnGuard',1,'Первый удар за ход слабее на #'),'meleeArc',perk('killWeaken',1,'При первом убийстве снизить атаку врагов линии на #'));
+gear('E06','Бастион корней','armor',3,3,'health',perk('shieldLine',1,'После первого полученного удара выжившие союзные бойцы этой линии получают щит'),'left','regen',perk('rearBoost',1,'При выходе +# к атаке союзнику позади'),'necklace',perk('frontShield',1,'При выходе на переднюю клетку получить щит'));
 gear('E07','Доспех привратника','armor',4,3,'health',perk('intercept',1,'Первый раз принять удар вместо союзника позади'),'bottom',perk('entryShield',1,'При выходе получить щит'),perk('guardDamage',2,'Первый урон снижен на #'),'necklace',perk('guardAlly',1,'после перехвата дать щит защищённому бойцу'));
 gear('E08','Мантия старого сада','armor',3,4,'health','magic','top',perk('entryHeal',2,'При выходе лечить бойца впереди на #'),'regen','support',perk('charger',2,'раз за ход лечение посохом усиливает следующее заклинание на #'));
-gear('E09','Амулет раскола','necklace',3,2,'damage',perk('alone',2,'+# урона по цели без соседей в линии'),'any','doubleHit',perk('bypass',1,'Первая атака игнорирует щит, не снимая его'),'meleeArc',perk('killShield',1,'первое убийство даёт щит'));
-gear('E10','Песочные часы','necklace',2,3,'health',perk('thaw',1,'Первый пропуск атаки от заморозки отменяется'),'right','magic',perk('wakeFront',1,'При выходе снять оглушение с бойца впереди'),'armor',perk('wakeBoost',2,'за отмену пропуска дать +# к атаке освобождённому бойцу'));
-gear('E11','Красный янтарь','necklace',2,2,'damage','lifesteal','top',perk('rage',1,'+# урона при неполном здоровье носителя'),perk('killHeal',3,'Первое убийство лечит на #'),'meleeArc',perk('spill',1,'один раз за ход излишек вампиризма лечит союзника позади'));
-gear('E12','Гнездо цикад','necklace',3,2,'health',perk('sting',2,'Первый удар по носителю даёт атакующему # яда'),'bottom','regen',perk('entryCure',1,'При выходе снять # яд с союзника впереди'),'ranged',perk('backPoison',1,'первый выстрел в отравленного врага за ход добавляет # яд соседнему врагу позади него'));
-gear('L01','Лук безмолвия','bow',2,4,'damage',perk('silence',1,'Первая стрела за ход лишает выжившую цель атаки. Одну цель нельзя лишить атаки два хода подряд'),'left','doubleHit',perk('weakBonus',2,'+# урона ослабленным врагам'),'armor',perk('silenceShield',1,'первая сорванная атака даёт союзникам этой линии щит'));
-gear('L02','Посох весны','staff',2,4,'health',perk('encore',1,'Раз за ход фактическое лечение бойца впереди даёт ему дополнительную атаку без цепочки'),'top','magic',perk('healPurify',1,'Лечение снимает яд'),'necklace',perk('fullLine',1,'первое полное излечение даёт щит всем союзным бойцам этой линии'));
+gear('E09','Амулет раскола','necklace',3,2,'damage',perk('turnStrike',1,'Первая атака за ход наносит ещё # урона'),'any','doubleHit',perk('firstHitPoison',2,'Первое попадание накладывает # яда'),'meleeArc',perk('killShield',1,'первое убийство даёт щит'));
+gear('E10','Песочные часы','necklace',2,3,'health',perk('guardHit',1,'Первый удар слабее на #'),'right','magic',perk('entryBoost',2,'При выходе дать союзнику впереди +# к атаке на ход'),'armor',perk('entryCharge',2,'При выходе следующее заклинание получает +# силы'));
+gear('E11','Красный янтарь','necklace',2,2,'damage','lifesteal','top',perk('strikePower',1,'+# урона основной цели'),perk('killHeal',3,'Первое убийство лечит на #'),'meleeArc',perk('spill',1,'один раз за ход излишек вампиризма лечит союзника позади'));
+gear('E12','Гнездо цикад','necklace',3,2,'health',perk('sting',2,'Первый удар по носителю даёт атакующему # яда'),'bottom','regen',perk('entryBoost',1,'При выходе союзник впереди получает +# к атаке на ход'),'ranged',perk('turnPoison',2,'Первое попадание за ход накладывает # яда'));
+gear('L01','Лук безмолвия','bow',2,4,'damage',perk('silence',1,'Первая стрела за ход лишает выжившую цель атаки. Одну цель нельзя лишить атаки два хода подряд'),'left','doubleHit',perk('strikePower',2,'+# урона основной цели'),'armor',perk('shieldLine',1,'Первое попадание по носителю даёт щит его линии'));
+gear('L02','Посох весны','staff',2,4,A,perk('encore',1,'Раз за ход фактическое лечение бойца впереди даёт ему дополнительную атаку без цепочки'),'top','magic',perk('healBoost',2,'При лечении дать цели +# к атаке на ход'),'necklace',perk('shieldLine',1,'Первое попадание по носителю даёт щит его линии'));
 gear('L03','Зеркальная сабля','sword',2,5,'damage','lifesteal','right','splash',perk('firstBlow',2,'Первый удар наносит +# урона'),'necklace',perk('mirror',1,'при выходе создать рядом одну копию без повторного призыва'));
-gear('L04','Тетива грозы','bow',3,4,'damage','doubleHit','bottom',perk('shatterArrow',1,'Первый выстрел снимает щит до попадания'),'magic','armor',perk('lightning',1,'раз за ход при добивании ударить на половину атаки по переднему бойцу соседней линии'));
+gear('L04','Тетива грозы','bow',3,4,'damage','doubleHit','bottom',perk('firstBlow',3,'Первый удар наносит ещё # урона'),'magic','armor',perk('lightning',1,'раз за ход при добивании ударить на половину атаки по переднему бойцу соседней линии'));
 gear('L05','Последний рубеж','armor',4,4,'health',perk('entryShield',1,'При выходе получить щит'),'bottom','regen',perk('guardDamage',3,'Первый полученный урон снижен на #'),'necklace',perk('generalGuard',1,'раз за бой перехватить удар по своему генералу с открытой линии'));
-gear('L06','Плащ спор','armor',3,4,'health',perk('sting',3,'Первое попадание в носителя даёт атакующему # яда'),'left','regen',perk('poisonProof',1,'Первый урон ядом отменяется'),'ranged',perk('spores',2,'один раз при гибели отравленного врага в линии добавить по # яда остальным врагам этой линии'));
+gear('L06','Плащ спор','armor',3,4,'health',perk('sting',3,'Первое попадание в носителя даёт атакующему # яда'),'left','regen',perk('turnGuard',2,'Первый удар за ход слабее на #'),'ranged',perk('entryShield',1,'При выходе получить щит'));
 gear('L07','Риза зарницы','armor',4,3,'health','magic','top',perk('castHeal',3,'Первое заклинание владельца лечит носителя на #'),'regen','support',perk('prayer',3,'после первого лечения посохом следующее заклинание восстанавливает ещё # здоровья всем союзным бойцам в линии носителя'));
 gear('L08','Неподвижная гора','armor',3,5,'health',perk('turnGuard',1,'Урон от первого удара за ход снижен на #'),'right',perk('entryShield',1,'При выходе получить щит'),'regen','meleeArc',perk('survive',1,'один раз вместо гибели от атаки остаться с # здоровьем и потерять следующую атаку'));
-gear('L09','Глаз роя','necklace',3,3,'damage',perk('turnPoison',2,'Первый удар за ход даёт # яда'),'top','doubleHit',perk('hunter',2,'+# урона по отравленным'),'ranged',perk('extraTick',5,'раз за бой после попадания по цели с # и более яда немедленно разрешить один дополнительный тик её яда с обычным уменьшением стаков'));
+gear('L09','Глаз роя','necklace',3,3,'damage',perk('turnPoison',2,'Первый удар за ход даёт # яда'),'top','doubleHit',perk('strikePower',2,'+# урона основной цели'),'ranged',perk('turnStrike',2,'Первая атака за ход наносит ещё # урона'));
 gear('L10','Медальон жатвы','necklace',3,2,'damage','lifesteal','right','splash',perk('healKill',2,'Убийство лечит на #'),'meleeArc',perk('harvest',1,'при первом убийстве провести одну дополнительную атаку по новой передней цели, если она есть'));
-gear('L11','Око корней','necklace',2,3,'health',perk('receiveShield',1,'При первом лечении получить щит'),'left','magic','regen','armor',perk('breakArmy',2,'при первом разрушении щита носителя вернуть по # здоровья раненым бойцам своей армии'));
-gear('L12','Ветка времени','necklace',1,5,'health',perk('wakeFront',1,'При выходе снять с союзника впереди пропуск атаки'),'any','regen','magic','support',perk('revive',1,'один раз вернуть смертельно раненого союзника впереди с # здоровьем до удаления с поля. Призыв не повторять'));
+gear('L11','Око корней','necklace',2,3,'health',perk('receiveShield',1,'При первом лечении получить щит'),'left','magic','regen','armor',perk('shieldLine',1,'Первое попадание по носителю даёт щит его линии'));
+gear('L12','Ветка времени','necklace',1,5,'health',perk('entryBoost',2,'При выходе дать союзнику впереди +# к атаке на ход'),'any','regen','magic','support',perk('revive',1,'один раз вернуть смертельно раненого союзника впереди с # здоровьем до удаления с поля. Призыв не повторять'));

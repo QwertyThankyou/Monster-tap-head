@@ -9,6 +9,19 @@ namespace Garden
 {
     public partial class GardenGame
     {
+        void AdvanceCheck()
+        {
+            if(run.MagicPending)
+            {
+                var gift=run.SpellOffer.First();
+                int dust=run.Dust;
+                if(!run.TakeMagic(gift) || run.TakeMagic(gift) || run.Dust!=dust ||
+                    !run.Bag.Contains(gift) || run.GearOffer.Count!=c.shop.slots || run.GearOffer.Any(a=>a.Spell!=null))
+                    throw new Exception("Награда и лавка");
+            }
+            run.Continue();
+        }
+
         void ReachFirstEvent()
         {
             var goal=run.Path.Rows.SelectMany(row=>row).First(n=>n.Kind=="event");
@@ -25,7 +38,7 @@ namespace Garden
                     F.Boss.Hp=0;
                     run.Finish();
                 }
-                run.Continue();
+                AdvanceCheck();
             }
             throw new Exception("Не удалось войти в событие");
         }
@@ -36,7 +49,20 @@ namespace Garden
             {
                 run.Enter(run.Path.Choices.First());
                 if (run.Phase==Phase.Camp) { run.Camp(null); continue; }
-                if (run.Phase==Phase.Event) run.Accept(run.Meeting.Choices.Last(),Array.Empty<Item>(),null);
+                if (run.Phase==Phase.Event)
+                {
+                    if(run.SecondFloor)
+                    {
+                        run.Accept(run.Meeting.Choices.First(a=>a.Answer?.success.drafts>0),Array.Empty<Item>(),null);
+                        int left=run.DraftsLeft;
+                        while(run.MagicPending)
+                        {
+                            if (!run.TakeMagic(run.SpellOffer.First()) || --left!=run.DraftsLeft)
+                                throw new Exception("Дар глубин");
+                        }
+                    }
+                    else run.Accept(run.Meeting.Choices.Last(),Array.Empty<Item>(),null);
+                }
                 else if (run.Phase==Phase.Chest) run.Claim(run.Treasure.Items[0]);
                 else
                 {
@@ -45,7 +71,7 @@ namespace Garden
                     run.Finish();
                     SaveResult();
                 }
-                run.Continue();
+                AdvanceCheck();
             }
             SaveResult();
         }
@@ -53,11 +79,31 @@ namespace Garden
 #if UNITY_EDITOR
         public void CheckRun()
         {
+            // Сбрасываем и уже открытый урок главного меню, например после открытия престижа.
             isolatedGuide=true;
+            lesson=null;
+            help=false;
             profile=new Profile();
             schoolIndex=0;
             selectedPrestige=0;
             foreach(var key in Lessons) progress[key]=GuideProgress.Restore(key,1,null);
+            foreach(var option in c.chest.options)
+            {
+                float share=option.chance/100f;
+                PaintBoard(share);
+                for(int roll=1;roll<=100;roll++)
+                {
+                    bool won=roll<=option.chance;
+                    PlanFlight(roll,won,share);
+                    var end=BallAt(1);
+                    var color=chestBoard.GetPixelBilinear(0.5f+end.x/(2*BoardRadius),0.5f-end.y/(2*BoardRadius));
+                    if ((color.g>color.r)!=won || flight.Count!=9 || flight.Any(p=>p.magnitude>BoardRadius))
+                        throw new Exception("Сектор сундука "+roll);
+                }
+            }
+            OpenBestiary();
+            if(viewed!=null) throw new Exception("Закрытый бестиарий");
+            bestiary=false;
             NewGame(false);
             CheckGuide();
             if (lesson!=Lesson.Map || Book.Finish() || Book.Visit(2)) throw new Exception("Пропуск чтения");
@@ -79,14 +125,15 @@ namespace Garden
                 !run.Accept(answer,answer.Items.Take(answer.Count).ToArray(),answer.Cards.FirstOrDefault()) ||
                 run.Accept(meeting.Choices.Last(),Array.Empty<Item>(),null))
                 throw new Exception("Подтверждение события");
-            run.Continue();
+            AdvanceCheck();
             if (run.Path.Current.Meeting!=meeting || !meeting.Resolved) throw new Exception("Итог события");
             NewGame(false);
             Home();
             if (!parchment || run.Length!=c.run.road.Length || LastScroll<=0) throw new Exception("Карта сада");
             scrollY=LastScroll;
+            var firstPath=run.Path;
             var bossNode=run.Path.Rows.Last().Single();
-            run.Enter(bossNode);
+            EnterRoom(bossNode);
             if (run.Phase!=Phase.Map || Point(bossNode).y<0) throw new Exception("Просмотр босса");
             ShowBag();
             inventory=false;
@@ -98,7 +145,8 @@ namespace Garden
                 var goal=run.Path.Rows.SelectMany(row=>row).FirstOrDefault(n=>n.Kind=="chest" && !n.Cleared);
                 var path=run.Path.PathsTo(goal,run.Path.Reachable());
                 var choice=run.Path.Choices.FirstOrDefault(path.Contains)??run.Path.Choices.Last();
-                run.Enter(choice);
+                var pathBefore=run.Path;
+                EnterRoom(choice);
                 if(run.Phase==Phase.Chest)
                 {
                     var chest=run.Treasure;
@@ -113,28 +161,33 @@ namespace Garden
                     var candidate=editing.BestPlacement(item);
                     if (chest.Resolved || editing.TryOn(item,candidate)==null || run.Bag.Contains(item))
                         throw new Exception("Примерка сундука");
-                    ResetChest();
-                    if(!run.Claim(item) || run.Claim(item) || run.Bag.Contains(item)!=chest.Won)
+                    LaunchChest();
+                    var stop=BallAt(1);
+                    var pixel=chestBoard.GetPixelBilinear(0.5f+stop.x/(2*BoardRadius),0.5f-stop.y/(2*BoardRadius));
+                    if(flight.Count!=9 || (pixel.g>pixel.r)!=chest.Won || flight.Any(p=>p.magnitude>BoardRadius))
+                        throw new Exception("Траектория сундука");
+                    if(!chest.Resolved || run.Claim(item) || run.Bag.Contains(item)!=chest.Won)
                         throw new Exception("Бросок сундука");
-                    run.Continue();
+                    AdvanceCheck();
                 }
                 else if(run.Phase==Phase.Event)
                 {
                     if (!run.Accept(run.Meeting.Choices.Last(),Array.Empty<Item>(),null)) throw new Exception("Уход");
-                    run.Continue();
+                    AdvanceCheck();
                 }
                 else if(run.Phase==Phase.Camp) run.Camp(null);
                 else
                 {
-                    Begin();
+                    if (!inventory) throw new Exception("Пропущено снаряжение");
+                    StartFight();
                     F.Boss.Hp=0;
                     run.Finish();
-                    run.Continue();
+                    AdvanceCheck();
                 }
-                if (!choice.Cleared || run.Path.Current!=choice) throw new Exception("Переход "+choice.Id);
+                if (!choice.Cleared || pathBefore.Current!=choice) throw new Exception("Переход "+choice.Id);
             }
-            if (run.Phase!=Phase.Victory || F.Strength!=c.power.finish ||
-                run.Path.Rows.SelectMany(row=>row).Count(n=>n.Treasure?.Resolved==true)!=c.run.road.chests) throw new Exception("Финал карты");
+            if (run.Phase!=Phase.Victory || !run.SecondFloor || F.Strength!=c.power.At(run.Length-1,run.Length,true) ||
+                firstPath.Rows.SelectMany(row=>row).Count(n=>n.Treasure?.Resolved==true)!=c.run.road.chests) throw new Exception("Финал карты");
             foreach(var preset in c.presets)
             {
                 TryPreset(preset);
@@ -158,10 +211,12 @@ namespace Garden
             F.Field.Add(new Unit("D","ranged",10,1),false,1,2);
             F.Cast(testSpell,one);
             if (F.Field.Side(false).Count()!=5 || F.Field.Side(false).Any(a=>a.Shield!=1) ||
-                Battle.Hurt(one,1,true)!=0 || Battle.Hurt(one,1,true)!=1 || two.Shield!=1)
+                Battle.Hurt(one,1,true)!=0 || Battle.Hurt(one,1,true)!=(testSpell.Healing?0:1) || two.Shield!=1)
                 throw new Exception("Массовый щит и копирование");
             if (!cores || !garden || !portraits || !arena || !items || !fighters || !shelves || c == null) throw new Exception("Нет ресурсов");
             StartPractice();
+            var explanations=editing.Gear.Select(ItemHelp).ToArray();
+            if(!explanations.Any(t=>t.Contains("атакует ещё раз"))) throw new Exception("Подсказка двойного удара");
             if (!practice || !inventory || !editing.Gear.All(editing.Linked)) throw new Exception("Сборка");
             Begin();
             F.Practice(editing).ToList();
@@ -181,24 +236,41 @@ namespace Garden
                         throw new Exception("Границы поля 3×4");
                 }
                 if(editing.Weapon!="meleeArc") throw new Exception("Стартовое оружие");
-                Begin();
+                if(tutorial && !inventory) throw new Exception("Снаряжение перед боем");
+                StartFight();
+                if(inventory || !Ready) throw new Exception("Начать бой");
+                OpenBestiary();
+                if(!bestiary || viewed!=null && profile.Defeated(viewed.id)==0)
+                    throw new Exception("Бестиарий в бою");
+                bestiary=false;
                 var hand=F.Player.Hand.ToArray();
                 if(hand.Length!=c.hand.limit || hand.Count(k=>k.Spell)!=c.hand.limit/2 || hand.Select(k=>k.Name).Distinct().Count()!=hand.Length)
                     throw new Exception("Стартовая рука");
                 var spell = F.Player.Hand.First(a => a.Spell);
                 SelectCard(spell);
-                if (spell.Healing || !aimEnemy) throw new Exception("Школа огня");
+                if (spell.Healing) throw new Exception("Школа огня");
                 SelectCard(spell);
                 var fighter = hand.First(a=>!a.Spell && a.Role!="support");
-                var actions = F.Play(fighter,false,0,fighter.Role=="ranged"?1:0).ToList();
+                var opening=F.Field.Side(true).Single();
+                if(!F.Legal(spell,true,opening.Row,opening.Col)) throw new Exception("Первая цель");
+                var actions = F.Play(fighter,false,(opening.Row+1)%F.Field.Size.height,fighter.Role=="ranged"?1:0).ToList();
                 if (F.Round == 1) F.Play(null).ToList();
                 if (actions.Count == 0 || F.Busy || F.Round != 2 || F.Boss.Max <= F.Boss.Hp)
                     throw new Exception("Смена хода");
                 if(F.Player.Hand.Count!=c.hand.limit || hand.Any(k=>k!=fighter && !F.Player.Hand.Contains(k))) throw new Exception("Сохранение руки");
                 F.Boss.Hp = 0;
                 run.Finish();
+                var id=F.Opponent.id;
+                int wins=profile.Defeated(id);
+                SaveResult();
+                SaveResult();
+                var saved=JsonUtility.FromJson<Profile>(JsonUtility.ToJson(profile));
+                if(saved.Defeated(id)!=wins+1) throw new Exception("Счётчик побед");
+                OpenBestiary();
+                if(viewed!=F.Opponent) throw new Exception("Побеждённый генерал");
+                bestiary=false;
                 if (run.Dust != run.Earned) throw new Exception("Пыль");
-                run.Continue();
+                AdvanceCheck();
                 if (run.Depth != 1 || run.Phase != Phase.Map) throw new Exception("Награда");
             }
             menu=true;
@@ -208,16 +280,23 @@ namespace Garden
             NewGame(false,shortRoute:true);
             while(run.Phase==Phase.Map)
             {
+                if(run.SecondFloor)
+                {
+                    if(profile.druidUnlocked || run.Score.Saved || run.Length!=c.run.secondRoute.Length)
+                        throw new Exception("Преждевременная победа");
+                    ClearLongPath();
+                    break;
+                }
                 run.Choose(c.run.route[run.Depth].rooms.Last());
                 run.Begin();
                 F.Boss.Hp=0;
                 run.Finish();
                 SaveResult();
-                run.Continue();
+                AdvanceCheck();
             }
             SaveResult();
             profile=JsonUtility.FromJson<Profile>(JsonUtility.ToJson(profile));
-            if (run.Phase!=Phase.Victory || profile.keeperXp!=310 || !run.Score.NewDruid ||
+            if (run.Phase!=Phase.Victory || profile.keeperXp!=430 || !run.Score.NewDruid ||
                 !profile.druidUnlocked || profile.druidXp!=0) throw new Exception("Профиль после победы");
             CheckGuide();
             if (lesson!=Lesson.Results || !Book.Visit(1) || !Book.Finish()) throw new Exception("Урок итогов");
@@ -231,7 +310,7 @@ namespace Garden
             Begin();
             var cure=F.Player.Hand.First(card=>card.Spell);
             SelectCard(cure);
-            if (!cure.Healing || aimEnemy || F.Hero.Name!=run.School.name) throw new Exception("Друид");
+            if (!cure.Healing || F.Hero.Name!=run.School.name) throw new Exception("Друид");
             var ally=editing.Create(c);
             F.Deploy(ally,0,0);
             ally.Hp--;
@@ -253,12 +332,12 @@ namespace Garden
             selectedPrestige=1;
             NewGame(false);
             ClearLongPath();
-            if (F.Boss.Max!=41 || profile.maxPrestige!=2 || run.Score.NewPrestige!=c.prestige[2] ||
+            if (F.Boss.Max!=55 || profile.maxPrestige!=2 || run.Score.NewPrestige!=c.prestige[2] ||
                 selectedPrestige!=1 || profile.druidXp!=run.Score.Experience) throw new Exception("Престиж I");
             selectedPrestige=2;
             NewGame(false);
             ClearLongPath();
-            if (F.Boss.Max!=45 || run.Score.NewPrestige!=null || profile.maxPrestige!=2)
+            if (F.Boss.Max!=60 || run.Score.NewPrestige!=null || profile.maxPrestige!=2)
                 throw new Exception("Престиж II");
         }
 #endif
@@ -363,7 +442,7 @@ namespace Garden
                 F.Boss.Hp=0;
                 run.Finish();
                 SaveResult();
-                run.Continue();
+                AdvanceCheck();
             }
             yield return ReadLesson(mouse,keys,folder,Lesson.Results);
             yield return Click(mouse,710,819);
@@ -410,7 +489,7 @@ namespace Garden
                 yield return Click(mouse,250,630);
                 VerifyGuide(run.Prestige==1 && run.Path.Generated,"start prestige");
                 ClearLongPath();
-                VerifyGuide(profile.maxPrestige==2 && F.Boss.Max==41,"unlock II");
+                VerifyGuide(profile.maxPrestige==2 && F.Boss.Max==55,"unlock II");
                 Debug.Log("GARDEN PRESTIGE PASS");
                 Application.Quit();
                 yield break;
@@ -455,7 +534,7 @@ namespace Garden
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,"road.png"));
                 yield return new WaitForSecondsRealtime(0.35f);
                 yield return Click(mouse,1232,780);
-                VerifyGuide(run.Phase==Phase.Prepare,"enter");
+                VerifyGuide(inventory && run.Phase==Phase.Prepare,"enter");
                 Debug.Log("GARDEN ROAD PASS");
                 Application.Quit();
                 yield break;
@@ -476,7 +555,6 @@ namespace Garden
             yield return Click(mouse, first.x, first.y);
             yield return Click(mouse,1232,780);
             yield return ReadLesson(mouse,keys,folder,Lesson.Gear);
-            yield return Click(mouse, 530, 804);
             if (!inventory) { Debug.LogError("GARDEN: bag click"); Application.Quit(1); yield break; }
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, "bag.png"));
             yield return new WaitForSecondsRealtime(0.4f);
@@ -505,7 +583,6 @@ namespace Garden
             VerifyGuide(held==null && run.Bag.Contains(scroll),"spell cancel");
             yield return Click(mouse,97,771);
             yield return Click(mouse, 1240, 55);
-            yield return Click(mouse, 930, 808);
             yield return ReadLesson(mouse,keys,folder,Lesson.Battle);
             if (!editing.Gear.Any() || !Ready) { Debug.LogError("GARDEN: setup"); Application.Quit(1); yield break; }
             // Сценарию переноса нужен именно экипированный мечник.
@@ -535,10 +612,9 @@ namespace Garden
                 var patient = F.Field.First(false, 0);
                 var spellIndex=F.Player.Hand.FindIndex(k=>k.Spell);
                 yield return Click(mouse,720+(spellIndex+0.5f-F.Player.Hand.Count/2f)*Mathf.Min(200,1024f/F.Player.Hand.Count),735);
-                if (selected==null || selected.Healing || !aimEnemy)
+                if (selected==null || selected.Healing)
                 { Debug.LogError("GARDEN: fire"); Application.Quit(1); yield break; }
-                yield return Click(mouse,380,610);
-                if (!Lit(false,0,0) || aimEnemy || selected.Healing)
+                if (!Lit(false,0,0) || selected.Healing)
                 { Debug.LogError("GARDEN: crystal"); Application.Quit(1); yield break; }
                 int hp=patient.Hp, damage=F.Power(selected);
                 yield return Click(mouse,cell.x,cell.y);
@@ -562,6 +638,7 @@ namespace Garden
             F.Boss.Hp=0;
             run.Finish();
             int dustBefore=run.Dust;
+            yield return Click(mouse,274,712);
             yield return ReadLesson(mouse,keys,folder,Lesson.Shop);
             VerifyGuide(run.Dust==dustBefore && run.GearOffer.All(i=>i!=null),"shop unchanged");
             yield return new WaitForSecondsRealtime(0.4f);
@@ -571,22 +648,24 @@ namespace Garden
             foreach(var spare in run.Bag.ToArray()) run.Salvage(spare);
             for(int i=0;i<2;i++)
             {
-                var offers=i==0 ? run.GearOffer : run.SpellOffer;
+                var offers=i==0?run.GearOffer.Take(c.shop.top).ToList():run.GearOffer.Skip(c.shop.top).ToList();
                 int n=offers.FindIndex(o=>o!=null && o.Price<=run.Dust);
                 if(n<0) { Debug.LogError("GARDEN: test funds"); Application.Quit(1); yield break; }
                 int balance=run.Dust-offers[n].Price;
                 yield return Click(mouse,803+(n+0.5f)*566/offers.Count,i==0?272:452);
-                if(run.Dust!=balance || offers[n]!=null) { Debug.LogError("GARDEN: purchase"); Application.Quit(1); yield break; }
+                if(run.Dust!=balance || run.GearOffer[i*c.shop.top+n]!=null) { Debug.LogError("GARDEN: purchase"); Application.Quit(1); yield break; }
             }
             yield return Click(mouse,1290,45);
             if(run.Phase!=Phase.Map || notice!=null){ Debug.LogError("GARDEN: map"); Application.Quit(1); yield break; }
             var second=Node(1,0);
             yield return Click(mouse,second.x,second.y);
             yield return Click(mouse,1232,780);
-            yield return Click(mouse,930,804);
+            VerifyGuide(inventory && run.Phase==Phase.Prepare,"second preparation");
+            yield return Click(mouse,1290,45);
             VerifyGuide(Ready && run.Depth==1 && !Reading,"second fight");
             F.Boss.Hp=0;
             run.Finish();
+            yield return Click(mouse,274,712);
             yield return new WaitForSecondsRealtime(0.2f);
             yield return Click(mouse,1290,45);
             editing=run.Cards.First(a=>a.Role=="ranged");
@@ -687,7 +766,6 @@ namespace Garden
             yield return Click(mouse,260,710);
             if (menu || !run.School.healing || !run.Short)
             { Debug.LogError("GARDEN: school"); Application.Quit(1); yield break; }
-            yield return Click(mouse,530,804);
             var original=editing.Core;
             yield return Click(mouse,420,121);
             if (editing.Core!=null || editing.Assembled || !run.Reserve.Contains(original))
@@ -707,7 +785,6 @@ namespace Garden
                 yield return Click(mouse,420,121);
             }
             yield return Click(mouse,1250,43);
-            yield return Click(mouse,930,804);
             if(!warnEmpty || run.Phase!=Phase.Prepare)
             { Debug.LogError("GARDEN: warning"); Application.Quit(1); yield break; }
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,"empty.png"));
@@ -716,13 +793,11 @@ namespace Garden
             if (!inventory || warnEmpty)
             { Debug.LogError("GARDEN: edit again"); Application.Quit(1); yield break; }
             yield return Click(mouse,1240,43);
-            yield return Click(mouse,930,804);
             yield return Click(mouse,900,535);
             if(!Ready || F.Player.Hand.Any(F.Playable))
             { Debug.LogError("GARDEN: empty battle"); Application.Quit(1); yield break; }
 
             NewGame(true);
-            yield return Click(mouse,530,804);
             yield return Click(mouse,710,650);
             yield return Click(mouse,420,121);
             // Стартовый доспех может давать атаку. Гарантируем здоровье для проверки стенки.
@@ -733,13 +808,12 @@ namespace Garden
                 run.Equip(editing,armor);
             }
             yield return Click(mouse,1250,43);
-            yield return Click(mouse,930,804);
             var defender=editing.Create(c);
             F.Deploy(defender,0,0);
             defender.Hp--;
             int healIndex=F.Player.Hand.FindIndex(k=>k.Spell);
             yield return Click(mouse,720+(healIndex+0.5f-F.Player.Hand.Count/2f)*w,735);
-            if (selected==null || !selected.Healing || aimEnemy || !Lit(false,0,0) || defender.Role!="wall")
+            if (selected==null || !selected.Healing || !Lit(false,0,0) || defender.Role!="wall")
             { Debug.LogError("GARDEN: druid target"); Application.Quit(1); yield break; }
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,"heal.png"));
             yield return new WaitForSecondsRealtime(0.3f);

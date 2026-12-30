@@ -217,7 +217,7 @@ namespace Garden
                 if (!input.Terms)
                 {
                     Fill(36,480,596,64,Ink);
-                    Text(44,480,580,58,"Только просмотр     ·     Tab  термины",18,Dim);
+                    Text(44,480,580,58,"Только просмотр     ·     Alt  эффекты",18,Dim);
                 }
             }
             finally { editing=previous; preview=priorPreview; }
@@ -280,7 +280,7 @@ namespace Garden
                     Gem(0,0,25);
                     break;
                 case "binder":
-                case "scrolls":
+                case "springwell": case "scrolls":
                     for (int sign=-1;sign<=1;sign+=2)
                     {
                         Turn(sign*(id=="binder"?5:14));
@@ -315,7 +315,7 @@ namespace Garden
                     Fill(-3,-96,6,118,Mint,3);
                     Gem(0,0,12);
                     break;
-                case "glass":
+                case "observatory": case "glass":
                     for (int i=0;i<8;i++)
                     {
                         Turn(45*i);

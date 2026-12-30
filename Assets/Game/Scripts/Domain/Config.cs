@@ -19,7 +19,8 @@ namespace Garden
         public CampSpec camp;
         public GridSpec inventory;
         public ShopSpec shop;
-        public ChestSpec chest;
+        public ChestSpec chest, secondChest;
+        public EventSpec sanctuary;
         public EventSpec[] events;
         public BastionSpec bastion;
         public EquipmentSpec[] equipment;
@@ -53,7 +54,8 @@ namespace Garden
     }
     [Serializable] public class EventOutcome
     {
-        public int dust, hp, refresh;
+        public int dust, hp, refresh, drafts;
+        public bool restore;
         public bool expand;
         public string prize;
     }
@@ -83,10 +85,10 @@ namespace Garden
         public int Shield(string room) => room=="elite" || room=="boss" ? firstShield : 0;
     }
 
-    [Serializable] public class PowerSpec { public int start, finish;
+    [Serializable] public class PowerSpec { public int start, finish, secondBoss, secondGear;
         public float unitDamageShare;
-        public double At(int depth,int length) => length<=1 ? start :
-            start+(finish-start)*Math.Min(depth,length-1)/(double)(length-1); }
+        public double At(int depth,int length,bool second=false) => (second?finish:start)+
+            (length<=1?0:(finish-start)*Math.Min(depth,length-1)/(double)(length-1)); }
     [Serializable] public class Size { public int height, length; public int[] melee, ranged, support, wall; }
     [Serializable] public class BoardSpec { public Size standard, tutorial; }
     [Serializable] public class HandSpec { public int drawPerTurn, limit; public bool discardAtEnd, reshuffleOnDemand; }
@@ -98,7 +100,7 @@ namespace Garden
     }
     [Serializable] public class SchoolSpec
     {
-        public string id, name, body, soul, scroll;
+        public string id, name, body, soul, scroll, starterItem;
         public bool healing;
         public int attack, health, attackGain, healthGain;
         public string[] weapons, spellKit;
@@ -109,41 +111,41 @@ namespace Garden
         public int health, creatures, spells, rewardCount;
         public string tutorialEnemy;
         public string[] starter;
-        public Stage[] route;
+        public Stage[] route, secondRoute;
         public RoadSpec road;
     }
     [Serializable] public class CombatSpec
     {
-        public int minHit, supportHealing, weaken, weakenTurns, bardBonus, guardHealth, poisonStacks,
+        public int minHit, supportHealing, supportDivisor, weaken, weakenTurns, bardBonus, guardHealth, poisonStacks,
             cloudTurns, lowDamage, mediumDamage;
         public float swordArc, actionSeconds, abilitySeconds;
     }
     [Serializable] public class DustSpec { public int creatureCost, spellCost, salvageYield; }
-    [Serializable] public class GridSpec { public int size, upgraded; }
+    [Serializable] public class GridSpec { public int size, upgraded, spellSize, spellUpgraded; }
     [Serializable] public class Shape { public string id; public int w, h, icon; }
-    [Serializable] public class ShopSpec { public int[] prices; public int refresh; }
+    [Serializable] public class ShopSpec { public int[] prices; public int refresh, slots, top; }
     [Serializable] public class CampSpec { public float healFraction; }
     [Serializable] public class Rarity { public string id, m, n; public int health, damage, count; public bool special; }
     [Serializable] public class Weights
     {
-        public int[] normal, elite, boss;
+        public int[] normal, late, elite, eliteMagic, boss;
         public int[] For(string room) => room == "boss" ? boss : room == "elite" ? elite : normal;
     }
     [Serializable] public class Modifier { public string id, name; public int[] percent; public int minHeal; }
     [Serializable] public class Skill { public string id, name; }
     [Serializable] public class Basis { public string id, name, gender, category, attack; public string[] stats; }
-    [Serializable] public class Artifact { public int level; public string id, name, category, grade, school; public Effect[] effects; }
+    [Serializable] public class Artifact { public int level; public string id, name, category, grade, school, wall; public Effect[] effects; }
     [Serializable] public class Effect { public string type, text; public int amount, multiplier, turns, attacks; }
     [Serializable] public class Stats { public string id; public int health, damage; }
     [Serializable] public class Enemy
     {
         public string id, name, kind, target, effect, summon, damage;
-        public bool magicImmune, consumesAllPoison;
+        public bool fixedStats, magicImmune, consumesAllPoison;
         public int damageBonus, freezeTurns, stunTurns, digestTurns, weakenTurns, spellDamagePerLivingTurn;
         public float attackReduction, damagePerConsumedStack;
     }
     [Serializable] public class Entry { public string card; public int copies; }
-    [Serializable] public class General { public string id, name, room, strategy; public int tier; public Entry[] deck; }
+    [Serializable] public class General { public bool second; public string id, name, room, strategy; public int tier; public Entry[] deck; }
     [Serializable] public class Strategy { public string id, name; public int belowHpPercent; public string[] priorities, defensive; }
     [Serializable] public class Encounter { public int tier, health, dust, xp; public string room; }
     [Serializable] public class Poison { public int damagePerStack; public float remainingFraction; }

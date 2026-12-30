@@ -35,7 +35,7 @@ namespace Garden
             Tap = false;
             Touch = touch != null && (touch.primaryTouch.press.isPressed || touch.primaryTouch.press.wasReleasedThisFrame);
             Rotate |= keyboard != null && keyboard.rKey.wasPressedThisFrame;
-            Terms = keyboard != null && keyboard.tabKey.isPressed;
+            Terms = keyboard != null && (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
             Pointer pointer = Touch ? (Pointer)touch : mouse;
             if (pointer != null)
             {

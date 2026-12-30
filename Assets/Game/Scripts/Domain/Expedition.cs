@@ -27,12 +27,15 @@ namespace Garden
             return true;
         }
         readonly Random rng;
-        readonly Loot loot;
+        Loot loot;
         public readonly int SchoolLevel;
         public readonly RunScore Score;
         public readonly int Prestige;
         public PrestigeSpec Mode => C.prestige[Prestige];
-        public readonly Road Path;
+        public Road Path {get; private set;}
+        public bool SecondFloor {get; private set;}
+        public readonly bool LongRoute;
+        public int Progress => Depth+(SecondFloor?(LongRoute?C.run.road.Length:C.run.route.Length):0);
         public int Length => Path.Rows.Length;
         public Chest Treasure => Phase==Phase.Chest ? entered.Treasure : null;
         RoomNode entered;
@@ -42,6 +45,8 @@ namespace Garden
         public Phase Phase { get; private set; }
         public Battle Fight { get; private set; }
         public List<Item> GearOffer, SpellOffer;
+        public int DraftsLeft {get; private set;}
+        public bool MagicPending => SpellOffer!=null && (Phase==Phase.Reward || DraftsLeft>0);
         public int Earned { get; private set; }
         public bool CanEdit => Phase == Phase.Prepare || Phase == Phase.Reward || Phase == Phase.Camp || Phase == Phase.Map;
         public bool Short => Tutorial && Depth == 0;
@@ -50,7 +55,8 @@ namespace Garden
         public Expedition(Config config, bool tutorial, Random random, SchoolSpec school = null, Profile profile=null,bool shortRoute=false,int prestige=0)
         {
             C = config;
-            Path=tutorial || shortRoute ? new Road(C.run.route) : new Road(C.run.road,new Random(random.Next()));
+            Path=tutorial || shortRoute ? new Road(C.run.route,C.run.road.maxNormals) : new Road(C.run.road,new Random(random.Next()));
+            LongRoute=Path.Generated;
             Prestige=Path.Generated && prestige>=0 && prestige<C.prestige.Length &&
                 prestige<=(profile?.maxPrestige??0) ? prestige : 0;
             Score=new RunScore(Mode);
@@ -71,6 +77,12 @@ namespace Garden
             }
             for (int i=0; i<School.weapons.Length; i++)
                 Equip(Cards[i],Bag.First(p=>p.Base?.id==School.weapons[i]));
+            if (!string.IsNullOrEmpty(School.starterItem))
+            {
+                var bonus=loot.Named(School.starterItem);
+                Bag.Add(bonus);
+                if (!Equip(Cards.First(),bonus)) throw new InvalidOperationException(School.starterItem);
+            }
         }
 
         public void Choose(string room) => Enter(Path.Choices.FirstOrDefault(n=>n.Kind==room));
@@ -88,16 +100,16 @@ namespace Garden
             }
             if (room=="chest")
             {
-                if (node.Treasure==null) node.Treasure=new Chest(C.chest,loot,rng,SchoolLevel);
+                if (node.Treasure==null) node.Treasure=new Chest(SecondFloor?C.secondChest:C.chest,loot,rng,SchoolLevel);
                 Phase=Phase.Chest;
                 return;
             }
             if (room == "camp") { Phase = Phase.Camp; return; }
             var tier = C.encounters.First(e => e.room == room).tier;
-            var options = C.generals.Where(g => g.room == room && g.tier == tier).ToList();
+            var options = C.generals.Where(g => g.room == room && g.tier == tier && g.second==(SecondFloor && room!="boss")).ToList();
             if (options.Count > 1) options.RemoveAll(g => g.id == Fight?.Opponent.id);
             General opponent = Short ? C.generals.First(g => g.id == C.run.tutorialEnemy) : options[rng.Next(options.Count)];
-            Fight = new Battle(C, rng, opponent, Health, Short, Depth, School,Length,Mode);
+            Fight = new Battle(C, rng, opponent, Health, Short, Depth, School,Length,Mode,SecondFloor);
             Phase = Phase.Prepare;
         }
 
@@ -122,6 +134,7 @@ namespace Garden
                 if (!Place(card,part,slot.x,slot.y,slot.rotation)) throw new InvalidOperationException(slot.id);
             }
             var spell=Cards.First(a=>a.Spell);
+            spell.Side=spell.MaxSide;
             foreach(var part in spell.Gear.ToArray()) Remove(spell,part);
             Equip(spell,Bag.First(i=>i.Crystal));
             var demo=C.demoSpell;
@@ -143,7 +156,7 @@ namespace Garden
         {
             if (Phase != Phase.Prepare) return;
             participants = Cards.Select(card=>card.Core).Where(core=>core!=null).Distinct().ToArray();
-            Fight.Start(Cards);
+            Fight.Start(Cards,entered!=null);
             Phase = Phase.Battle;
         }
 
@@ -155,22 +168,37 @@ namespace Garden
             if (!Fight.Won) { Phase = Phase.Defeat; return; }
             Phase = Phase.Reward;
             var encounter=C.encounters.First(e=>e.room==Fight.Opponent.room);
-            Score.Record(Depth,encounter);
+            Score.Record(Progress,encounter);
             Earned=encounter.dust;
             Dust += Earned;
-            Restock();
+            SpellOffer=loot.Offer(Fight.Opponent.room,true,SchoolLevel,Depth,Length);
+            GearOffer=null;
+        }
+
+        public bool TakeMagic(Item item)
+        {
+            if (!MagicPending || item?.Spell==null || !SpellOffer.Contains(item) ||
+                !loot.Available(C.rarities[item.Grade].id,true,SchoolLevel).Contains(item.Shape.id)) return false;
+            Bag.Add(item);
+            SpellOffer=null;
+            if (Phase==Phase.Reward) Restock();
+            else
+            {
+                Meeting.Result+="\n"+item.Name;
+                if (--DraftsLeft>0) SpellOffer=loot.Offer("boss",true,SchoolLevel);
+            }
+            return true;
         }
 
         void Restock()
         {
-            GearOffer = loot.Offer(Fight.Opponent.room, false,SchoolLevel);
-            SpellOffer = loot.Offer(Fight.Opponent.room, true,SchoolLevel);
+            GearOffer=loot.Offer(Fight.Opponent.room,false,SchoolLevel,Depth,Length);
         }
 
         public bool Buy(Item item)
         {
-            if (Phase != Phase.Reward || item == null || item.Price > Dust) return false;
-            var list = item.Spell != null ? SpellOffer : GearOffer;
+            if (Phase != Phase.Reward || MagicPending || item == null || item.Spell!=null || item.Price > Dust) return false;
+            var list = GearOffer;
             int index = list.IndexOf(item);
             if (index < 0 || !loot.Available(C.rarities[item.Grade].id,item.Spell!=null,SchoolLevel)
                 .Contains(item.Shape.id) || C.dungeon1.For(Fight.Opponent.room)[item.Grade]==0) return false;
@@ -180,7 +208,7 @@ namespace Garden
             return true;
         }
 
-        public bool CanRefresh => Phase==Phase.Reward && (ShopEffect>0 || ShopEffect==0 && Dust>=C.shop.refresh);
+        public bool CanRefresh => Phase==Phase.Reward && !MagicPending && (ShopEffect>0 || ShopEffect==0 && Dust>=C.shop.refresh);
 
         public void RefreshShop()
         {
@@ -201,6 +229,7 @@ namespace Garden
 
         public void Continue()
         {
+            if (MagicPending) return;
             if (Phase==Phase.Reward) ShopEffect=0;
             else if (Treasure?.Resolved!=true && Meeting?.Resolved!=true) return;
             Advance();
@@ -210,6 +239,16 @@ namespace Garden
         {
             Path.Complete(entered);
             Depth++;
+            if (Depth==Length && !SecondFloor)
+            {
+                SecondFloor=true;
+                Path=new Road(C.run.secondRoute,C.run.road.maxNormals);
+                loot=new Loot(C,rng,School,true);
+                Depth=0;
+                entered=null;
+                Fight=null;
+                GearOffer=null;
+            }
             Phase = Depth == Length ? Phase.Victory : Phase.Map;
         }
 
@@ -217,7 +256,7 @@ namespace Garden
         {
             if (Phase != Phase.Camp) return;
             if (upgrade == null) Health += RestAmount;
-            else if (Cards.Contains(upgrade) && upgrade.Side < C.inventory.upgraded) upgrade.Side = C.inventory.upgraded;
+            else if (Cards.Contains(upgrade) && upgrade.Side < upgrade.MaxSide) upgrade.Side = upgrade.MaxSide;
             else return;
             Advance();
         }

@@ -12,9 +12,11 @@ namespace Garden
         public readonly Unit Source, Target;
         public readonly string Text;
         public readonly BattleSignal Signal;
-        public Beat(string text, Unit source = null, Unit target = null, BattleSignal signal = BattleSignal.None)
+        public readonly int Lane;
+        public Beat(string text, Unit source = null, Unit target = null, BattleSignal signal = BattleSignal.None,int lane=-1)
         {
             Signal = signal;
+            Lane = lane;
             Text = text;
             Source = source;
             Target = target;
@@ -44,16 +46,19 @@ namespace Garden
             return (int)Math.Round(value*(100+bonus)*percent/10000m, MidpointRounding.AwayFromZero);
         }
 
-        public Battle(Config config, Random random, General opponent, int health, bool tutorial, int depth = 0, SchoolSpec school = null,int? length=null,PrestigeSpec mode=null)
+        public Battle(Config config, Random random, General opponent, int health, bool tutorial, int depth = 0, SchoolSpec school = null,int? length=null,PrestigeSpec mode=null,bool second=false)
         {
             c = config;
             this.mode=mode??c.prestige[0];
             rng = random;
             Opponent = opponent;
-            strength = c.power.At(depth,length??c.run.route.Length);
+            strength = c.power.At(depth,length??c.run.route.Length,second);
             Field = new Board(tutorial ? c.board.tutorial : c.board.standard,this);
             Hero = new Unit((school ?? c.schools[0]).name, "general", c.run.health, 0) { Hp = health };
-            Boss = new Unit(opponent.name, "general", ScaleStat(c.encounters.First(e => e.room == opponent.room && e.tier == opponent.tier).health), 0) { Hostile = true };
+            var hp=c.encounters.First(e => e.room == opponent.room && e.tier == opponent.tier).health;
+            // Для босса задано итоговое здоровье на обычной сложности.
+            int maximum=opponent.room=="boss" ? (int)Math.Round((second?c.power.secondBoss:hp)*this.mode.health/100m,MidpointRounding.AwayFromZero) : ScaleStat(hp);
+            Boss = new Unit(opponent.name, "general", maximum, 0) { Hostile = true };
         }
 
         public Unit Target(Unit u) => Field.First(!u.Hostile, u.Row) ?? (u.Hostile ? Hero : Boss);
@@ -90,7 +95,9 @@ namespace Garden
             }
             if (amount>0) amount-=target.Take("guardDamage");
             if (target.Vulnerable > 0) amount *= target.Multiplier;
-            int dealt = Math.Min(target.Hp, Math.Max(0, amount));
+            int blocked=Math.Min(target.Ward,Math.Max(0,amount));
+            target.Ward-=blocked;
+            int dealt = Math.Min(target.Hp, Math.Max(0, amount-blocked));
             if (target.TempHp>0) target.TempHp=Math.Max(0,target.TempHp-dealt);
             target.Hp -= dealt;
             if (dealt>0) target.Owner?.Damaged(target,attack,explosion);
@@ -134,8 +141,11 @@ namespace Garden
             }
             if (ally == null || ally.Col >= u.Col) return new Beat(u.Name + " ждёт союзника впереди", u);
             ally=Ahead(u);
-            int gain=Heal(ally,u.Attack+c.combat.supportHealing+u.StaffPower);
-            string note="";
+            int gain=Heal(ally,u.SupportPower(c));
+            int bonus=u.InspirationPower(c);
+            ally.Inspiration=Math.Max(ally.Inspiration,bonus);
+            ally.Ward=Math.Max(ally.Ward,bonus);
+            string note="   •   На ход +"+bonus+" атаки и здоровья";
             if (gain>0)
             {
                 ally.Poison=Math.Max(0,ally.Poison-u.FirstCure-u.HealCure);
@@ -212,26 +222,8 @@ namespace Garden
             var front = arrow ? Ahead(u) : null;
             int power = u.Attack + (front == null ? 0 : u.CoverDamage);
             if (!u.HitOnce) power+=u.FirstBlow;
-            bool injured=!victim.General && victim.Hp<victim.Max;
-            bool poisoned=!victim.General && victim.Poison>0;
-            if (injured) power+=u.Wounded+(arrow?u.WoundedShot:0);
-            if (poisoned) power+=u.Hunter+u.PoisonFang+(firstHitOfTurn?u.PoisonedHit:0)+
-                (arrow && firstOfTurn?u.PoisonedArrow:0);
-
-            if (u.Hp<u.Max) power+=u.Bonus("rage");
-            if (!victim.General)
-            {
-                if (victim.Weak+victim.Penalty>0 || victim.Boost<0 || victim.Cloud>0) power+=u.Bonus("weakBonus");
-                if (!Allies(victim).Any(a=>a!=victim)) power+=u.Bonus("alone");
-                if ((u.Take("shatter")>0 || arrow && u.Take("shatterArrow")>0) && victim.Shield>0)
-                {
-                    BreakShield(victim);
-                    if (u.Bonus("steal")>0) u.Shield=1;
-                }
-            }
-            int damage = Strike(u,victim,power,false,u.Take("bypass")>0);
-            if (injured && arrow) u.WoundedShot=0;
-            if (poisoned && damage>0) u.PoisonFang=0;
+            power+=u.Bonus("strikePower")+(firstOfTurn?u.Bonus("turnStrike"):0);
+            int damage = Strike(u,victim,power);
             bool opening = arrow && !u.Fired;
             u.Fired |= arrow;
             if (opening && u.ShieldAhead && front != null)
@@ -251,7 +243,7 @@ namespace Garden
                 victim.Poison += stacks;
                 note += "   •   Яд +" + stacks;
             }
-            if (damage>0) OnPrimary(u,victim,poisoned,firstOfTurn,extra);
+            if (damage>0) OnPrimary(u,victim,firstOfTurn,extra);
             if (!victim.General && !victim.Alive && !u.Killed)
             {
                 u.Killed = true;
@@ -388,6 +380,7 @@ namespace Garden
                 }
             }
             foreach(var other in Field.Side(!enemy)) other.Thorns=0;
+            if (enemy) foreach(var ally in Army(false).Concat(Army(true))) ally.Inspiration=ally.Ward=0;
             if (enemy && !Finished && EnemyMagic > 0)
                 yield return new Beat("Маги усиливают заклинания генерала. Бонус к урону +" + EnemyMagic,
                     Boss, signal: BattleSignal.Channel);

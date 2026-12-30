@@ -12,7 +12,7 @@ namespace Garden
         public Enemy Type;
         public int Poison, Sleep, Digest, Weak, WeakTime, CloudTime, Boost, Growth, Rally;
         public float Cloud;
-        public int Shield, Vulnerable, Multiplier;
+        public int Inspiration, Ward, Shield, Vulnerable, Multiplier;
         public int Lifesteal, DoubleHit, Splash, Magic, Regen;
         public bool Mirror, Arc;
         public int CoverDamage, PoisonedArrow, PoisonedHit, FirstArrowPoison, FirstHitPoison, Cleanse, TurnPoison, KillPoison;
@@ -23,7 +23,9 @@ namespace Garden
         public int Reflect, ThornPoison, StaffPower, SelfCare, FirstBoost, HealBoost;
         public int Charger, Charged, EntryCharge, CastHeal, TempMax, TempHp;
         public bool OnEntryShield, FrontShield, OverhealShield, Purify, FullShield, FirstShield;
-        public int Attack => Role=="wall" ? 0 : Math.Max(0, (int)((Damage + Rally + Boost - Weak - Penalty) * (1 - Cloud)));
+        public int SupportPower(Config c) => Attack+c.combat.supportHealing+StaffPower;
+        public int InspirationPower(Config c) => (SupportPower(c)+c.combat.supportDivisor-1)/c.combat.supportDivisor;
+        public int Attack => Role=="wall" ? 0 : Math.Max(0, (int)((Damage + Inspiration + Rally + Boost - Weak - Penalty) * (1 - Cloud)));
         public bool Alive => Hp > 0;
         public bool General => Row < 0;
         public Unit(string name, string role, int hp, int damage)

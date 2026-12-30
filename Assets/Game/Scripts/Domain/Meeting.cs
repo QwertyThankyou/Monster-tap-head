@@ -44,7 +44,7 @@ namespace Garden
             var a=Answer;
             bool expand=a.success.expand || a.failure.expand;
             if (expand)
-                Cards=run.Cards.Where(c=>c.Side<run.C.inventory.upgraded && (spec.id!="tailor" || !c.Spell)).ToArray();
+                Cards=run.Cards.Where(c=>c.Side<c.MaxSide && (spec.id!="tailor" || !c.Spell)).ToArray();
             if (a.hp>=run.Health) Reason="Недостаточно здоровья";
             else if (a.hp-Math.Min(a.success.hp,a.failure.hp)>=run.Health) Reason="Недостаточно здоровья при неудаче";
             else if (a.dust>run.Dust) Reason="Нужно ещё "+(a.dust-run.Dust)+" пыли";
@@ -58,8 +58,8 @@ namespace Garden
             if (a.dust>0) price.Add("−"+a.dust+" пыли");
             if (a.hp>0) price.Add("−"+a.hp+" здоровья");
             if (a.success.refresh<0) price.Add("Без обновлений в следующей лавке");
-            var size=run.C.inventory.upgraded;
-            string upgrade=(spec.id=="tailor"?"Существо":"Карта")+" до "+size+"×"+size;
+            string upgrade=spec.id=="tailor"?"Существо до "+run.C.inventory.upgraded+"×"+run.C.inventory.upgraded:
+                "Расширить сетку выбранной карты";
             Text=(price.Count>0?string.Join(" · ",price)+"\n":"")+
                 (Chance<100?Chance+"%: ":"")+Benefit(a.success,Prize,upgrade);
             if (Chance<100) Text+="\n"+(100-Chance)+"%: "+Benefit(a.failure,Consolation,upgrade);
@@ -89,6 +89,8 @@ namespace Garden
 
         static string Benefit(EventOutcome outcome,Item item,string upgrade)
         {
+            if(outcome.drafts>0) return "Легендарная магия. Выбери по одному предмету "+outcome.drafts+" раза";
+            if(outcome.restore) return "Полностью восстановить здоровье генерала";
             if (item!=null) return "+"+item.Name+Role(item);
             if (outcome.expand) return upgrade;
             if (outcome.dust>0) return "+"+outcome.dust+" пыли";
@@ -106,6 +108,7 @@ namespace Garden
 
         Meeting ChooseMeeting()
         {
+            if (SecondFloor) return new Meeting(C.sanctuary,Offers(C.sanctuary));
             var seen=new HashSet<string>(Path.Rows.SelectMany(row=>row)
                 .Where(n=>n.Meeting!=null).Select(n=>n.Meeting.Spec.id));
             foreach(var spec in C.events.Where(e=>e.id!="roots" && !seen.Contains(e.id)).OrderBy(e=>rng.Next()))
@@ -167,7 +170,7 @@ namespace Garden
         {
             if (string.IsNullOrEmpty(key)) return null;
             string tier=key=="crystal"?"rare":new[]{"common","uncommon","rare","epic"}.First(t=>key.StartsWith(t,StringComparison.Ordinal));
-            bool magic=key=="crystal" || key=="rareCrystal" || key=="rareMagic" || key.EndsWith("Scroll",StringComparison.Ordinal);
+            bool magic=key=="crystal" || key=="rareCrystal" || key.EndsWith("Magic",StringComparison.Ordinal) || key.EndsWith("Scroll",StringComparison.Ordinal);
             var pool=loot.Available(tier,magic,SchoolLevel).Select(id=>loot.Make(id,0));
             switch(key)
             {
@@ -179,7 +182,7 @@ namespace Garden
                 case "rareCrystal": pool=pool.Where(i=>i.Crystal); break;
                 case "uncommonRanged": case "rareBow": pool=pool.Where(i=>i.Base.id=="bow"); break;
                 case "epicWeapon": case "rareWeapon": pool=pool.Where(i=>i.Base.category=="weapon"); break;
-                case "rareMagic": break;
+                case "rareMagic": case "epicMagic": break;
                 default: throw new ArgumentException(key);
             }
             var choices=pool.ToArray();
@@ -192,7 +195,7 @@ namespace Garden
             if (m==null || m.Resolved || deal==null || !m.Choices.Contains(deal) || deal.Reason!="") return false;
             if (payment==null || payment.Length!=deal.Count || payment.Distinct().Count()!=deal.Count ||
                 payment.Any(i=>!deal.Items.Contains(i) || !Bag.Contains(i))) return false;
-            if (deal.Cards.Length==0 ? card!=null : !deal.Cards.Contains(card) || !Cards.Contains(card) || card.Side>=C.inventory.upgraded)
+            if (deal.Cards.Length==0 ? card!=null : !deal.Cards.Contains(card) || !Cards.Contains(card) || card.Side>=card.MaxSide)
                 return false;
             m.Selected=deal;
             if (deal.Index<0)
@@ -216,9 +219,15 @@ namespace Garden
             if (a.hp>0) changes.Add("−"+a.hp+" здоровья");
             Dust+=outcome.dust;
             if (outcome.dust>0) changes.Add("+"+outcome.dust+" пыли");
-            int delta=Math.Min(C.run.health-Health,outcome.hp);
+            if (outcome.drafts>0)
+            {
+                DraftsLeft=outcome.drafts;
+                SpellOffer=loot.Offer("boss",true,SchoolLevel);
+                changes.Add("Легендарные артефакты получены");
+            }
+            int delta=outcome.restore?C.run.health-Health:Math.Min(C.run.health-Health,outcome.hp);
             Health+=delta;
-            if (outcome.hp!=0) changes.Add(delta==0?"Здоровье уже полное":delta.ToString("+0;−0")+" здоровья");
+            if (outcome.restore || outcome.hp!=0) changes.Add(delta==0?"Здоровье уже полное":delta.ToString("+0;−0")+" здоровья");
             if (m.Reward!=null)
             {
                 Bag.Add(m.Reward);
@@ -226,7 +235,7 @@ namespace Garden
             }
             if (outcome.expand)
             {
-                card.Side=C.inventory.upgraded;
+                card.Side=card.MaxSide;
                 changes.Add("Карта №"+(Cards.IndexOf(card)+1)+" · "+card.Name+" "+card.Side+"×"+card.Side);
             }
             if (outcome.refresh!=0)

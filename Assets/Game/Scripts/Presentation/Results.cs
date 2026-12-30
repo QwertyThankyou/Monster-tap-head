@@ -32,7 +32,9 @@ namespace Garden
 
         void SaveResult()
         {
-            if (!sample && !practice && profile.Complete(run)) SaveProfile();
+            if (sample || practice) return;
+            bool victory=profile.RecordVictory(run);
+            if (profile.Complete(run) || victory) SaveProfile();
         }
 
         void SaveProfile()
@@ -181,8 +183,8 @@ namespace Garden
             if (playing) Button(481,787,478,68,"Пропустить анимацию",()=>skipResults=true,true);
             else
             {
-                Button(320,787,430,68,"Выбрать персонажа",()=>{menu=selecting=true;},true);
-                Button(780,787,334,68,"В меню",()=>menu=true);
+                Button(530,787,425,68,"Выбрать персонажа",()=>{menu=selecting=true;},true);
+                Button(985,787,352,68,"В меню",()=>menu=true);
             }
         }
 
@@ -208,7 +210,7 @@ namespace Garden
                     GUI.color=Color.white;
                     Text(756,y,312,46,"Ур. "+(i+1)+"   "+item.Name,18,locked?Dim:Grades[item.Grade],true,true);
                     string status=locked?"Ещё "+(c.progression.Threshold(i+1)-xp)+" опыта":
-                        c.rarities[item.Grade].id=="legendary"?"Открыто · на этом этаже не встречается":"В лавке со следующего забега";
+                        c.rarities[item.Grade].id=="legendary"?"После босса со следующего забега":item.Spell!=null?"В наградах со следующего забега":"В лавке со следующего забега";
                     Text(1070,y,280,46,status,16,focus?Gold:Dim);
                     Hit(693,y,666,46,null,item.Name+"\n"+(item.Spec==null?item.Details:item.Spec.perks[0].text));
                     y+=51;

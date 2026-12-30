@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Garden
@@ -11,6 +12,7 @@ namespace Garden
 
         void ResetChest()
         {
+            flight.Clear();
             chestItem=proposal=null;
             preview=null;
             fitting=false;
@@ -31,33 +33,24 @@ namespace Garden
             var chest=run.Treasure;
             Fill(0,0,W,H,Fade(Ink,0.68f));
             Button(1255,20,155,48,"Меню",()=>quit=true);
-            Text(34,17,1100,54,fitting?"Примерка   /   "+chestItem.Name:"Сундук сада    ·    Пыль  "+run.Dust,30,Gold,true,true);
-            if (chest.Resolved)
-            {
-                var item=chest.Selected;
-                Box(335,152,770,565,Ink,chest.Won?Mint:Gold,2,24);
-                IconItem(item,644,192,152,152);
-                Text(377,351,686,76,chest.Won?"Получено · "+item.Name:"Замок рассыпался · +"+c.chest.compensation+" пыли",34,chest.Won?Mint:Gold,true);
-                Text(385,445,670,96,"Бросок "+chest.Roll+"   /   успех до "+chest.Chance(item)+" включительно\n"+
-                    (chest.Won?"Предмет в рюкзаке. Надень его через колоду на карте.":"Вещь осталась в сундуке. Пыль уже начислена."),21,Paper);
-                Button(530,585,380,70,"Дальше",()=>{ResetChest();run.Continue();},true);
-                return;
-            }
+            Text(34,17,1100,54,chest.Resolved?"Сундук сада":fitting?"Примерка   /   "+chestItem.Name:"Сундук сада    ·    Пыль  "+run.Dust,30,Gold,true,true);
+            if (chest.Resolved) { ChestOutcome(chest); return; }
             if (fitting) { ChestFitting(); return; }
             if (chestItem!=null)
             {
                 Box(313,175,814,540,Ink,Gold,2,24);
                 IconItem(chestItem,659,202,122,122);
-                Text(351,336,738,78,"Попробовать забрать «"+chestItem.Name+"»?",31,Paper,true);
-                Text(369,423,702,110,"Шанс успеха "+chest.Chance(chestItem)+"%   ·   При неудаче +"+c.chest.compensation+
-                    " пыли\nПосле броска другие варианты закроются.",23,Gold);
+                Text(351,336,738,78,run.SecondFloor?"Забрать «"+chestItem.Name+"»?":"Попробовать забрать «"+chestItem.Name+"»?",31,Paper,true);
+                ChanceBar(462,428,516,chest.Chance(chestItem));
+                Text(369,472,702,89,run.SecondFloor?"Успех гарантирован. Можно выбрать только одну вещь.":"Зелёная зона — предмет. Красная — "+c.chest.compensation+
+                    " пыли.\nПосле запуска другие варианты закроются.",22,Paper);
                 Button(373,584,319,67,"Передумать",ResetChest);
-                Button(742,584,319,67,"Подтвердить",()=>{run.Claim(chestItem); ResetChest();},true);
+                Button(742,584,319,67,"Запустить мяч",LaunchChest,true);
                 return;
             }
 
             Text(124,76,1192,66,"Выбери один предмет",38,Paper,true);
-            Text(110,145,1220,44,"Одна попытка   ·   При неудаче +"+c.chest.compensation+" пыли   ·   Примерять можно сколько угодно",21,Gold);
+            Text(110,145,1220,44,run.SecondFloor?"Три легендарные вещи. Выбери одну без риска.":"Одна попытка   ·   Зелёная зона — предмет   /   Красная — "+c.chest.compensation+" пыли",21,Gold);
             for(int i=0;i<chest.Items.Length;i++)
             {
                 var item=chest.Items[i];
@@ -72,10 +65,162 @@ namespace Garden
                     (item.Spell==null?"Существо":"Заклинание")+"  ·  "+item.Width+"×"+item.Height;
                 Text(x+17,477,402,37,type,19,Dim);
                 Text(x+24,514,388,89,item.Spec==null?item.Details:item.Spec.perks[0].text,18,Paper);
-                Text(x+10,605,416,58,"Шанс   "+chest.Chance(item)+"%",30,tone,true);
+                ChanceBar(x+46,620,344,chest.Chance(item));
                 Button(x+31,675,374,54,"Свойства и примерка",()=>TryChestItem(item));
                 Button(x+31,747,374,60,"Выбрать",()=>chestItem=item,true);
             }
+        }
+
+        const float BoardRadius=253, BallRadius=12, FlightSeconds=3.6f;
+        readonly List<Vector2> flight=new List<Vector2>();
+        Texture2D chestBoard;
+        float launchTime, distance;
+
+        void ChanceBar(float x,float y,float width,int percent)
+        {
+            Box(x-3,y-3,width+6,25,Ink,Edge,1,6);
+            Fill(x,y,width,19,Red,4);
+            Fill(x,y,width*percent/100f,19,Mint,4);
+            Fill(x+width*percent/100f-1,y-3,3,25,Paper);
+        }
+
+        static Vector2 Corner(int i)
+        {
+            float angle=i*2*Mathf.PI/5;
+            return new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle));
+        }
+
+        // Пять равновеликих треугольников. Доля периметра задаёт ту же долю площади.
+        static Vector2 Rim(float fraction)
+        {
+            float step=fraction*5;
+            int edge=Mathf.FloorToInt(step);
+            return Vector2.Lerp(Corner(edge),Corner(edge+1),step-edge);
+        }
+
+        void PaintBoard(float share)
+        {
+            const int size=512;
+            if(!chestBoard) chestBoard=new Texture2D(size,size,TextureFormat.RGBA32,false);
+            var pixels=new Color32[size*size];
+            var corners=Enumerable.Range(0,6).Select(Corner).ToArray();
+            Color32 win=Hex("16745C"), loss=Hex("893748");
+            for(int edge=0;edge<5;edge++)
+            {
+                var a=corners[edge];
+                var b=corners[edge+1];
+                float cross=a.x*b.y-a.y*b.x;
+                for(int y=0;y<size;y++)
+                for(int x=0;x<size;x++)
+                {
+                    float px=(x+0.5f)*2/size-1, py=1-(y+0.5f)*2/size;
+                    float u=(px*b.y-py*b.x)/cross, v=(py*a.x-px*a.y)/cross;
+                    if(u<0 || v<0 || u+v>1) continue;
+                    pixels[y*size+x]=edge+v/(u+v)<5*share?win:loss;
+                }
+            }
+            chestBoard.SetPixels32(pixels);
+            chestBoard.Apply();
+        }
+
+        void LaunchChest()
+        {
+            var chest=run.Treasure;
+            if(!run.Claim(chestItem)) return;
+            ResetChest();
+            float share=chest.Chance(chest.Selected)/100f;
+            PaintBoard(share);
+            PlanFlight(chest.Roll,chest.Won,share);
+            launchTime=Time.unscaledTime;
+        }
+
+        // Строим отражения от места остановки. Анимация не меняет бросок и случайные числа забега.
+        void PlanFlight(int roll,bool won,float share)
+        {
+            flight.Clear();
+            distance=0;
+            var random=new System.Random(roll);
+            float inside=0.2f+0.6f*(float)random.NextDouble();
+            float sector=won?share*inside:share+(1-share)*inside;
+            Vector2 point=Rim(sector)*BoardRadius*0.68f;
+            Vector2 direction=Rim((float)random.NextDouble()).normalized;
+            flight.Add(point);
+            float bound=BoardRadius*Mathf.Cos(Mathf.PI/5)-BallRadius-3;
+            for(int bounce=0;bounce<8;bounce++)
+            {
+                float nearest=float.PositiveInfinity;
+                Vector2 normal=Vector2.zero;
+                for(int i=0;i<5;i++)
+                {
+                    Vector2 face=(Corner(i)+Corner(i+1)).normalized;
+                    float speed=Vector2.Dot(face,direction);
+                    if(speed<=0) continue;
+                    float travel=(bound-Vector2.Dot(point,face))/speed;
+                    if(travel>=0 && travel<nearest) { nearest=travel; normal=face; }
+                }
+                if(float.IsInfinity(nearest)) break;
+                if(bounce==7) nearest*=0.5f;
+                distance+=nearest;
+                point+=direction*nearest;
+                flight.Add(point);
+                direction=Vector2.Reflect(direction,normal);
+            }
+        }
+
+        Vector2 BallAt(float time)
+        {
+            float remaining=distance*(1-time)*(1-time);
+            for(int i=1;i<flight.Count;i++)
+            {
+                float length=Vector2.Distance(flight[i-1],flight[i]);
+                if(length>0 && remaining<=length) return Vector2.Lerp(flight[i-1],flight[i],remaining/length);
+                remaining-=length;
+            }
+            return flight.Last();
+        }
+
+        void ChestOutcome(Chest chest)
+        {
+            var center=new Vector2(720,420);
+            float share=chest.Chance(chest.Selected)/100f;
+            float time=Mathf.Clamp01((Time.unscaledTime-launchTime)/FlightSeconds);
+            Text(260,57,920,64,chest.Selected.Name,32,Gold,true);
+            GUI.DrawTexture(new Rect(center.x-BoardRadius,center.y-BoardRadius,2*BoardRadius,2*BoardRadius),chestBoard);
+            for(int i=0;i<5;i++)
+            {
+                Vector2 a=center+Corner(i)*BoardRadius;
+                Line(a,center+Corner(i+1)*BoardRadius,Gold,5);
+                Fill(a.x-6,a.y-6,12,12,Paper,6);
+            }
+            Line(center,center+Corner(0)*BoardRadius,Paper,2);
+            Line(center,center+Rim(share)*BoardRadius,Paper,2);
+            for(int i=8;i>=0;i--)
+            {
+                Vector2 p=center+BallAt(Mathf.Max(0,time-i*0.004f));
+                float radius=BallRadius-i;
+                if(i==0)
+                {
+                    Fill(p.x-15,p.y-15,30,30,Ink,15);
+                    Fill(p.x-12,p.y-12,24,24,Gold,12);
+                    Fill(p.x-7,p.y-8,10,10,Paper,5);
+                }
+                else if(time<1) Fill(p.x-radius,p.y-radius,2*radius,2*radius,Fade(Paper,0.36f-i*0.035f),radius);
+            }
+            Text(126,312,319,56,"Предмет",26,Mint,true);
+            IconItem(chest.Selected,220,375,130,130);
+            if (!run.SecondFloor)
+            {
+                Text(995,312,319,56,"Компенсация",26,Red,true);
+            Tile(items,13,new Rect(1099,364,110,110));
+            Text(997,477,314,52,"+"+c.chest.compensation+" пыли",24,Gold,true);
+            }
+            if(time<1)
+            {
+                Text(300,715,840,58,"Дождись остановки мяча",24,Paper,true);
+                return;
+            }
+            Text(210,676,1020,68,chest.Won?"Предмет в рюкзаке":"Замок рассыпался   ·   +"+c.chest.compensation+" пыли",32,chest.Won?Mint:Gold,true);
+            Button(535,763,370,66,"Дальше",()=>{ResetChest();run.Continue();},true);
         }
 
         void ChestFitting()
