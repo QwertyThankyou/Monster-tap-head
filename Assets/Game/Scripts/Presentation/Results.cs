@@ -50,7 +50,6 @@ namespace Garden
             schoolIndex=index;
             profile.selected=c.schools[index].id;
             SaveProfile();
-            selecting=false;
             if (c.schools[index].healing) OpenLesson(Lesson.Druid);
         }
 

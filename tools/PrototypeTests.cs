@@ -61,6 +61,7 @@ class PrototypeTests
         Opening(c);
         DungeonGuard(c);
         ShopLock(c);
+        Combinations(c);
         PlaytestChanges(c);
         CatalogueAndGenerals(c);
         Chests(c);
@@ -341,7 +342,7 @@ class PrototypeTests
         Gift(market);
         var oldOffer=market.GearOffer.First();
         market.RefreshShop();
-        Check(!market.Buy(oldOffer) && market.Dust==coins-c.shop.refresh,"expired offer");
+        Check(!market.Buy(oldOffer) && market.Dust==coins,"expired offer");
         var original=market.Cards.Last();
         foreach(var part in original.Gear.ToArray()) market.Remove(original,part);
         Check(market.Equip(original,bought),"magic reward");
@@ -738,23 +739,94 @@ class PrototypeTests
         Console.WriteLine("Catalogue OK: "+shelf.Count+" shelf, "+offers.Count+" shop. Generals, elite refresh, bow and aim OK");
     }
 
+    sealed class ShopRoll : Random { public int Value; public override int Next(int max) => Value; }
+
+    static void Combinations(Config c)
+    {
+        var rng=new Random(478);
+        var loot=new Loot(c,rng);
+        Func<Battle> fight=()=>new Battle(c,rng,c.generals.First(),c.run.health,false);
+        Func<bool,string[],Card> spell=(heal,ids)=>{
+            var card=new Card(c,true,c.schools[heal?1:0]);
+            var bag=ids.Select(id=>loot.Make(id,0)).ToList();
+            foreach(var item in bag.ToArray()) Check(card.Equip(item,bag),"spell fit "+item.Name);
+            return card;
+        };
+        Func<string[],Unit> unit=ids=>{
+            var card=new Card(c,false,c.schools[0]);
+            var bag=ids.Select(id=>loot.Named(id)).ToList();
+            foreach(var item in bag.ToArray()) Check(card.Equip(item,bag),"unit fit "+item.Name);
+            return card.Create(c);
+        };
+        var b=fight();
+        var victim=new Unit("one","melee",100,5);
+        var rear=new Unit("two","ranged",100,5);
+        var other=new Unit("three","melee",100,5);
+        b.Field.Add(victim,true,0,0);
+        b.Field.Add(rear,true,0,1);
+        b.Field.Add(other,true,1,0);
+        var frost=spell(false,new[]{"toxicBomb","venomDrop","frost","iceLane"});
+        Check(b.Legal(frost,true,0,1),"lane target");
+        b.Cast(frost,rear);
+        Check(victim.Sleep==1 && rear.Sleep==1 && victim.Poison==8 && rear.Poison==8 &&
+            other.Sleep==0 && other.Poison==0,"freeze lane and multiply after poison");
+        var arc=spell(false,new[]{"arcBolt"});
+        b.Cast(arc,other);
+        Check(other.Hp==99 && victim.Hp==95 && rear.Hp==95,"chain once per secondary");
+        var mage=unit(new[]{"C_focus"});
+        b.Deploy(mage,1,0);
+        var weaken=spell(false,new[]{"blunt"});
+        b.Cast(weaken,other);
+        Check(other.Hp==97 && other.Attack==3,"mage damage and debuff");
+        var boost=spell(true,new[]{"edge"});
+        int old=mage.Attack;
+        b.Cast(boost,mage);
+        Check(mage.Attack==old+2,"mage buff");
+        b=fight();
+        var striker=unit(new[]{"C_venom","R_doubleHit","R_doubleHit"});
+        victim=new Unit("tank","melee",150,1);
+        b.Deploy(striker,0,0);
+        b.Field.Add(victim,true,0,0);
+        b.AttackPhase(false).ToList();
+        Check(striker.DoubleHit==100 && victim.Poison==2,"venom on both hits");
+        b=fight();
+        var axe=unit(new[]{"C_lifesteal","C_splash"});
+        b.Deploy(axe,0,0);
+        axe.Hp=1;
+        b.Field.Add(victim,true,0,0);
+        b.Field.Add(rear,true,0,1);
+        int start=rear.Hp;
+        b.AttackPhase(false).ToList();
+        Check(axe.Hp>1 && rear.Hp<start,"cleave and lifesteal");
+        Console.WriteLine("Combinations OK: poison, frost, chain, spell power, double hit, cleave, leech");
+    }
+
     static void ShopLock(Config c)
     {
         var rng=new Random(56);
-        var loot=new Loot(c,rng);
-        for(int depth=0;depth<c.shop.earlyRooms;depth++)
-            for(int i=0;i<1000;i++)
-                Check(loot.GradeForSlot("normal",0,false,depth,c.run.road.Length)<3,"no early epic");
+        for(int depth=0;depth<c.run.road.Length;depth++)
+        {
+            var weights=new int[c.rarities.Length];
+            var roll=new ShopRoll();
+            var shop=new Loot(c,roll);
+            for(int i=0;i<100;i++)
+            {
+                roll.Value=i*(c.run.road.Length-1);
+                weights[shop.GradeForSlot("normal",0,false,depth,c.run.road.Length)]++;
+            }
+            Check(weights.SequenceEqual(new[]{63-3*depth,32,4+2*depth,1+depth,0}),"room odds "+depth);
+        }
         var run=new Expedition(c,false,rng,shortRoute:true);
         WinRoom(run,run.Health);
         Gift(run);
         var first=run.GearOffer[0];
         var second=run.GearOffer[1];
         Check(run.ToggleLock(first) && run.ToggleLock(second) && run.LockedOffer==second,"exclusive lock");
+        int before=run.Dust;
         run.RefreshShop();
-        Check(run.LockedOffer==null && run.GearOffer.Contains(second) && !run.GearOffer.Contains(first),"carry once");
+        Check(run.Dust==before && run.LockedOffer==null && run.GearOffer.Contains(second) && !run.GearOffer.Contains(first),"carry once");
         run.RefreshShop();
-        Check(!run.GearOffer.Contains(second) && !run.ToggleLock(second),"lock expired");
+        Check(run.Dust==before-c.shop.refresh && !run.GearOffer.Contains(second) && !run.ToggleLock(second),"lock expired");
         var carried=run.GearOffer.First(i=>i.Grade<2);
         Check(run.ToggleLock(carried) && run.ToggleLock(carried) && run.LockedOffer==null,"unlock");
         run.ToggleLock(carried);
@@ -767,7 +839,7 @@ class PrototypeTests
         Check(run.GearOffer.Contains(carried) && run.LockedOffer==null &&
             run.GearOffer.Select(i=>i.Shape.id).Distinct().Count()==c.shop.slots,"carry through battle");
         Check(run.ToggleLock(carried) && run.Buy(carried) && run.LockedOffer==null,"purchase releases lock");
-        Console.WriteLine("Shop lock and early rarity OK");
+        Console.WriteLine("Shop lock, first free refresh and 19 rows OK");
     }
 
     static void DungeonGuard(Config c)
@@ -1097,10 +1169,12 @@ class PrototypeTests
             Gift(run);
             var stock=run.GearOffer.ToArray();
             run.RefreshShop();
-            Check(run.Dust==balance && stock.SequenceEqual(run.GearOffer)==(effect<0) &&
+            Check(run.Dust==balance && !stock.SequenceEqual(run.GearOffer) && run.CanRefresh==(effect>=0) &&
                 run.SpellOffer==null,label+" first refresh");
             if(effect>0 && school==c.schools[0])
             {
+                Check(run.ShopEffect==effect,label+" event bonus saved");
+                run.RefreshShop();
                 Check(run.ShopEffect==1,label+" one left");
                 run.RefreshShop();
                 Check(run.ShopEffect==0 && run.Dust==balance,label+" second free");
@@ -1113,7 +1187,7 @@ class PrototypeTests
             Gift(run);
             balance=run.Dust;
             run.RefreshShop();
-            Check(run.Dust==balance-c.shop.refresh,label+" next shop normal");
+            Check(run.Dust==balance,label+" next shop normal");
         }
     }
 

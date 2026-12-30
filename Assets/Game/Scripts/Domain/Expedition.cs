@@ -173,6 +173,7 @@ namespace Garden
             Dust += Earned;
             SpellOffer=loot.Offer(Fight.Opponent.room,true,SchoolLevel,Depth,Length);
             GearOffer=null;
+            FreeRefresh=C.shop.freeRefresh;
         }
 
         public bool TakeMagic(Item item)
@@ -225,12 +226,15 @@ namespace Garden
             return true;
         }
 
-        public bool CanRefresh => Phase==Phase.Reward && !MagicPending && (ShopEffect>0 || ShopEffect==0 && Dust>=C.shop.refresh);
+        public int FreeRefresh {get; private set;}
+        public int FreeLeft => FreeRefresh+Math.Max(0,ShopEffect);
+        public bool CanRefresh => Phase==Phase.Reward && !MagicPending && (FreeLeft>0 || ShopEffect==0 && Dust>=C.shop.refresh);
 
         public void RefreshShop()
         {
             if (!CanRefresh) return;
-            if (ShopEffect>0) ShopEffect--;
+            if (FreeRefresh>0) FreeRefresh--;
+            else if (ShopEffect>0) ShopEffect--;
             else Dust -= C.shop.refresh;
             Restock();
         }

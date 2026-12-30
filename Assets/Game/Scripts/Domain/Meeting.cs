@@ -57,7 +57,7 @@ namespace Garden
             if (Count>0) price.Add("−"+Count+" "+Offering(a.sacrifice,items.FirstOrDefault()));
             if (a.dust>0) price.Add("−"+a.dust+" пыли");
             if (a.hp>0) price.Add("−"+a.hp+" здоровья");
-            if (a.success.refresh<0) price.Add("Без обновлений в следующей лавке");
+            if (a.success.refresh<0) price.Add("Только первое обновление в следующей лавке");
             string upgrade=spec.id=="tailor"?"Существо до "+run.C.inventory.upgraded+"×"+run.C.inventory.upgraded:
                 "Расширить сетку выбранной карты";
             Text=(price.Count>0?string.Join(" · ",price)+"\n":"")+
@@ -103,7 +103,7 @@ namespace Garden
     public partial class Expedition
     {
         public Meeting Meeting => Phase==Phase.Event ? entered.Meeting : null;
-        // −1 запрещает обновление; положительное значение — остаток бесплатных обновлений.
+        // −1 запрещает платные обновления; положительное значение — остаток бесплатных обновлений.
         public int ShopEffect { get; private set; }
 
         Meeting ChooseMeeting()
@@ -241,7 +241,7 @@ namespace Garden
             if (outcome.refresh!=0)
             {
                 ShopEffect=outcome.refresh;
-                changes.Add("Следующая лавка: "+(ShopEffect<0?"без обновлений":"бесплатных обновлений — "+ShopEffect));
+                changes.Add("Следующая лавка: "+(ShopEffect<0?"только первое обновление":"бесплатных обновлений — "+ShopEffect));
             }
             m.Result=(m.Won?"Сделка состоялась.":"Неудача.")+"\n"+string.Join(" · ",changes);
             return true;

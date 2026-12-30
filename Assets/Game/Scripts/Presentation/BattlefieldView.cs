@@ -31,6 +31,8 @@ namespace Garden
         {
             string text=u.Name+"\n"+Ability(u);
             if(u.Inspiration>0) text+="\nДо конца хода атака +"+u.Inspiration+", временное здоровье "+u.Ward+".";
+            if(u.Bonus("venom")>0) text+="\nКаждое попадание накладывает яд +"+u.Bonus("venom")+".";
+            if(u.Bonus("focus")>0) text+="\nСила магии +"+u.Bonus("focus")+".";
             if(u.Splash>0) text+="\n"+Explain("splash",u.Splash,"");
             if(u.DoubleHit>0) text+="\n"+Explain("doubleHit",u.DoubleHit,"");
             if(u.Lifesteal>0) text+="\n"+Explain("lifesteal",u.Lifesteal,"");
@@ -113,7 +115,8 @@ namespace Garden
             string direct=selected.Healing ? "Лечение +"+Math.Min(amount,u.Max-u.Hp) :
                 "Урон −"+Math.Min(u.Hp,amount*(u.Vulnerable>0?u.Multiplier:1));
             if (u.General) return u.Name+"   /   "+direct+"\nНа генерала действуют только урон и лечение.";
-            return u.Name+"   /   "+direct+"\n"+string.Join("\n",selected.Gear.Select(i=>i.Spell.id=="hex_copy" && F.Field.Adjacent(u)<0 ? "Нет места для копии" : i.Details));
+            string warning=u.Hostile==selected.Healing?(u.Hostile?"Лечение врага! ":"Урон союзнику! "):"";
+            return warning+u.Name+"   ·   "+direct+"\n"+Area(selected)+"\n"+string.Join("\n",EffectsText(selected,false,u));
         }
 
         string Hint()
@@ -123,91 +126,30 @@ namespace Garden
             if (Ready && !F.Player.Hand.Any(F.Playable)) return "Нет доступных целей. Заверши ход, чтобы существа атаковали.";
             if (selected == null && F.Summoned) return "Теперь можно применить заклинание или завершить ход.";
             if (selected == null && F.CastSpell) return "Теперь можно выставить существо или завершить ход.";
-            if (selected == null) return F.Round == 1 ? "Противник уже на поле. Сыграй существо и заклинание в любом порядке." :
+            if (selected == null) return F.Round == 1 ? "Победи генерала справа. Выбери карту и нажми на подсвеченную цель." :
                 F.Round == 2 ? $"В руке до {c.hand.limit} карт. Добор до {c.hand.drawPerTurn} за ход. Неразыгранные карты остаются." :
-                "Выбери карту   ·   Слева у бойца атака, справа здоровье   ·   Правый клик отменяет выбор";
+                "Сыграй бойца и заклинание или заверши ход.";
             if (!F.Player.Hand.Contains(selected) || !F.Playable(selected)) return selected.Healing ? "Некого лечить. Выбери раненого бойца позже." : "Нет целей для этой карты. Выбери другую.";
             if (selected.Role=="wall") return "Выбери переднюю клетку. Без основы кукла только защищает.";
             if (!selected.Spell) return selected.Role == "support" ? "Поставь лекаря за союзником. Он лечит и усиливает атаку и здоровье на ход." :
                 selected.Role == "ranged" ? "Выбери 2-й или 3-й ряд от центра." : "Ближний бой — 1-й или 2-й ряд от центра.";
-            switch (selected.Targeting(c))
-            {
-                case "army": return "Выбери бойца. Заклинание затронет всю выбранную армию без генерала.";
-                case "strongest": return "Выбери выделенного врага с наибольшей атакой в линии.";
-                case "injured": return "Выбери союзника с наибольшей потерей здоровья в линии.";
-                case "frontAllies": case "frontEnemies": return selected.Crystal.Details;
-                case "wholeField": return "Нажми на цель. Эффект затронет ОБЕ армии и генералов.";
-                case "singleTarget": return (selected.Healing?"Лечение  ":"Урон  ")+F.Power(selected)+"   ·   Точная цель. Генералу доступны только урон и лечение.";
-                default:
-                    return (selected.Healing ? "Лечение" : "Урон") + " " + F.Power(selected) +
-                        (selected.Targeting(c)=="wholeLane"?"   •   Выбери линию любой стороны":
-                        "   •   Нажми на переднего бойца любой стороны");
-            }
+            return ActionName(selected)+"   ·   "+Area(selected)+"   ·   "+Direct(selected)+"   ·   Нажми на подсвеченную цель";
         }
 
         void Hand()
         {
             var hand = F.Player.Hand;
-            bool spell = selected?.Spell == true;
-            if (spell)
-            {
-                CoreArt(CoreIcon(selected.Core),24,584,58);
-                Text(90,585,198,62,selected.Core.Name,19,selected.Healing?Mint:Gold,true,true);
-                Text(300, 584, 1106, 64, Hint(), 20, Gold, true);
-            }
-            else Text(20, 584, 1400, 64, Hint(), 22, Gold, true);
+            Fill(0,576,W,62,Fade(Panel,0.95f));
+            Text(30,577,1380,60,Hint(),20,Gold,true);
             Button(24, 679, 165, 61, "Добор   " + F.Player.Draw.Count, () => OpenPile("Добор"));
             Button(24, 755, 165, 61, "Сброс   " + F.Player.Discard.Count, () => OpenPile("Сброс"));
             Text(1242, 671, 180, 91, F.Busy ? "Розыгрыш" : (F.Summoned ? "Существо • сыграно" : "Существо • готово") + "\n" + (F.CastSpell ? "Магия • сыграна" : "Магия • готова"), 19, Dim);
             if (F.CanPass) Button(1244, 763, 174, 76, "Завершить ход", () => { selected = null; Act(false, 0, 0); }, true);
             else if (selected != null) Button(1244, 763, 174, 76, "Отмена", () => selected = null);
             if (hand.Count == 0) return;
-            float width = Mathf.Min(200, 1024f / hand.Count);
-            for (int i = 0; i < hand.Count; i++)
-            {
-                var card = hand[i];
-                float x = 720 - width * hand.Count / 2 + i * width + 4;
-                float w = width - 8;
-                bool active = card == selected;
-                bool hot = Ready && Over(x, 654, w, 232);
-                float y = hot || active ? 649 : 664;
-                Box(x, y, w, 219, Panel, active || hot ? Gold : card.Spell ? Hex("A599CA") : Edge, active ? 4 : 2);
-                CardArt(card,x+7,y+7,w-14,113);
-                Fill(x + 9, y + 9, 30, 30, Ink, 7);
-                Text(x + 9, y + 9, 30, 30, (i + 1).ToString(), 17, Paper, true);
-                Text(x + 4, y + 123, w - 8, 35, CardTitle(card), 18, Paper, true);
-                if (!card.Assembled) Text(x+8,y+157,w-16,54,card.Blocked,16,Red,true);
-                else if (card.Spell) Text(x+8,y+158,w-16,51,(card.Healing?"Лечение   ":"Урон   ")+F.Power(card),18,card.Healing?Mint:Gold);
-                else
-                {
-                    var stats = card.Create(c);
-                    Text(x + 6, y + 157, w / 2 - 8, 24, "Атака", 15, Dim);
-                    Text(x + w / 2, y + 157, w / 2 - 6, 24, "Здоровье", 15, Dim);
-                    Text(x + 6, y + 180, w / 2 - 8, 31, stats.Damage.ToString(), 22, Gold, true);
-                    Text(x + w / 2, y + 180, w / 2 - 6, 31, stats.Max.ToString(), 22, Mint, true);
-                }
-                if (F.Used(card)) Fill(x, y, w, 219, Fade(Ink, 0.72f), 10);
-                else if (!card.Assembled)
-                {
-                    Fill(x,y,w,156,Fade(Ink,0.42f),10);
-                    if (hot) tip=card.Blocked;
-                }
-                else if (hot)
-                {
-                    string info=card.Core==null?"Без основы только защищает":card.Core.Name+"  ·  Ур. "+card.Core.Level;
-                    if (card.Gear.Any()) info+="\n"+string.Join("\n",card.Gear.Select(a=>a.Name));
-                    if (card.Crystal!=null) info+="\n"+card.Crystal.Name;
-                    if (input.Terms)
-                    {
-                        var effects=card.Gear.SelectMany(item=>item.Spec==null ? new[]{ItemHelp(item)} :
-                            item.Spec.perks.Take(card.Active(item)).Select(p=>Explain(p.type,p.amount,p.text)));
-                        info=card.Name+"\n"+string.Join("\n",effects);
-                        if(card.Crystal!=null) info+="\n"+card.Crystal.Details;
-                    }
-                    else if(card.Gear.Any()) info+="\nAlt — эффекты карты";
-                    Hit(x,649,w,239,()=>SelectCard(card),active && !input.Terms?null:info);
-                }
-            }
+            float width=Mathf.Min(236,1024f/hand.Count);
+            for(int i=0;i<hand.Count;i++)
+                HandCard(hand[i],i,720-width*hand.Count/2+i*width+6,width-12);
         }
     }
 }

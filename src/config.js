@@ -53,7 +53,7 @@ module.exports = {
     { name: 'Престиж II', health: 120, damage: 110, xp: 120, firstShield: 1 },
   ],
   combat: {
-    minHit: 1, supportHealing: 2, supportDivisor: 2, weaken: 1, weakenTurns: 1, bardBonus: 2,
+    chainTargets: 2, poisonSeed: 1, minHit: 1, supportHealing: 2, supportDivisor: 2, weaken: 1, weakenTurns: 1, bardBonus: 2,
     guardHealth: 4, poisonStacks: 3, cloudTurns: 1, lowDamage: 2, mediumDamage: 5,
     swordArc: 0.51, actionSeconds: 0.39, abilitySeconds: 0.95,
   },
@@ -87,7 +87,7 @@ module.exports = {
       { grade: 'epic', chance: 10 },
     ],
   },
-  shop: { prices: [4, 6, 8, 10, 15], earlyRooms: 3, refresh: 2, slots: 5, top: 3 },
+  shop: { prices: [4, 6, 8, 10, 15], freeRefresh: 1, refresh: 2, slots: 5, top: 3 },
   secondChest: { options: Array.from({length:3},()=>({grade:'legendary',chance:100})) },
   sanctuary: { id:'sanctuary', title:'Дар глубин',
     story:'Три источника бьют из камня. Выбери один дар.',
@@ -201,8 +201,8 @@ module.exports = {
   ],
   dungeon1: {
     // Обычная комната — веса в начале и конце этажа. Элита — число вещей каждого ранга.
-    normal: [64, 32, 4, 0, 0],
-    late: [8, 17, 54, 21, 0],
+    normal: [63, 32, 4, 1, 0],
+    late: [9, 32, 40, 19, 0],
     elite: [0, 0, 3, 2, 0],
     eliteMagic: [0, 0, 2, 1, 0],
     boss: [0, 0, 0, 0, 100],
@@ -485,3 +485,37 @@ gear('L09','Глаз роя','necklace',3,3,'damage',perk('turnPoison',2,'Пер
 gear('L10','Медальон жатвы','necklace',3,2,'damage','lifesteal','right','splash',perk('healKill',2,'Убийство лечит на #'),'meleeArc',perk('harvest',1,'при первом убийстве провести одну дополнительную атаку по новой передней цели, если она есть'));
 gear('L11','Око корней','necklace',2,3,'health',perk('receiveShield',1,'При первом лечении получить щит'),'left','magic','regen','armor',perk('shieldLine',1,'Первое попадание по носителю даёт щит его линии'));
 gear('L12','Ветка времени','necklace',1,5,'health',perk('entryBoost',2,'При выходе дать союзнику впереди +# к атаке на ход'),'any','regen','magic','support',perk('revive',1,'один раз вернуть смертельно раненого союзника впереди с # здоровьем до удаления с поля. Призыв не повторять'));
+
+// Одно свойство на предмет. Название направления связывает вещи с разными картами.
+function charms(path,type,names,values,text,stat) {
+  names.forEach((name,i)=>{
+    const id=['C','U','R'][i]+'_'+type;
+    gear(id,name,'necklace',2,2+i,stat,perk(type,values[i],text));
+    c.equipment.at(-1).path=path;
+  });
+}
+charms('Яд','venom',['Ядовитый шип','Зуб гадюки','Жало мантикоры'],[1,2,4],'Каждое попадание по бойцу накладывает яд +#',A);
+charms('Двойной удар','doubleHit',['Два лезвия','Парные клыки','Танец клинков'],[15,30,50],'Шанс повторить атаку +#%',A);
+charms('Вампиризм','lifesteal',['Капля крови','Кровавый рубин','Сердце ночи'],[15,30,50],'Восстанавливает #% нанесённого урона',Z);
+charms('Маг','focus',['Искра маны','Лунный самоцвет','Звезда мага'],[1,2,3],'На поле даёт +# к силе заклинаний, усилений и ослаблений',Z);
+charms('Рассечение','splash',['Серп','Лезвие бури','Секира жатвы'],[20,40,65],'Остальные враги линии получают #% атаки',A);
+
+function rune(path,id,name,school,rarity,type,amount,category='scroll') {
+  magic(id,name,category,school,rarity,2,2,school===life?6:5,{type,amount});
+  c.artifacts.at(-1).path=path;
+}
+rune('Отравление','toxin','Ядовитый сок',fire,'common','poison',2);
+rune('Отравление','venomDrop','Змеиный яд',fire,'uncommon','poison',4);
+rune('Отравление','toxicBomb','Ядовитая бомба',fire,'rare','multiplyPoison',2,'hex');
+rune('Ледяная линия','sleet','Изморозь',fire,'common','lowerAttack',2);
+rune('Ледяная линия','frost','Ледяной плен',fire,'rare','freeze',1,'hex');
+rune('Ледяная линия','iceLane','Русло льда','','epic','wholeLane',1,'crystal');
+rune('Молния','arcSpark','Разряд',fire,'common','chain',2);
+rune('Молния','arcBolt','Цепная молния',fire,'uncommon','chain',4);
+rune('Молния','arcStorm','Гроза',fire,'rare','chain',7);
+rune('Цветение','budSong','Песнь бутона',life,'common','raiseHealth',3);
+rune('Цветение','sunleaf','Лист солнца',life,'uncommon','raiseAttack',3);
+rune('Цветение','summer','Вечное лето',life,'rare','bloom',4);
+rune('Терновая стена','thornbud','Колючка',life,'common','thorns',2);
+rune('Терновая стена','thornbark','Колючая кора',life,'uncommon','moss',4);
+rune('Терновая стена','thorncrown','Терновый венец',life,'rare','thorns',6,'hex');

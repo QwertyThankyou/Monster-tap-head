@@ -74,7 +74,7 @@ namespace Garden
     [Serializable] public class EquipmentSpec
     {
         public int level; public string school;
-        public string id, name, basis, stat, wall, neighbor, grade;
+        public string path, id, name, basis, stat, wall, neighbor, grade;
         public Perk[] perks;
     }
 
@@ -118,14 +118,14 @@ namespace Garden
     }
     [Serializable] public class CombatSpec
     {
-        public int minHit, supportHealing, supportDivisor, weaken, weakenTurns, bardBonus, guardHealth, poisonStacks,
+        public int chainTargets, poisonSeed, minHit, supportHealing, supportDivisor, weaken, weakenTurns, bardBonus, guardHealth, poisonStacks,
             cloudTurns, lowDamage, mediumDamage;
         public float swordArc, actionSeconds, abilitySeconds;
     }
     [Serializable] public class DustSpec { public int creatureCost, spellCost, salvageYield; }
     [Serializable] public class GridSpec { public int size, upgraded, spellSize, spellUpgraded; }
     [Serializable] public class Shape { public string id; public int w, h, icon; }
-    [Serializable] public class ShopSpec { public int[] prices; public int earlyRooms, refresh, slots, top; }
+    [Serializable] public class ShopSpec { public int[] prices; public int freeRefresh, refresh, slots, top; }
     [Serializable] public class CampSpec { public float healFraction; }
     [Serializable] public class Rarity { public string id, m, n; public int health, damage, count; public bool special; }
     [Serializable] public class Weights
@@ -136,7 +136,7 @@ namespace Garden
     [Serializable] public class Modifier { public string id, name; public int[] percent; public int minHeal; }
     [Serializable] public class Skill { public string id, name; }
     [Serializable] public class Basis { public string id, name, gender, category, attack; public string[] stats; }
-    [Serializable] public class Artifact { public int level; public string id, name, category, grade, school, wall; public Effect[] effects; }
+    [Serializable] public class Artifact { public int level; public string path, id, name, category, grade, school, wall; public Effect[] effects; }
     [Serializable] public class Effect { public string type, text; public int amount, multiplier, turns, attacks; }
     [Serializable] public class Stats { public string id; public int health, damage; }
     [Serializable] public class Enemy

@@ -7,7 +7,7 @@ require('./check')();
 const categories = new Set(['scroll', 'hex', 'crystal']);
 const fields = new Map([
   ['addDamage', ['amount']], ['addHealing', ['amount']],
-  ...['lowerAttack','raiseAttack','lowerHealth','raiseHealth','woundedDamage','criticalHeal',
+  ...['chain','multiplyPoison','lowerAttack','raiseAttack','lowerHealth','raiseHealth','woundedDamage','criticalHeal',
     'shieldDamage','shieldHeal','poisonDamage','poisonHeal','poison','cleanse','wither','bloom',
     'burn','dew','fullDamage','freshHeal','soloDamage','frontHeal','mark','moss','rearDamage','rearHeal','strongest','injured','mute','wake','blade','reserve','echo','freeze','restore','noHeal','thorns','strip','protect','army','frontEnemies','frontAllies','bomb','seed'].map(type => [type,['amount']]),
   ['purify',[]], ['removeShield',[]],

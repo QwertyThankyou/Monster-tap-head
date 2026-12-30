@@ -8,7 +8,40 @@ namespace Garden
         public int Power(Card spell, Unit target=null)
         {
             int amount=spell.Power(c)+Field.Side(false).Sum(u=>u.Charged+u.EntryCharge);
-            return amount*(100+Field.Side(false).Sum(u=>u.Magic))/100;
+            return Empower(amount);
+        }
+
+        int Empower(int value)
+        {
+            var allies=Field.Side(false).ToArray();
+            return (value+allies.Sum(u=>u.Bonus("focus")))*(100+allies.Sum(u=>u.Magic))/100;
+        }
+
+        // Для подсказок и розыгрыша используем одинаковую силу до расходования зарядов.
+        public Effect[] SpellEffects(Card card)
+        {
+            return card.Effects.Select(e=>{
+                switch(e.type)
+                {
+                    case "lowerAttack": case "raiseAttack": case "lowerHealth": case "raiseHealth":
+                    case "bloom": case "wither": case "mark": case "moss":
+                    case "burn": case "dew": case "thorns": case "chain": case "bomb":
+                        return new Effect{type=e.type,amount=Empower(e.amount)};
+                    default: return e;
+                }
+            }).ToArray();
+        }
+
+        IEnumerable<Unit> Chain(Unit start,Unit[] direct)
+        {
+            var pool=Field.Side(true).Where(u=>u.Type?.magicImmune!=true && !direct.Contains(u)).ToList();
+            var last=start;
+            for(int i=0;i<c.combat.chainTargets && pool.Count>0;i++)
+            {
+                last=pool.OrderBy(u=>System.Math.Abs(u.Row-last.Row)+System.Math.Abs(u.Col-last.Col)).First();
+                pool.Remove(last);
+                yield return last;
+            }
         }
         IEnumerable<Unit> Recipients(Card spell, Unit target)
         {
@@ -31,7 +64,7 @@ namespace Garden
             if (!card.Healing) return true;
             return target.Hp<target.Max && !target.NoHeal && !target.Deny ||
                 !target.General && card.Effects.Any(e=>e.type=="blockAttacks" || e.type=="copyUnit" ||
-                    !target.Hostile && (e.type=="raiseAttack" || e.type=="raiseHealth" || e.type=="bloom" || e.type=="thorns"));
+                    !target.Hostile && (e.type=="raiseAttack" || e.type=="raiseHealth" || e.type=="bloom" || e.type=="thorns" || e.type=="moss"));
         }
 
         IEnumerable<Unit> Army(bool enemy) => Field.Side(enemy).Concat(new[] { enemy ? Boss : Hero });
@@ -88,7 +121,10 @@ namespace Garden
             {
                 owner.Charged=owner.EntryCharge=0;
             }
-            var effects=spell.Effects.ToArray();
+            var effects=SpellEffects(spell);
+            int arcs=effects.Where(e=>e.type=="chain").Sum(e=>e.amount);
+            if(arcs>0 && target.Hostile && !target.General)
+                foreach(var other in Chain(target,targets.Select(t=>t.unit).ToArray())) total+=Hurt(other,arcs);
             foreach (var hit in targets)
             {
                 var u=hit.unit;
@@ -134,7 +170,7 @@ namespace Garden
                         {
                             case "dew": u.Delayed.Add(effect.amount); break;
                             case "moss": u.Moss+=effect.amount; break;
-                            case "thorns": u.Thorns=effect.amount; break;
+                            case "thorns": u.Thorns=System.Math.Max(u.Thorns,effect.amount); break;
                             case "protect": u.Protect=true; break;
                             case "seed": u.Seed=effect.amount; break;
                         }
@@ -147,6 +183,9 @@ namespace Garden
                         u.Vulnerable = effect.turns;
                     }
                 }
+                if(u.Hostile)
+                    foreach(var amp in effects.Where(e=>e.type=="multiplyPoison"))
+                        u.Poison=u.Poison>0 ? u.Poison*amp.amount : c.combat.poisonSeed;
             }
             foreach(var owner in Field.Side(false).ToArray())
             {

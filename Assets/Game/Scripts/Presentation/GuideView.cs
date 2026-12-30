@@ -10,11 +10,11 @@ namespace Garden
         const string GuideKey = "Garden.Guide.";
         readonly Dictionary<Lesson,GuideProgress> progress = new Dictionary<Lesson,GuideProgress>();
         static readonly Lesson[] Lessons = (Lesson[])Enum.GetValues(typeof(Lesson));
-        static readonly string[] Titles = { "Путь к Смотрителю", "Снаряжение бойца", "Как собрать заклинание",
+        static readonly string[] Titles = { "Как пройти сад", "Снаряжение бойца", "Как собрать заклинание",
             "Первый бой", "Лавка садовника", "Связи редких вещей", "Привал", "Итоги и открытия", "Игра за Друида", "Сундук", "Событие", "Престиж" };
         static readonly Rect BackRect = new Rect(151,663,184,64), NextRect = new Rect(632,663,194,64),
             DoneRect = new Rect(943,652,340,76);
-        bool help, isolatedGuide;
+        bool help, isolatedGuide, autoLessons;
         Vector2 closingTap;
         float ignoreDoubleTapUntil;
         Lesson? lesson, cue;
@@ -56,7 +56,7 @@ namespace Garden
 
         bool OpenLesson(Lesson key)
         {
-            if (Reading || progress[key].done) return false;
+            if (Reading || progress[key].done || !autoLessons && (menu || !run.Tutorial)) return false;
             input.ForgetGesture();
             lesson = key;
             SaveReading();
@@ -123,7 +123,7 @@ namespace Garden
             {
                 if (input.Cancel || input.Help || Tapped(new Rect(960,750,225,60))) help = false;
                 else foreach (var key in Lessons)
-                    if (progress[key].done && Tapped(IndexRow((int)key)))
+                    if (Tapped(IndexRow((int)key)))
                     {
                         lesson = key;
                         Book.Visit(0);
@@ -134,7 +134,14 @@ namespace Garden
             {
                 var book = Book;
                 int count = GuideProgress.Count(lesson.Value);
-                if (help && (input.Cancel || input.Help || Tapped(DoneRect) || input.Accept))
+                if (!help && input.Cancel)
+                {
+                    while(!book.CanFinish && book.Visit(book.page+1)) {}
+                    book.Finish();
+                    SaveReading();
+                    lesson=null;
+                }
+                else if (help && (input.Cancel || input.Help || Tapped(DoneRect) || input.Accept))
                     lesson = null;
                 else if (!help && (input.Accept || Tapped(DoneRect)) && book.Finish())
                 {
@@ -177,12 +184,11 @@ namespace Garden
             if (!lesson.HasValue)
             {
                 Text(255,93,930,64,"Справка",41,Paper,true,true);
-                Text(255,154,930,43,"Прочитанные разделы можно открыть снова в любой момент.",22,Dim,false,true);
+                Text(255,154,930,43,"Выбери тему. Esc вернёт тебя назад.",22,Dim,false,true);
                 foreach (var key in Lessons)
                 {
-                    bool done = progress[key].done;
                     var row = IndexRow((int)key);
-                    GuideButton(row,Titles[(int)key]+(done?"":"   ·   ещё не прочитано"),done);
+                    GuideButton(row,Titles[(int)key],true);
                 }
                 GuideButton(new Rect(960,750,225,60),"Вернуться",true);
                 return;
@@ -216,7 +222,7 @@ namespace Garden
                 Line(new Vector2(995,699),new Vector2(1013,679),Color.white,4);
             }
             Text(151,753,675,40,"Стрелки клавиатуры или свайп для перелистывания",19,Dim,false,true);
-            Text(915,750,395,46,!ready?"Прочитай все страницы":help?"Esc   ·   К разделам":"Enter   ·   Продолжить",20,ready?Mint:Gold);
+            Text(915,750,395,46,!ready?"Esc   ·   Пропустить":help?"Esc   ·   К разделам":"Enter   ·   Продолжить",20,ready?Mint:Gold);
         }
 
         (string action,string result) GuideCopy(Lesson key,int page)
@@ -244,7 +250,7 @@ namespace Garden
                     return ("Сыграй существо и заклинание в любом порядке.",$"Нажми «Завершить ход» для атаки. Остальные карты сохраняются. Добор до {c.hand.drawPerTurn} за ход, максимум в руке — {c.hand.limit}.");
                 case Lesson.Shop:
                     if (page==0) return ("Снаряди бойцов.","Магический предмет за победу уже в рюкзаке. На обеих полках продаётся только снаряжение существ.");
-                    if (page==1) return ("Наведи курсор на товар.","Проверь цену, размер и свойства. Замок оставляет один товар до следующего обновления или боя. Затем его нужно поставить снова.");
+                    if (page==1) return ("Наведи курсор на товар.","Первое обновление бесплатно. Замок сохраняет товар до следующего боя или обновления.");
                     return ("Найди покупку в рюкзаке.","Предмет можно надеть или распылить значком в углу. Чтобы сохранить пыль, нажми «Дальше» без покупки.");
                 case Lesson.Rare:
                     if (page==0) return ("Возьми вещь и нажми R.","Предмет повернётся. На сенсорном экране сначала нажми «Повернуть R», затем потяни вещь.");

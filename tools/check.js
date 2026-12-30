@@ -31,7 +31,7 @@ function validateEvents(events) {
 function validate() {
   const positive = n => Number.isSafeInteger(n) && n > 0;
   validateEvents(c.events);
-  assert(positive(c.shop.earlyRooms) && c.dungeon1.normal[3]===0);
+  assert(positive(c.shop.freeRefresh) && c.dungeon1.normal[3]===1);
   for(const rarity of c.rarities)
     assert.equal(c.artifacts.filter(a=>a.grade===rarity.id && a.effects.some(e=>e.type==='addDamage')).length,1,rarity.id);
   assert(positive(c.power.secondBoss) && positive(c.power.secondGear) && positive(c.combat.supportDivisor));
@@ -75,7 +75,12 @@ function validate() {
   }
   assert(c.rarities.findIndex(r => r.id === trial.grade) > 0 && positive(trial.targetHealth));
   assert(c.board.standard.length >= 2 && c.run.creatures > 0, 'Для тренировки нужны защитник и лучница');
-  assert.equal(c.equipment.length, 60);
+  assert.equal(c.equipment.length,75);
+  for(const list of [c.artifacts,c.equipment]) {
+    const paths=new Set(list.map(a=>a.path).filter(Boolean));
+    assert.equal(paths.size,5);
+    for(const path of paths) assert.equal(list.filter(a=>a.path===path).length,3);
+  }
   assert.equal(c.presets.length, 10);
   for (const id of [...c.demoSpell.shared,c.demoSpell.keeper,c.demoSpell.druid]) {
     assert(c.artifacts.some(a=>a.category==='hex' && a.id===id),id);
@@ -83,6 +88,10 @@ function validate() {
   for (const piece of c.equipment) {
     assert(c.bases.some(b => b.id === piece.basis && b.stats.includes(piece.stat)));
     assert(c.rarities.some(r => r.id === piece.grade));
+    if(piece.path) {
+      assert(piece.perks.length===1 && positive(piece.perks[0].amount) && piece.perks[0].text && !piece.wall && !piece.neighbor);
+      continue;
+    }
     assert.equal(piece.perks.length, ['rare','epic','legendary'].includes(piece.grade) ? (piece.neighbor ? 4 : 3) : 1);
     assert(piece.perks.every(p => positive(p.amount) && p.type && p.text));
     assert(['rare','epic','legendary'].includes(piece.grade) ? ['top','left','bottom','right','any'].includes(piece.wall) : !piece.wall);
@@ -112,16 +121,16 @@ function validate() {
       assert.equal(names.size,1,school.id+' '+n);
     }
   }
-  assert.equal(c.artifacts.length,100);
-  for (const [type,n] of Object.entries({scroll:70,hex:22,crystal:8}))
+  assert.equal(c.artifacts.length,115);
+  for (const [type,n] of Object.entries({scroll:81,hex:25,crystal:9}))
     assert.equal(c.artifacts.filter(a=>a.category===type).length,n);
   for (const item of [...c.equipment,...c.artifacts]) {
     assert(!item.school || c.schools.some(s=>s.id===item.school),item.id);
     assert(Number.isInteger(item.level) && item.level>=0 && (!item.level || item.school),item.id);
   }
   for (const r of c.rarities) {
-    assert.equal(c.artifacts.filter(a=>a.grade===r.id).length,({epic:19,legendary:21})[r.id] || 20);
-    assert.equal(c.equipment.filter(a=>a.grade===r.id).length,12);
+    assert.equal(c.artifacts.filter(a=>!a.path && a.grade===r.id).length,({epic:19,legendary:21})[r.id] || 20);
+    assert.equal(c.equipment.filter(a=>!a.path && a.grade===r.id).length,12);
   }
   for (const school of c.schools) for (const rarity of c.rarities) {
     if (!Object.values(c.dungeon1).some(weights => weights[c.rarities.indexOf(rarity)])) continue;

@@ -40,25 +40,13 @@ namespace Garden
                 CardBadge(card,x+w-badge,y+h-badge,badge);
                 return;
             }
-            float size=Mathf.Min(w,h);
-            var prior=GUI.color;
-            if (card.Spell && card.Core==null) GUI.color=Fade(Dim,0.22f);
-            int icon=card.Spell ? (card.Core==null ? (run.School.healing?3:2) : CoreIcon(card.Core)) :
-                card.Assembled ? 5 : 4;
-            CoreArt(icon,x+(w-size)/2,y+(h-size)/2,size);
-            GUI.color=prior;
-            if (card.Spell && card.Core!=null)
+            if(card.Spell && card.Core!=null)
             {
-                float badge=size*0.43f;
-                CardBadge(card,x+w-badge,y+h-badge,badge);
-                var part=card.Gear.FirstOrDefault();
-                if (part==null) return;
-                int iconId=part.Spell.id=="edge" || part.Spell.id=="blunt"?1:part.Shape.icon;
-                Box(x,y+h-badge,badge,badge,Ink,Gold,2,9);
-                Tile(items,iconId,new Rect(x+3,y+h-badge+3,badge-6,badge-6));
-                if (part.Spell.id=="edge" || part.Spell.id=="blunt")
-                    Text(x+badge/2,y+h-badge/2,badge/2,badge/2,part.Spell.id=="edge"?"+":"−",22,Paper,true);
+                Emblem(Sigil(SpellTheme(card)),new Rect(x,y,w,h));
+                return;
             }
+            float size=Mathf.Min(w,h);
+            CoreArt(card.Spell?(run.School.healing?3:2):card.Assembled?5:4,x+(w-size)/2,y+(h-size)/2,size);
         }
 
         string CoreInfo(Foundation core)
@@ -114,12 +102,12 @@ namespace Garden
             }
         }
 
-        string CardTitle(Card card) => card.Name + "  #" + (run.Cards.IndexOf(card) + 1);
+        string CardTitle(Card card) => ActionName(card) + "  #" + (run.Cards.IndexOf(card) + 1);
         string Summary(Card card)
         {
             if (!card.Assembled) return card.Blocked;
             if (card.Role=="wall") return "Без основы только защищает. Здоровье  "+card.Health;
-            if (card.Spell) return (card.Healing?"Лечение  ":"Урон  ") + card.Power(c) + "   ·   " + (card.Crystal?.Name ?? "Первая цель");
+            if (card.Spell) return Direct(card)+"   ·   "+Area(card);
             var u = card.Create(c);
             if (u.Role=="support") return "Лечение "+u.SupportPower(c)+"   ·   На ход +"+u.InspirationPower(c)+" к атаке и HP";
             return "Атака  " + u.Damage + "    Здоровье  " + u.Max;
@@ -147,6 +135,13 @@ namespace Garden
 
         void IconItem(Item item, float x, float y, float w, float h)
         {
+            if(item.Spell!=null || !string.IsNullOrEmpty(item.Spec?.path))
+            {
+                float side=Mathf.Min(w,h);
+                int icon=Sigil(item.Spell!=null?item.Spell.effects[0].type:item.Spec.perks[0].type);
+                Emblem(icon,new Rect(x+(w-side)/2,y+(h-side)/2,side,side));
+                return;
+            }
             var saved = GUI.matrix;
             GUI.matrix=saved*Matrix4x4.TRS(new Vector3(x+w/2,y+h/2,0),Quaternion.Euler(0,0,item.Rotation*90),Vector3.one);
             float size = Mathf.Min(Mathf.Min(w,h) * (item.Shape.w < item.Shape.h && item.Base != null ? 1.65f : 1f),Mathf.Max(w,h));
@@ -211,16 +206,16 @@ namespace Garden
             bool preparing=run.Phase==Phase.Prepare;
             if (preparing && !sample)
             {
-                Text(34,8,610,37,"Снаряжение   /   "+F.Opponent.name,25,Paper,true,true);
-                Text(34,45,610,27,"Проверь колоду и начни бой. Цель — победить генерала.",17,Dim,false,true);
+                Text(34,8,424,37,F.Opponent.name,25,Paper,true,true);
+                Text(34,45,424,27,"Отряд готов. Проверь карты или сразу начни бой.",17,Dim,false,true);
                 Button(994,17,175,49,"Меню",()=>quit=true);
             }
-            else Text(34,10,600,69,Market ? "Лавка садовника" : sample?"Пробный бой":"Снаряжение",36,Paper,true,true);
+            else Text(34,10,427,69,Market ? "Лавка садовника" : sample?"Пробный бой":"Снаряжение",36,Paper,true,true);
+            Button(474,17,166,49,"Сочетания",()=>OpenPaths(editing.Spell));
             if (sample) Button(960,17,210,49,"К сборкам",()=>{CancelDrag(); menu=shelf=true;});
             Tile(items,13,new Rect(656,12,60,60));
             Text(723,14,254,56,"Пыль  " + run.Dust + (Market ? "   (+" + run.Earned + " за бой)" : ""),21,Gold,true,true);
-            if (Market) Button(974,17,195,49,run.ShopEffect<0?"Запрет обновлений":
-                run.ShopEffect>0?"Бесплатно ×"+run.ShopEffect:"Обновить  ·  "+c.shop.refresh,
+            if (Market) Button(974,17,195,49,run.FreeLeft>0?"Обновить бесплатно"+(run.FreeLeft>1?" ×"+run.FreeLeft:""):run.ShopEffect<0?"Закрыто":"Обновить  ·  "+c.shop.refresh,
                 run.CanRefresh ? (Action)run.RefreshShop : null);
             if (preparing) Button(1190,17,220,49,"Начать бой",StartFight,true);
             else Button(1190,17,220,49,Market ? (run.Depth+1 == run.Length ? (run.SecondFloor?"Завершить":"На второй этаж") : "Дальше") : "Готово",
@@ -229,14 +224,19 @@ namespace Garden
 
         void CardPanel()
         {
-            Box(664,92,746,458,Panel,Edge);
-            CardArt(editing,682,110,244,245);
-            Text(952,124,423,58,CardTitle(editing),28,Gold,true);
-            Text(952,192,423,88,Summary(editing),23,Mint,true);
-            Text(945,267,433,102,editing.Core==null ? "Выбери основу в рюкзаке над предметами." : CoreInfo(editing.Core),19,Dim);
-            Text(701,378,672,142,editing.Gear.Any(i=>i.Base?.attack=="ranged") && editing.Gear.Any(i=>i.Base?.attack=="meleeArc")?
-                "Лук и меч на одной карте. Доступны только 2-й и 3-й ряды. Для переднего ряда оставь только меч из оружия.":
-                "Нажми на основу над сеткой, чтобы снять её. Выбери другую карту, затем основу в рюкзаке. Предметы можно перетаскивать. R поворачивает предмет, Esc отменяет перенос.",21,Dim);
+            Box(664,92,746,458,Panel,Edge,2,15);
+            CardArt(editing,687,116,226,228);
+            Text(938,112,445,55,ActionName(editing),32,Gold,true,true);
+            Text(938,174,445,259,CardInfo(editing),20,Paper,false,true);
+            if(editing.Core!=null)
+                Text(684,350,236,68,"Ур. "+editing.Core.Level+"   ·   Опыт "+editing.Core.Experience,18,Mint,true);
+            Fill(687,450,700,1,Edge);
+            string hint=editing.Core==null?"Выбери основу из резерва.":editing.Spell?
+                "Свитки складываются. Кристалл меняет область всего заклинания.":
+                editing.Gear.Any(i=>i.Base?.attack=="ranged") && editing.Gear.Any(i=>i.Base?.attack=="meleeArc")?
+                "Лук ограничивает размещение вторым и третьим рядами.":
+                "Перетащи вещь в сетку. R поворачивает её, щелчок снимает.";
+            Text(690,460,695,78,hint,19,Dim);
         }
 
         const float GX = 48, GY = 157, GridSize = 462;
@@ -356,7 +356,7 @@ namespace Garden
                 CardArt(card,x+8,712,130,94);
                 if (card.Core==null) Text(x+8,711,130,25,card.Assembled?"Защита":"Недоступно",15,card.Assembled?Gold:Red,true);
                 Text(x+6,807,134,55,CardTitle(card),18,Paper,true);
-                Hit(x,703,146,164,()=>editing=card);
+                Hit(x,703,146,164,()=>editing=card,Over(x,703,146,164)?CardInfo(card):null);
             }
         }
 
@@ -428,6 +428,9 @@ namespace Garden
                 item.Base.category!="weapon" ? "Ожерелье" :
                 item.Base.attack=="ranged" ? "Оружие  /  дальний бой" :
                 item.Base.attack=="support" ? "Оружие  /  поддержка" : "Оружие  /  ближний бой";
+            if(!string.IsNullOrEmpty(item.Spell?.path)) type+="   ·   "+item.Spell.path;
+            if(!string.IsNullOrEmpty(spec?.path)) type+="   ·   "+spec.path;
+            if(string.IsNullOrEmpty(type)) type=item.Crystal?"Кристалл":item.Spell!=null?"Магия":"Снаряжение";
             Box(x,92,w,458,Ink,color,2);
             Fill(x+2,94,w-4,101,Fade(color,0.12f),8);
             Text(x+24,99,w-148,52,item.Name,28,color,true,true);
@@ -502,7 +505,13 @@ namespace Garden
             string key=text.ToLowerInvariant();
             if (key.Contains("яда") || key.Contains("отрав") || key.Contains("яд "))
                 text+="\nЯд наносит "+c.poison.damagePerStack+" урона за заряд в конце хода. Остаётся "+(int)(c.poison.remainingFraction*100)+"% зарядов.";
-            if (key.Contains("щит")) text+="\nЩит блокирует атаку. Новый щит обновляет защиту.";
+            if (System.Text.RegularExpressions.Regex.IsMatch(key,@"\bщит\b") && !key.Contains("щит блокирует")) text+="\nЩит блокирует атаку. Новый щит обновляет защиту.";
+            return text;
+        }
+
+        string FirstTriggerHelp(string text)
+        {
+            string key=text.ToLowerInvariant();
             if (key.Contains("перв") && !key.Contains("за ход")) text+="\nПервое срабатывание считается за бой, если не указано иначе.";
             return text;
         }
@@ -521,7 +530,7 @@ namespace Garden
                 description=string.Join("\n",item.Percent.Select(p=>Explain(p.Key,p.Value,item.Details)));
             else description=item.Details;
             if (item.Spell!=null && !string.IsNullOrEmpty(item.Wall)) description+="\nРаботает только у края сетки.";
-            return ExtraHelp(description);
+            return ExtraHelp(item.Spec!=null?FirstTriggerHelp(description):description);
         }
 
         void MagicReward()
@@ -529,6 +538,7 @@ namespace Garden
             Fill(0,0,W,H,Fade(Ink,0.82f));
             Text(75,44,1290,76,run.DraftsLeft>0?"Дар глубин   ·   Осталось выборов "+run.DraftsLeft:"Награда за победу",40,Gold,true);
             Text(75,124,1290,54,run.DraftsLeft>0?"Выбери один легендарный артефакт. Остальные сменятся.":"Выбери один магический артефакт бесплатно. Затем откроется лавка снаряжения.",23,Paper);
+            Button(1134,53,226,52,"Сочетания",()=>OpenPaths(true));
             float width=1350f/run.SpellOffer.Count;
             for(int i=0;i<run.SpellOffer.Count;i++)
             {
@@ -543,7 +553,7 @@ namespace Garden
                 string type=item.Crystal?"Кристалл   ·   отдельное гнездо":
                     (item.Spell.category=="hex"?"Сглаз":"Свиток")+"   ·   "+item.Width+"×"+item.Height+
                     (string.IsNullOrEmpty(item.Wall)?"":"   ·   у края");
-                Text(x+16,465,w-32,40,type,19,Dim);
+                Text(x+16,465,w-32,40,string.IsNullOrEmpty(item.Spell.path)?type:item.Spell.path+"   ·   "+type,19,Dim);
                 Text(x+30,510,w-60,148,item.Details,21,Paper);
                 Button(x+31,686,w-62,66,"Забрать бесплатно",()=>{
                     if(!run.TakeMagic(item)) return;
@@ -556,14 +566,13 @@ namespace Garden
 
         void Shop()
         {
-            GUI.DrawTexture(new Rect(664,92,746,458),shelves);
+            Box(664,92,746,458,Ink,Edge,2,15);
             for (int row=0;row<2;row++)
             {
                 var list=row==0 ? run.GearOffer.Take(c.shop.top).ToList() : run.GearOffer.Skip(c.shop.top).ToList();
                 if (list.Count==0) continue;
                 int y=row==0?142:323;
-                Box(676,y+42,128,47,Ink,Gold);
-                Text(679,y+42,122,47,"Снаряжение",17,Gold,true);
+                Text(675,y+9,122,109,row==0?"Лавка":"",23,Gold,true);
                 float width=566f/list.Count;
                 for(int i=0;i<list.Count;i++)
                 {
@@ -575,7 +584,7 @@ namespace Garden
                     Box(x+5,y,width-10,117,Color.Lerp(Ink,col,hot?0.36f:0.17f),col,3);
                     IconItem(item,x+6,y+19,width-12,74);
                     Fill(x+5,y,width-10,24,col,6);
-                    Text(x+7,y,width-14,24,c.rarities[item.Grade].n,16,Ink,true);
+                    Text(x+7,y,width-14,24,c.rarities[item.Grade].n+(string.IsNullOrEmpty(item.Spec?.path)?"":" · "+item.Spec.path),16,Ink,true);
                     Box(x+5,y+86,width-10,32,Ink,col);
                     Text(x+8,y+86,width-16,32,item.Name,16,col,true);
                     float price=x+(width-164)/2;

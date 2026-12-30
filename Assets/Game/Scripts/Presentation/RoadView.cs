@@ -213,8 +213,8 @@ namespace Garden
                 else
                 {
                     Sign("event",new Vector2(78,743),0.85f,Sepia);
-                    Text(103,705,212,76,"Следующая лавка:\n"+(run.ShopEffect<0?"без обновлений":
-                        "бесплатных обновлений: "+run.ShopEffect),17,Sepia,true);
+                    Text(103,705,212,76,"Следующая лавка:\n"+(run.ShopEffect<0?"только первое обновление":
+                        "бесплатных обновлений: "+(run.ShopEffect+c.shop.freeRefresh)),17,Sepia,true);
                 }
             }
 

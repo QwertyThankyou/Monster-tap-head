@@ -21,7 +21,9 @@ namespace Garden
         Expedition run;
         Battle F => run.Fight;
         readonly Controls input = new Controls();
-        Texture2D portraits, garden;
+        Texture2D portraits, garden, sigils;
+        float clickStart=-1;
+        Vector2 clickPoint;
         RenderTexture cores;
         int schoolIndex;
         bool shelf, sample;
@@ -55,9 +57,10 @@ namespace Garden
             RenderTexture.active = previous;
             Destroy(opacity);
             portraits = Resources.Load<Texture2D>("Portraits");
-            garden = Resources.Load<Texture2D>("Garden");
+            garden = Resources.Load<Texture2D>("ThornGate");
+            sigils=Resources.Load<Texture2D>("Sigils");
             items = Resources.Load<Texture2D>("Items");
-            arena = Resources.Load<Texture2D>("Arena");
+            arena = Resources.Load<Texture2D>("Courtyard");
             fighters = Resources.Load<Texture2D>("Fighters");
             shelves = Resources.Load<Texture2D>("Shop");
             parchment=Resources.Load<Texture2D>("Parchment");
@@ -82,7 +85,7 @@ namespace Garden
             selecting=false;
             run = new Expedition(c, tutorial, Environment.GetCommandLineArgs().Contains("-garden-smoke") ? new Random(11) : new Random(),c.schools[training ? 0 : schoolIndex],profile,shortRoute || preview || training,selectedPrestige);
             mapDepth=-1;
-            cue = null;
+            cue = tutorial?(Lesson?)null:Lesson.Map;
             shelf=sample=false;
             selected = null;
             editing = run.Cards.First();
@@ -98,6 +101,7 @@ namespace Garden
         {
             if (Scale <= 0) return;
             input.Read(Offset, Scale);
+            if (showPaths) { if(input.Cancel) showPaths=false; return; }
             if (bestiary)
             {
                 if (input.Cancel) bestiary=false;
@@ -248,12 +252,13 @@ namespace Garden
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), garden, ScaleMode.ScaleAndCrop);
             GUI.matrix = Matrix4x4.TRS(Offset, Quaternion.identity, Vector3.one * Scale);
-            Fill(-W, -H, 3 * W, 3 * H, Fade(Ink, menu ? 0.21f : 0.54f));
+            Fill(-W, -H, 3 * W, 3 * H, Fade(Ink, menu ? 0.04f : 0.54f));
             tip = null;
             pending = null;
-            if (!bestiary) CheckGuide();
+            if (!bestiary && !showPaths) CheckGuide();
             if (Reading) input.Consume();
-            if (bestiary) BestiaryScreen();
+            if(showPaths) Paths();
+            else if (bestiary) BestiaryScreen();
             else if (menu) Title();
             else if (run.Phase==Phase.Victory || run.Phase==Phase.Defeat) End();
             else if (warnEmpty)
@@ -288,9 +293,9 @@ namespace Garden
                 float x = Mathf.Clamp(input.Position.x - 180, 8, W - 408);
                 style.fontSize=18;
                 style.fontStyle=FontStyle.Normal;
-                float height=Mathf.Clamp(style.CalcHeight(new GUIContent(tip),372)+28,56,input.Terms?480:200);
+                float height=Mathf.Clamp(style.CalcHeight(new GUIContent(tip),372)+28,56,InFight || input.Terms?485:300);
                 float y = input.Position.y > H/2 ? input.Position.y-height-22 : input.Position.y+24;
-                if (!menu && (inventory || Market))
+                if (!menu && !showPaths && (inventory || Market))
                 {
                     if (input.Position.y<154) { x=700; y=306; }
                     else if (input.Position.y>700) { x=680; y=550-height; }
@@ -298,7 +303,7 @@ namespace Garden
                 else if (!menu && run.Phase==Phase.Battle && input.Position.y>645) y=564-height;
                 y=Mathf.Clamp(y,4,H-height-4);
                 Box(x,y,400,height,Ink,Gold);
-                Text(x+14,y+6,372,height-12,tip,18,Paper);
+                Text(x+14,y+6,372,height-12,tip,18,Paper,false,true);
             }
             if (notice != null && Time.unscaledTime < noticeUntil)
             {
@@ -310,7 +315,21 @@ namespace Garden
                 pending = null;
                 DrawGuide();
             }
-            else if (!bestiary) DrawCue();
+            else if (!bestiary && !showPaths) DrawCue();
+            float ripple=(Time.unscaledTime-clickStart)/0.24f;
+            if(ripple<1 && ripple>=0)
+            {
+                float radius=8+35*ripple;
+                Color light=Fade(Gold,0.8f*(1-ripple));
+                GUI.DrawTexture(new Rect(clickPoint.x-radius,clickPoint.y-radius,2*radius,2*radius),
+                    Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,light,2,radius);
+                for(int i=0;i<6;i++)
+                {
+                    float a=i*Mathf.PI/3;
+                    var dir=new Vector2(Mathf.Sin(a),Mathf.Cos(a));
+                    Line(clickPoint+dir*radius,clickPoint+dir*(radius+6),light,2);
+                }
+            }
             GUI.matrix = old;
             input.Consume();
             pending?.Invoke();
@@ -378,17 +397,29 @@ namespace Garden
         void Hit(float x, float y, float w, float h, Action action, string help = null)
         {
             if (!Over(x, y, w, h)) return;
-            if (input.Pressed && action != null) pending = action;
+            if (input.Pressed && action != null)
+            {
+                clickPoint=input.Position;
+                clickStart=Time.unscaledTime;
+                pending=action;
+            }
             if (!string.IsNullOrEmpty(help)) tip = help;
         }
 
         void Button(float x, float y, float w, float h, string label, Action action, bool prime = false, string help = null)
         {
             bool hot = Over(x, y, w, h) && action != null;
-            var fill = prime ? hot ? Paper : Gold : hot ? Hex("25504F") : Panel;
-            Box(x, y, w, h, action == null ? Ink : fill, hot || prime && action != null ? Gold : Edge, hot ? 2 : 1);
-            Text(x + 6, y, w - 12, h, label, 20, action == null ? Hex("A0B5B8") : prime ? Ink : Paper, true);
-            Hit(x, y, w, h, action, help);
+            Hit(x,y,w,h,action,help);
+            bool enabled=action!=null;
+            bool pressed=hot && Time.unscaledTime-clickStart<0.11f && new Rect(x,y,w,h).Contains(clickPoint);
+            float top=y+(pressed?3:hot?-2:0);
+            Color border=!enabled?Edge:prime || hot?Gold:Hex("507473");
+            Color fill=!enabled?Ink:prime?(pressed?Hex("D99F53"):hot?Paper:Gold):hot?Hex("275450"):Hex("142E32");
+            if(enabled) Fill(x,y+4,w,h,Hex("061014"),10);
+            if(hot && !pressed) Fill(x-3,top-3,w+6,h+6,Fade(Gold,0.16f),13);
+            Box(x,top,w,h,fill,border,hot?2:1,10);
+            if(enabled) Fill(x+9,top+2,w-18,2,Fade(Paper,hot?0.46f:0.14f));
+            Text(x+6,top,w-12,h,label,prime && h>=70?23:20,!enabled?Hex("839B9E"):prime?Ink:Paper,true);
         }
     }
 }

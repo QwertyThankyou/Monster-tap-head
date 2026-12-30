@@ -98,6 +98,13 @@ namespace Garden
         {
             // Сбрасываем и уже открытый урок главного меню, например после открытия престижа.
             isolatedGuide=true;
+            if(!garden || !sigils || !arena) throw new Exception("Нет фона или значков");
+            OpenPaths(false);
+            if(pathItems.Length!=5 || pathItems.Any(g=>g.Length!=3)) throw new Exception("Сборки существ");
+            OpenPaths(true);
+            if(pathItems.Length!=5 || pathItems.Any(g=>g.Length!=3)) throw new Exception("Сборки заклинаний");
+            showPaths=false;
+            autoLessons=true;
             lesson=null;
             help=false;
             profile=new Profile();
@@ -263,6 +270,12 @@ namespace Garden
                 var hand=F.Player.Hand.ToArray();
                 if(hand.Length!=c.hand.limit || hand.Count(k=>k.Spell)!=c.hand.limit/2 || hand.Select(k=>k.Name).Distinct().Count()!=hand.Length)
                     throw new Exception("Стартовая рука");
+                foreach(var card in run.Cards.Where(a=>a.Spell))
+                {
+                    string info=CardInfo(card);
+                    if(!info.Contains(Area(card)) || !info.Contains(Direct(card)) || info.Contains("Первое срабатывание") || info.Contains(card.Gear.First().Name))
+                        throw new Exception("Описание карты "+info);
+                }
                 var spell = F.Player.Hand.First(a => a.Spell);
                 SelectCard(spell);
                 if (spell.Healing) throw new Exception("Школа огня");
@@ -461,13 +474,14 @@ namespace Garden
                 SaveResult();
                 AdvanceCheck();
             }
+            ClearLongPath();
             yield return ReadLesson(mouse,keys,folder,Lesson.Results);
             yield return Click(mouse,710,819);
-            VerifyGuide(revealDruid && skipResults && profile.keeperXp==310,"unlock once");
+            VerifyGuide(revealDruid && skipResults && profile.keeperXp==430,"unlock once");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,"unlock.png"));
             yield return new WaitForSecondsRealtime(0.35f);
             yield return Click(mouse,714,668);
-            VerifyGuide(!revealDruid && profile.keeperXp==310,"result");
+            VerifyGuide(!revealDruid && profile.keeperXp==430,"result");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,"results.png"));
             yield return new WaitForSecondsRealtime(0.35f);
             yield return Click(mouse,530,818);
@@ -480,6 +494,7 @@ namespace Garden
         IEnumerator Start()
         {
             if (!Environment.GetCommandLineArgs().Contains("-garden-smoke")) yield break;
+            autoLessons=true;
             Application.runInBackground = true;
             var folder = System.IO.Path.Combine(Application.temporaryCachePath, "GardenSmoke");
             System.IO.Directory.CreateDirectory(folder);
@@ -489,6 +504,7 @@ namespace Garden
             yield return new WaitForSecondsRealtime(0.4f);
             var mouse = input.testMouse = InputSystem.AddDevice<Mouse>();
             var keys = input.testKeyboard = InputSystem.AddDevice<Keyboard>();
+            yield return Click(mouse,250,450);
             if (Environment.GetCommandLineArgs().Contains("-prestige-only"))
             {
                 yield return Click(mouse,250,630);
@@ -502,6 +518,7 @@ namespace Garden
                 yield return Click(mouse,930,820);
                 yield return ReadLesson(mouse,keys,folder,Lesson.Prestige);
                 VerifyGuide(selectedPrestige==0 && menu,"keep difficulty");
+                yield return Click(mouse,250,450);
                 yield return Click(mouse,304,260);
                 yield return Click(mouse,250,630);
                 VerifyGuide(run.Prestige==1 && run.Path.Generated,"start prestige");
@@ -718,6 +735,7 @@ namespace Garden
             yield return new WaitWhile(() => F.Busy);
             if (F.EnemyMagic == 0) { Debug.LogError("GARDEN: mage"); Application.Quit(1); yield break; }
             menu=true;
+            yield return Click(mouse,250,450);
             yield return Click(mouse,240,790);
             if(!practice || !inventory || editing.Gear.Count!=3 || !editing.Gear.All(editing.Linked))
             { Debug.LogError("GARDEN: practice load"); Application.Quit(1); yield break; }
@@ -780,7 +798,8 @@ namespace Garden
             { Debug.LogError("GARDEN: rotate button"); Application.Quit(1); yield break; }
             menu=true;
             yield return ProfileSmoke(mouse,keyboard,folder);
-            yield return Click(mouse,260,710);
+            yield return Click(mouse,155,84);
+            yield return Click(mouse,260,535);
             if (menu || !run.School.healing || !run.Short)
             { Debug.LogError("GARDEN: school"); Application.Quit(1); yield break; }
             var original=editing.Core;

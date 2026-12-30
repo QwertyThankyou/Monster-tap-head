@@ -251,6 +251,8 @@
     }
   ],
   "combat": {
+    "chainTargets": 2,
+    "poisonSeed": 1,
     "minHit": 1,
     "supportHealing": 2,
     "supportDivisor": 2,
@@ -2133,6 +2135,291 @@
           "text": "один раз вернуть смертельно раненого союзника впереди с 1 здоровьем до удаления с поля. Призыв не повторять"
         }
       ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C_venom",
+      "name": "Ядовитый шип",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "venom",
+          "amount": 1,
+          "text": "Каждое попадание по бойцу накладывает яд +1"
+        }
+      ],
+      "path": "Яд"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U_venom",
+      "name": "Зуб гадюки",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "venom",
+          "amount": 2,
+          "text": "Каждое попадание по бойцу накладывает яд +2"
+        }
+      ],
+      "path": "Яд"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R_venom",
+      "name": "Жало мантикоры",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "venom",
+          "amount": 4,
+          "text": "Каждое попадание по бойцу накладывает яд +4"
+        }
+      ],
+      "path": "Яд"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C_doubleHit",
+      "name": "Два лезвия",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "doubleHit",
+          "amount": 15,
+          "text": "Шанс повторить атаку +15%"
+        }
+      ],
+      "path": "Двойной удар"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U_doubleHit",
+      "name": "Парные клыки",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "doubleHit",
+          "amount": 30,
+          "text": "Шанс повторить атаку +30%"
+        }
+      ],
+      "path": "Двойной удар"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R_doubleHit",
+      "name": "Танец клинков",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "doubleHit",
+          "amount": 50,
+          "text": "Шанс повторить атаку +50%"
+        }
+      ],
+      "path": "Двойной удар"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C_lifesteal",
+      "name": "Капля крови",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "lifesteal",
+          "amount": 15,
+          "text": "Восстанавливает 15% нанесённого урона"
+        }
+      ],
+      "path": "Вампиризм"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U_lifesteal",
+      "name": "Кровавый рубин",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "lifesteal",
+          "amount": 30,
+          "text": "Восстанавливает 30% нанесённого урона"
+        }
+      ],
+      "path": "Вампиризм"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R_lifesteal",
+      "name": "Сердце ночи",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "lifesteal",
+          "amount": 50,
+          "text": "Восстанавливает 50% нанесённого урона"
+        }
+      ],
+      "path": "Вампиризм"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C_focus",
+      "name": "Искра маны",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "focus",
+          "amount": 1,
+          "text": "На поле даёт +1 к силе заклинаний, усилений и ослаблений"
+        }
+      ],
+      "path": "Маг"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U_focus",
+      "name": "Лунный самоцвет",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "focus",
+          "amount": 2,
+          "text": "На поле даёт +2 к силе заклинаний, усилений и ослаблений"
+        }
+      ],
+      "path": "Маг"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R_focus",
+      "name": "Звезда мага",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "focus",
+          "amount": 3,
+          "text": "На поле даёт +3 к силе заклинаний, усилений и ослаблений"
+        }
+      ],
+      "path": "Маг"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C_splash",
+      "name": "Серп",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "splash",
+          "amount": 20,
+          "text": "Остальные враги линии получают 20% атаки"
+        }
+      ],
+      "path": "Рассечение"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U_splash",
+      "name": "Лезвие бури",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "splash",
+          "amount": 40,
+          "text": "Остальные враги линии получают 40% атаки"
+        }
+      ],
+      "path": "Рассечение"
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R_splash",
+      "name": "Секира жатвы",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "splash",
+          "amount": 65,
+          "text": "Остальные враги линии получают 65% атаки"
+        }
+      ],
+      "path": "Рассечение"
     }
   ],
   "demoSpell": {
@@ -2168,7 +2455,7 @@
       10,
       15
     ],
-    "earlyRooms": 3,
+    "freeRefresh": 1,
     "refresh": 2,
     "slots": 5,
     "top": 3
@@ -3988,6 +4275,186 @@
       "w": 1,
       "h": 5,
       "icon": 4
+    },
+    {
+      "id": "C_venom",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "U_venom",
+      "w": 2,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "R_venom",
+      "w": 2,
+      "h": 4,
+      "icon": 4
+    },
+    {
+      "id": "C_doubleHit",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "U_doubleHit",
+      "w": 2,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "R_doubleHit",
+      "w": 2,
+      "h": 4,
+      "icon": 4
+    },
+    {
+      "id": "C_lifesteal",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "U_lifesteal",
+      "w": 2,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "R_lifesteal",
+      "w": 2,
+      "h": 4,
+      "icon": 4
+    },
+    {
+      "id": "C_focus",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "U_focus",
+      "w": 2,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "R_focus",
+      "w": 2,
+      "h": 4,
+      "icon": 4
+    },
+    {
+      "id": "C_splash",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "U_splash",
+      "w": 2,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "R_splash",
+      "w": 2,
+      "h": 4,
+      "icon": 4
+    },
+    {
+      "id": "toxin",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "venomDrop",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "toxicBomb",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "sleet",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "frost",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "iceLane",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "arcSpark",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "arcBolt",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "arcStorm",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "budSong",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "sunleaf",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "summer",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "thornbud",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "thornbark",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "thorncrown",
+      "w": 2,
+      "h": 2,
+      "icon": 6
     }
   ],
   "dust": {
@@ -4044,17 +4511,17 @@
   ],
   "dungeon1": {
     "normal": [
-      64,
+      63,
       32,
       4,
-      0,
+      1,
       0
     ],
     "late": [
-      8,
-      17,
-      54,
-      21,
+      9,
+      32,
+      40,
+      19,
       0
     ],
     "elite": [
@@ -6343,6 +6810,246 @@
           "text": "Союзный боец один раз переживает смертельный удар с 1 здоровьем. Не защищает генерала или от потери максимального здоровья"
         }
       ]
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "toxin",
+      "name": "Ядовитый сок",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "poison",
+          "amount": 2
+        }
+      ],
+      "path": "Отравление"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "venomDrop",
+      "name": "Змеиный яд",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "poison",
+          "amount": 4
+        }
+      ],
+      "path": "Отравление"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "toxicBomb",
+      "name": "Ядовитая бомба",
+      "category": "hex",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "multiplyPoison",
+          "amount": 2
+        }
+      ],
+      "path": "Отравление"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "sleet",
+      "name": "Изморозь",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerAttack",
+          "amount": 2
+        }
+      ],
+      "path": "Ледяная линия"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "frost",
+      "name": "Ледяной плен",
+      "category": "hex",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "freeze",
+          "amount": 1
+        }
+      ],
+      "path": "Ледяная линия"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "iceLane",
+      "name": "Русло льда",
+      "category": "crystal",
+      "grade": "epic",
+      "school": "",
+      "effects": [
+        {
+          "type": "wholeLane",
+          "amount": 1
+        }
+      ],
+      "path": "Ледяная линия"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "arcSpark",
+      "name": "Разряд",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "chain",
+          "amount": 2
+        }
+      ],
+      "path": "Молния"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "arcBolt",
+      "name": "Цепная молния",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "chain",
+          "amount": 4
+        }
+      ],
+      "path": "Молния"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "arcStorm",
+      "name": "Гроза",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "chain",
+          "amount": 7
+        }
+      ],
+      "path": "Молния"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "budSong",
+      "name": "Песнь бутона",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseHealth",
+          "amount": 3
+        }
+      ],
+      "path": "Цветение"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "sunleaf",
+      "name": "Лист солнца",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseAttack",
+          "amount": 3
+        }
+      ],
+      "path": "Цветение"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "summer",
+      "name": "Вечное лето",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "bloom",
+          "amount": 4
+        }
+      ],
+      "path": "Цветение"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "thornbud",
+      "name": "Колючка",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "thorns",
+          "amount": 2
+        }
+      ],
+      "path": "Терновая стена"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "thornbark",
+      "name": "Колючая кора",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "moss",
+          "amount": 4
+        }
+      ],
+      "path": "Терновая стена"
+    },
+    {
+      "wall": "",
+      "level": 0,
+      "id": "thorncrown",
+      "name": "Терновый венец",
+      "category": "hex",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "thorns",
+          "amount": 6
+        }
+      ],
+      "path": "Терновая стена"
     }
   ]
 }

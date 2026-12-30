@@ -234,6 +234,7 @@ namespace Garden
             int stacks = opening ? u.FirstArrowPoison : 0;
             if (damage > 0)
             {
+                stacks+=u.Bonus("venom");
                 if (!u.HitOnce) stacks += u.FirstHitPoison;
                 if (firstHitOfTurn) stacks += u.TurnPoison;
                 u.HitOnce = true;

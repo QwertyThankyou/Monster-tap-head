@@ -22,8 +22,8 @@ namespace Garden
         {
             var rules=c.dungeon1;
             var weights=room=="elite" && magic?rules.eliteMagic:rules.For(room);
-            int span=room=="normal"?Math.Max(1,length-c.shop.earlyRooms):1;
-            int progress=Math.Max(0,Math.Min(depth+1-c.shop.earlyRooms,span));
+            int span=room=="normal"?Math.Max(1,c.run.road.Length-1):1;
+            int progress=Math.Max(0,Math.Min(depth,span));
             int roll=room=="elite"?slot:rng.Next(100*span);
             for(int i=0;i<weights.Length;i++)
             {
@@ -62,7 +62,7 @@ namespace Garden
             {
                 case "addDamage": case "addHealing": case "raiseHealth": case "lowerHealth":
                 case "raiseAttack": case "lowerAttack": case "bloom": case "wither":
-                case "mark": case "moss": case "burn": case "dew": case "poison":
+                case "chain": case "mark": case "moss": case "burn": case "dew": case "poison":
                 case "frontAllies": case "frontEnemies": case "bomb": case "seed": case "thorns":
                     return new Effect{ type=e.type, amount=e.amount*factor,
                         text=e.text?.Replace(e.amount.ToString(),(e.amount*factor).ToString()) };
@@ -79,7 +79,7 @@ namespace Garden
             {
                 var art = c.artifacts.First(a => a.id == id);
                 if(factor>1)
-                    art=new Artifact{id=art.id,category=art.category,grade=art.grade,level=art.level,school=art.school,
+                    art=new Artifact{path=art.path,id=art.id,category=art.category,grade=art.grade,level=art.level,school=art.school,
                         name=art.name+"  II",wall=art.wall,effects=art.effects.Select(Stronger).ToArray()};
                 grade = Array.FindIndex(c.rarities,r=>r.id==art.grade);
                 return new Item { Shape = shape, Price = c.shop.prices[grade], Grade = grade, Spell = art, Wall = art.wall, Name = art.name,
@@ -142,11 +142,15 @@ namespace Garden
         static Perk PercentPerk(Modifier m,int grade) =>
             new Perk{type=m.id,amount=m.percent[grade-1],text=m.name+" "+m.percent[grade-1]+"%"};
 
-        static string Describe(Effect e)
+        string Describe(Effect e)
         {
             if (!string.IsNullOrEmpty(e.text)) return e.text;
             switch (e.type)
             {
+                case "chain": return "По "+e.amount+" урона ещё "+c.combat.chainTargets+" ближайшим врагам вне области.";
+                case "multiplyPoison": return "Умножает яд на "+e.amount+" после всех свитков. Без яда накладывает "+c.combat.poisonSeed+".";
+                case "freeze": return "Заморозка. Пропуск атак: "+e.amount;
+                case "thorns": return "До следующего хода возвращает "+e.amount+" урона за попадание.";
                 case "wither": return "Атака и здоровье врага −"+e.amount+" на ход";
                 case "bloom": return "Атака и здоровье союзника +"+e.amount+" на ход";
                 case "addDamage": return "+" + e.amount + " к урону огня";
