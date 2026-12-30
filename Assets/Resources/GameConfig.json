@@ -1,0 +1,5153 @@
+{
+  "board": {
+    "standard": {
+      "height": 4,
+      "length": 3,
+      "melee": [
+        1,
+        2
+      ],
+      "ranged": [
+        2,
+        3
+      ],
+      "support": [
+        2,
+        3
+      ],
+      "wall": [
+        1
+      ]
+    },
+    "tutorial": {
+      "height": 4,
+      "length": 3,
+      "melee": [
+        1,
+        2
+      ],
+      "ranged": [
+        2,
+        3
+      ],
+      "support": [
+        2,
+        3
+      ],
+      "wall": [
+        1
+      ]
+    },
+    "creaturesPerCell": 1
+  },
+  "turn": {
+    "actions": 2,
+    "playerStarts": true
+  },
+  "hand": {
+    "drawPerTurn": 2,
+    "limit": 4,
+    "discardAtEnd": false,
+    "reshuffleOnDemand": true
+  },
+  "enemyHand": {
+    "drawPerTurn": 5,
+    "limit": 10,
+    "discardAtEnd": true,
+    "reshuffleOnDemand": true
+  },
+  "foundations": {
+    "xpPerBattle": 1,
+    "bodyThresholds": [
+      5,
+      15
+    ],
+    "soulInterval": 5,
+    "soulPower": 1,
+    "soulGain": 1
+  },
+  "schools": [
+    {
+      "id": "keeper",
+      "name": "Хранительница",
+      "body": "Сердце",
+      "soul": "Душа огня",
+      "healing": false,
+      "attack": 1,
+      "health": 3,
+      "attackGain": 1,
+      "healthGain": 1,
+      "scroll": "scroll_damage",
+      "weapons": [
+        "sword",
+        "bow",
+        "staff"
+      ],
+      "spellKit": [
+        "scroll_damage",
+        "splinter",
+        "blunt"
+      ]
+    },
+    {
+      "id": "druid",
+      "name": "Друид",
+      "body": "Источник живицы",
+      "soul": "Душа исцеления",
+      "healing": true,
+      "attack": 0,
+      "health": 2,
+      "attackGain": 0,
+      "healthGain": 2,
+      "scroll": "scroll_heal",
+      "weapons": [
+        "sword",
+        "bow",
+        "staff"
+      ],
+      "spellKit": [
+        "scroll_heal",
+        "hex_shield",
+        "edge"
+      ]
+    }
+  ],
+  "run": {
+    "health": 42,
+    "creatures": 3,
+    "spells": 3,
+    "rewardCount": 3,
+    "starter": [
+      "sword",
+      "bow",
+      "staff",
+      "armor",
+      "crystal_target"
+    ],
+    "tutorialEnemy": "raven",
+    "road": {
+      "stretches": [
+        3,
+        3,
+        4,
+        4
+      ],
+      "widths": [
+        2,
+        3
+      ],
+      "changePercent": 55,
+      "firstElite": 10,
+      "minElites": 3,
+      "maxElites": 4,
+      "chests": 2,
+      "events": 5,
+      "sharedCamps": 2
+    },
+    "route": [
+      {
+        "rooms": [
+          "normal"
+        ]
+      },
+      {
+        "rooms": [
+          "normal",
+          "elite"
+        ]
+      },
+      {
+        "rooms": [
+          "camp",
+          "normal"
+        ]
+      },
+      {
+        "rooms": [
+          "normal",
+          "elite"
+        ]
+      },
+      {
+        "rooms": [
+          "camp",
+          "elite"
+        ]
+      },
+      {
+        "rooms": [
+          "boss"
+        ]
+      }
+    ]
+  },
+  "power": {
+    "start": 100,
+    "finish": 150,
+    "unitDamageShare": 0.7
+  },
+  "combat": {
+    "minHit": 1,
+    "supportHealing": 2,
+    "weaken": 1,
+    "weakenTurns": 1,
+    "bardBonus": 2,
+    "guardHealth": 4,
+    "poisonStacks": 3,
+    "cloudTurns": 1,
+    "lowDamage": 2,
+    "mediumDamage": 5,
+    "swordArc": 0.51,
+    "actionSeconds": 0.39,
+    "abilitySeconds": 0.95
+  },
+  "spell": {
+    "targeting": "firstInLane",
+    "crystalSlots": 1
+  },
+  "camp": {
+    "healFraction": 0.3
+  },
+  "inventory": {
+    "size": 7,
+    "upgraded": 9
+  },
+  "bastion": {
+    "grade": "rare",
+    "targetHealth": 20,
+    "trialRow": 1,
+    "items": [
+      {
+        "id": "R01",
+        "x": 0,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "id": "R07",
+        "x": 2,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "id": "R09",
+        "x": 0,
+        "y": 5,
+        "rotation": 0
+      }
+    ]
+  },
+  "presets": [
+    {
+      "name": "Стрелок бастиона",
+      "items": [
+        {
+          "id": "R01",
+          "x": 0,
+          "y": 1,
+          "rotation": 0
+        },
+        {
+          "id": "R07",
+          "x": 2,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "R09",
+          "x": 0,
+          "y": 5,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "Дуэлянт",
+      "items": [
+        {
+          "id": "R02",
+          "x": 6,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "E11",
+          "x": 4,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "R08",
+          "x": 3,
+          "y": 5,
+          "rotation": 1
+        }
+      ]
+    },
+    {
+      "name": "Лекарь линии",
+      "items": [
+        {
+          "id": "R04",
+          "x": 0,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "R11",
+          "x": 1,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "U11",
+          "x": 1,
+          "y": 1,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "Живая изгородь",
+      "items": [
+        {
+          "id": "R05",
+          "x": 0,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "R12",
+          "x": 0,
+          "y": 3,
+          "rotation": 0
+        },
+        {
+          "id": "U04",
+          "x": 3,
+          "y": 0,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "Пустые латы",
+      "doll": true,
+      "items": [
+        {
+          "id": "R06",
+          "x": 0,
+          "y": 5,
+          "rotation": 0
+        },
+        {
+          "id": "R12",
+          "x": 0,
+          "y": 3,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "Ядовитый залп",
+      "items": [
+        {
+          "id": "E02",
+          "x": 0,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "E12",
+          "x": 0,
+          "y": 4,
+          "rotation": 1
+        },
+        {
+          "id": "U07",
+          "x": 3,
+          "y": 1,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "Сумеречный косарь",
+      "items": [
+        {
+          "id": "E01",
+          "x": 2,
+          "y": 0,
+          "rotation": 1
+        },
+        {
+          "id": "E05",
+          "x": 4,
+          "y": 2,
+          "rotation": 0
+        },
+        {
+          "id": "E09",
+          "x": 0,
+          "y": 0,
+          "rotation": 1
+        }
+      ]
+    },
+    {
+      "name": "Два ручья",
+      "items": [
+        {
+          "id": "E03",
+          "x": 0,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "E08",
+          "x": 2,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "U11",
+          "x": 2,
+          "y": 4,
+          "rotation": 1
+        }
+      ]
+    },
+    {
+      "name": "Рой безмолвия",
+      "expanded": true,
+      "items": [
+        {
+          "id": "L01",
+          "x": 0,
+          "y": 1,
+          "rotation": 0
+        },
+        {
+          "id": "L06",
+          "x": 0,
+          "y": 5,
+          "rotation": 0
+        },
+        {
+          "id": "L09",
+          "x": 2,
+          "y": 0,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "name": "Весенний хор",
+      "expanded": true,
+      "items": [
+        {
+          "id": "L02",
+          "x": 4,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "L07",
+          "x": 0,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "id": "L12",
+          "x": 6,
+          "y": 0,
+          "rotation": 0
+        }
+      ]
+    }
+  ],
+  "equipment": [
+    {
+      "school": "",
+      "level": 0,
+      "id": "C03",
+      "name": "Охотничий лук",
+      "basis": "bow",
+      "grade": "common",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "woundedShot",
+          "amount": 1,
+          "text": "Первый выстрел по раненому бойцу наносит ещё 1 урона"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C04",
+      "name": "Посох побелки",
+      "basis": "staff",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "firstCure",
+          "amount": 1,
+          "text": "Первое лечение снимает 1 яда"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C05",
+      "name": "Куртка садовника",
+      "basis": "armor",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "guardMelee",
+          "amount": 1,
+          "text": "Первый удар вблизи слабее на 1"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C06",
+      "name": "Медная сетка",
+      "basis": "armor",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "guardArrow",
+          "amount": 1,
+          "text": "Первый выстрел слабее на 1"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C07",
+      "name": "Плетёный жилет",
+      "basis": "armor",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "firstRecovery",
+          "amount": 1,
+          "text": "Первое полученное лечение восстанавливает ещё 1 здоровья"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C08",
+      "name": "Фартук стеклодува",
+      "basis": "armor",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "guardSpell",
+          "amount": 1,
+          "text": "Первый прямой урон магией врага снижен на 1"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C09",
+      "name": "Клык землеройки",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "poisonFang",
+          "amount": 1,
+          "text": "Первое попадание по отравленному бойцу наносит ещё 1 урона"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C10",
+      "name": "Узелок росы",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "dew",
+          "amount": 1,
+          "text": "В конце первого хода восстановить 1 здоровья"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C11",
+      "name": "Жестяной звонок",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "entryBoost",
+          "amount": 1,
+          "text": "При выходе дать +1 к атаке союзнику впереди на ход"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "C12",
+      "name": "Льняная нить",
+      "basis": "necklace",
+      "grade": "common",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "entryCure",
+          "amount": 1,
+          "text": "При выходе снять 1 яда с союзника впереди"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U01",
+      "name": "Клинок охотника",
+      "basis": "sword",
+      "grade": "uncommon",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "hunter",
+          "amount": 2,
+          "text": "+2 урона основной цели под ядом"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U02",
+      "name": "Лук пасечника",
+      "basis": "bow",
+      "grade": "uncommon",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "turnPoison",
+          "amount": 1,
+          "text": "Первое попадание за ход накладывает 1 яда"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U03",
+      "name": "Посох переплётчика",
+      "basis": "staff",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "healBoost",
+          "amount": 1,
+          "text": "При лечении дать цели +1 к атаке на ход"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U04",
+      "name": "Садовый серп",
+      "basis": "sword",
+      "grade": "uncommon",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "splash",
+          "amount": 15,
+          "text": "Рассекающий удар  15%"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U07",
+      "name": "Доспех шипов",
+      "basis": "armor",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "reflect",
+          "amount": 1,
+          "text": "Вернуть 1 урона ударившему вблизи бойцу"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U08",
+      "name": "Моховой плащ",
+      "basis": "armor",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "regen",
+          "amount": 5,
+          "text": "Регенерация  5%"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U11",
+      "name": "Ожерелье проводника",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "charger",
+          "amount": 1,
+          "text": "После лечения союзника следующее заклинание получает +1 силы. Хранит один заряд"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "U12",
+      "name": "Янтарная капля",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "lifesteal",
+          "amount": 6,
+          "text": "Вампиризм  6%"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R01",
+      "name": "Лук бастиона",
+      "basis": "bow",
+      "grade": "rare",
+      "stat": "damage",
+      "wall": "left",
+      "neighbor": "armor",
+      "perks": [
+        {
+          "type": "coverDamage",
+          "amount": 1,
+          "text": "Союзник впереди даёт +1 урона"
+        },
+        {
+          "type": "firstArrowPoison",
+          "amount": 1,
+          "text": "Первый выстрел даёт 1 яда"
+        },
+        {
+          "type": "doubleHit",
+          "amount": 12,
+          "text": "Двойной удар  12%"
+        },
+        {
+          "type": "shieldAhead",
+          "amount": 1,
+          "text": "Первый выстрел даёт щит союзнику впереди"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R02",
+      "name": "Игла кровососа",
+      "basis": "sword",
+      "grade": "rare",
+      "stat": "damage",
+      "wall": "right",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "lifesteal",
+          "amount": 12,
+          "text": "Вампиризм  12%"
+        },
+        {
+          "type": "wounded",
+          "amount": 1,
+          "text": "+1 урона по раненому бойцу"
+        },
+        {
+          "type": "killHeal",
+          "amount": 2,
+          "text": "Первое убийство лечит на 2"
+        },
+        {
+          "type": "overhealShield",
+          "amount": 1,
+          "text": "Избыток лечения от удара даёт щит один раз за бой"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R03",
+      "name": "Тесак прореживания",
+      "basis": "sword",
+      "grade": "rare",
+      "stat": "damage",
+      "wall": "bottom",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "splash",
+          "amount": 25,
+          "text": "Рассекающий удар  25%"
+        },
+        {
+          "type": "firstBlow",
+          "amount": 1,
+          "text": "+1 урона при первом ударе"
+        },
+        {
+          "type": "killBoost",
+          "amount": 2,
+          "text": "Первое убийство даёт +2 к атаке на следующий ход"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R04",
+      "name": "Ивовый жезл",
+      "basis": "staff",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "top",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "staffPower",
+          "amount": 1,
+          "text": "+1 к лечению раненого"
+        },
+        {
+          "type": "healCure",
+          "amount": 1,
+          "text": "Лечение снимает 1 яда"
+        },
+        {
+          "type": "firstShield",
+          "amount": 1,
+          "text": "Первое лечение даёт цели щит"
+        },
+        {
+          "type": "selfCare",
+          "amount": 1,
+          "text": "При лечении союзника лечить себя на 1"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R05",
+      "name": "Панцирь ежа",
+      "basis": "armor",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "top",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "guardHit",
+          "amount": 2,
+          "text": "Первый удар по носителю слабее на 2"
+        },
+        {
+          "type": "reflect",
+          "amount": 1,
+          "text": "Вернуть 1 урона за ближнее попадание"
+        },
+        {
+          "type": "regen",
+          "amount": 8,
+          "text": "Регенерация  8%"
+        },
+        {
+          "type": "thornPoison",
+          "amount": 2,
+          "text": "Первое отражение накладывает 2 яда"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R06",
+      "name": "Кирпичная кираса",
+      "basis": "armor",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "bottom",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "entryShield",
+          "amount": 1,
+          "text": "При выходе получить щит"
+        },
+        {
+          "type": "guardSpell",
+          "amount": 2,
+          "text": "Первый прямой урон магией снижен на 2"
+        },
+        {
+          "type": "rescue",
+          "amount": 2,
+          "text": "Первое падение ниже половины здоровья лечит на 2"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R07",
+      "name": "Плащ стрелка",
+      "basis": "armor",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "top",
+      "neighbor": "ranged",
+      "perks": [
+        {
+          "type": "poisonedArrow",
+          "amount": 1,
+          "text": "Первый выстрел за ход по отравленному даёт +1 урона"
+        },
+        {
+          "type": "cleanse",
+          "amount": 1,
+          "text": "В конце хода снять с себя 1 яда"
+        },
+        {
+          "type": "behindShield",
+          "amount": 1,
+          "text": "Щит при выходе за союзником"
+        },
+        {
+          "type": "turnPoison",
+          "amount": 1,
+          "text": "Первое попадание за ход даёт 1 яда"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R08",
+      "name": "Латы ручья",
+      "basis": "armor",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "right",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "regen",
+          "amount": 8,
+          "text": "Регенерация  8%"
+        },
+        {
+          "type": "entryHeal",
+          "amount": 2,
+          "text": "При выходе лечить бойца впереди на 2"
+        },
+        {
+          "type": "purify",
+          "amount": 1,
+          "text": "Первое полученное лечение снимает весь яд"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R09",
+      "name": "Кольцо пасеки",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "damage",
+      "wall": "bottom",
+      "neighbor": "weapon",
+      "perks": [
+        {
+          "type": "poisonedHit",
+          "amount": 1,
+          "text": "Раз за ход +1 урона по отравленному"
+        },
+        {
+          "type": "firstHitPoison",
+          "amount": 1,
+          "text": "Первый удар даёт 1 яда"
+        },
+        {
+          "type": "doubleHit",
+          "amount": 12,
+          "text": "Двойной удар  12%"
+        },
+        {
+          "type": "killPoison",
+          "amount": 2,
+          "text": "Первое убийство даёт 2 яда следующему врагу на линии"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R10",
+      "name": "Хрустальный шип",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "any",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "magic",
+          "amount": 25,
+          "text": "Колдовство  25%"
+        },
+        {
+          "type": "entryCharge",
+          "amount": 1,
+          "text": "При выходе усилить следующее заклинание на 1"
+        },
+        {
+          "type": "castHeal",
+          "amount": 1,
+          "text": "Первое заклинание владельца лечит носителя на 1"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R11",
+      "name": "Шнур полевого врача",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "top",
+      "neighbor": "support",
+      "perks": [
+        {
+          "type": "firstBoost",
+          "amount": 1,
+          "text": "Первое лечение союзника даёт ему +1 к атаке"
+        },
+        {
+          "type": "staffPower",
+          "amount": 1,
+          "text": "+1 к лечению посохом"
+        },
+        {
+          "type": "healCure",
+          "amount": 1,
+          "text": "Лечение снимает 1 яда"
+        },
+        {
+          "type": "fullShield",
+          "amount": 1,
+          "text": "Первое полное излечение даёт цели щит"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "R12",
+      "name": "Каменный желудь",
+      "basis": "necklace",
+      "grade": "rare",
+      "stat": "health",
+      "wall": "left",
+      "neighbor": "armor",
+      "perks": [
+        {
+          "type": "guardPoison",
+          "amount": 2,
+          "text": "Первый урон ядом снижен на 2"
+        },
+        {
+          "type": "regen",
+          "amount": 8,
+          "text": "Регенерация  8%"
+        },
+        {
+          "type": "frontShield",
+          "amount": 1,
+          "text": "Щит при выходе перед союзником"
+        },
+        {
+          "type": "breakHeal",
+          "amount": 2,
+          "text": "Первое разрушение щита лечит на 2"
+        }
+      ]
+    },
+    {
+      "school": "keeper",
+      "level": 1,
+      "id": "C01",
+      "name": "Меч надлома",
+      "basis": "sword",
+      "grade": "common",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "weakenHit",
+          "amount": 1,
+          "text": "Первый удар снижает атаку цели на 1"
+        }
+      ]
+    },
+    {
+      "school": "druid",
+      "level": 1,
+      "id": "C02",
+      "name": "Копьё побега",
+      "basis": "sword",
+      "grade": "common",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "behindHit",
+          "amount": 1,
+          "text": "Первый удар даёт +1 к атаке союзнику позади"
+        }
+      ]
+    },
+    {
+      "school": "keeper",
+      "level": 3,
+      "id": "U05",
+      "name": "Пепельный панцирь",
+      "basis": "armor",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "retaliate",
+          "amount": 2,
+          "text": "При первом попадании в носителя атакующий теряет 2 атаки на следующий ход"
+        }
+      ]
+    },
+    {
+      "school": "druid",
+      "level": 3,
+      "id": "U06",
+      "name": "Берёзовая кора",
+      "basis": "armor",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "rearLife",
+          "amount": 2,
+          "text": "При первом попадании в носителя союзник позади получает +2 здоровья до конца следующего хода владельца"
+        }
+      ]
+    },
+    {
+      "school": "keeper",
+      "level": 4,
+      "id": "U09",
+      "name": "Печать тишины",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "damage",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "denyHeal",
+          "amount": 1,
+          "text": "Первый раненый носителем враг пропускает ближайшее лечение до конца своего хода"
+        }
+      ]
+    },
+    {
+      "school": "druid",
+      "level": 4,
+      "id": "U10",
+      "name": "Тёплая почка",
+      "basis": "necklace",
+      "grade": "uncommon",
+      "stat": "health",
+      "wall": "",
+      "neighbor": "",
+      "perks": [
+        {
+          "type": "bud",
+          "amount": 1,
+          "text": "Первое полученное за ход лечение даёт носителю +1 к атаке"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E01",
+      "name": "Косарь сумерек",
+      "basis": "sword",
+      "grade": "epic",
+      "stat": "damage",
+      "wall": "right",
+      "neighbor": "armor",
+      "perks": [
+        {
+          "type": "splash",
+          "amount": 40,
+          "text": "Рассекающий удар  40%"
+        },
+        {
+          "type": "lifesteal",
+          "amount": 18,
+          "text": "Вампиризм  18%"
+        },
+        {
+          "type": "weakBonus",
+          "amount": 2,
+          "text": "+2 урона по основной цели с ослабленной атакой"
+        },
+        {
+          "type": "killWeaken",
+          "amount": 1,
+          "text": "первое убийство снижает атаку оставшихся врагов в линии на 1"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E02",
+      "name": "Лук змееловов",
+      "basis": "bow",
+      "grade": "epic",
+      "stat": "damage",
+      "wall": "left",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "turnPoison",
+          "amount": 2,
+          "text": "Первый удар за ход даёт 2 яда"
+        },
+        {
+          "type": "doubleHit",
+          "amount": 18,
+          "text": "Двойной удар  18%"
+        },
+        {
+          "type": "hunter",
+          "amount": 2,
+          "text": "+2 урона основной цели под ядом"
+        },
+        {
+          "type": "transfer",
+          "amount": 1,
+          "text": "раз за ход при добивании перенести остаток яда на следующего врага в линии"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E03",
+      "name": "Посох двух ручьёв",
+      "basis": "staff",
+      "grade": "epic",
+      "stat": "health",
+      "wall": "top",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "staffPower",
+          "amount": 2,
+          "text": "+2 к лечению"
+        },
+        {
+          "type": "firstPurify",
+          "amount": 1,
+          "text": "Первое лечение снимает весь яд"
+        },
+        {
+          "type": "magic",
+          "amount": 40,
+          "text": "Колдовство  40%"
+        },
+        {
+          "type": "share",
+          "amount": 1,
+          "text": "раз за ход ещё один раненый союзник той же линии получает половину фактического лечения"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E04",
+      "name": "Молот надлома",
+      "basis": "sword",
+      "grade": "epic",
+      "stat": "damage",
+      "wall": "bottom",
+      "neighbor": "armor",
+      "perks": [
+        {
+          "type": "shatter",
+          "amount": 1,
+          "text": "Перед первым ударом снять щит цели"
+        },
+        {
+          "type": "splash",
+          "amount": 40,
+          "text": "Рассекающий удар  40%"
+        },
+        {
+          "type": "weakenHit",
+          "amount": 2,
+          "text": "Первый удар снижает атаку на 2"
+        },
+        {
+          "type": "steal",
+          "amount": 1,
+          "text": "при снятии чужого щита получить свой"
+        }
+      ]
+    },
+    {
+      "school": "keeper",
+      "level": 7,
+      "id": "E05",
+      "name": "Латы затмения",
+      "basis": "armor",
+      "grade": "epic",
+      "stat": "health",
+      "wall": "right",
+      "neighbor": "meleeArc",
+      "perks": [
+        {
+          "type": "lineDebuff",
+          "amount": 2,
+          "text": "Первый полученный урон снижает атаку всех врагов своей линии на 2"
+        },
+        {
+          "type": "regen",
+          "amount": 12,
+          "text": "Регенерация  12%"
+        },
+        {
+          "type": "weakGuard",
+          "amount": 2,
+          "text": "Первый удар ослабленного врага слабее на 2"
+        },
+        {
+          "type": "extend",
+          "amount": 1,
+          "text": "первое убийство продлевает ослабление врагов в линии на ход"
+        }
+      ]
+    },
+    {
+      "school": "druid",
+      "level": 7,
+      "id": "E06",
+      "name": "Бастион корней",
+      "basis": "armor",
+      "grade": "epic",
+      "stat": "health",
+      "wall": "left",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "shieldLine",
+          "amount": 1,
+          "text": "После первого полученного удара выжившие союзные бойцы этой линии получают щит"
+        },
+        {
+          "type": "regen",
+          "amount": 12,
+          "text": "Регенерация  12%"
+        },
+        {
+          "type": "rearBoost",
+          "amount": 1,
+          "text": "При выходе +1 к атаке союзнику позади"
+        },
+        {
+          "type": "breakLine",
+          "amount": 1,
+          "text": "первое разрушение щита носителя лечит союзных бойцов в линии на 1"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E07",
+      "name": "Доспех привратника",
+      "basis": "armor",
+      "grade": "epic",
+      "stat": "health",
+      "wall": "bottom",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "intercept",
+          "amount": 1,
+          "text": "Первый раз принять удар вместо союзника позади"
+        },
+        {
+          "type": "entryShield",
+          "amount": 1,
+          "text": "При выходе получить щит"
+        },
+        {
+          "type": "guardDamage",
+          "amount": 2,
+          "text": "Первый урон снижен на 2"
+        },
+        {
+          "type": "guardAlly",
+          "amount": 1,
+          "text": "после перехвата дать щит защищённому бойцу"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E08",
+      "name": "Мантия старого сада",
+      "basis": "armor",
+      "grade": "epic",
+      "stat": "health",
+      "wall": "top",
+      "neighbor": "support",
+      "perks": [
+        {
+          "type": "magic",
+          "amount": 40,
+          "text": "Колдовство  40%"
+        },
+        {
+          "type": "entryHeal",
+          "amount": 2,
+          "text": "При выходе лечить бойца впереди на 2"
+        },
+        {
+          "type": "regen",
+          "amount": 12,
+          "text": "Регенерация  12%"
+        },
+        {
+          "type": "charger",
+          "amount": 2,
+          "text": "раз за ход лечение посохом усиливает следующее заклинание на 2"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E09",
+      "name": "Амулет раскола",
+      "basis": "necklace",
+      "grade": "epic",
+      "stat": "damage",
+      "wall": "any",
+      "neighbor": "meleeArc",
+      "perks": [
+        {
+          "type": "alone",
+          "amount": 2,
+          "text": "+2 урона по цели без соседей в линии"
+        },
+        {
+          "type": "doubleHit",
+          "amount": 18,
+          "text": "Двойной удар  18%"
+        },
+        {
+          "type": "bypass",
+          "amount": 1,
+          "text": "Первая атака игнорирует щит, не снимая его"
+        },
+        {
+          "type": "killShield",
+          "amount": 1,
+          "text": "первое убийство даёт щит"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E10",
+      "name": "Песочные часы",
+      "basis": "necklace",
+      "grade": "epic",
+      "stat": "health",
+      "wall": "right",
+      "neighbor": "armor",
+      "perks": [
+        {
+          "type": "thaw",
+          "amount": 1,
+          "text": "Первый пропуск атаки от заморозки отменяется"
+        },
+        {
+          "type": "magic",
+          "amount": 40,
+          "text": "Колдовство  40%"
+        },
+        {
+          "type": "wakeFront",
+          "amount": 1,
+          "text": "При выходе снять оглушение с бойца впереди"
+        },
+        {
+          "type": "wakeBoost",
+          "amount": 2,
+          "text": "за отмену пропуска дать +2 к атаке освобождённому бойцу"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E11",
+      "name": "Красный янтарь",
+      "basis": "necklace",
+      "grade": "epic",
+      "stat": "damage",
+      "wall": "top",
+      "neighbor": "meleeArc",
+      "perks": [
+        {
+          "type": "lifesteal",
+          "amount": 18,
+          "text": "Вампиризм  18%"
+        },
+        {
+          "type": "rage",
+          "amount": 1,
+          "text": "+1 урона при неполном здоровье носителя"
+        },
+        {
+          "type": "killHeal",
+          "amount": 3,
+          "text": "Первое убийство лечит на 3"
+        },
+        {
+          "type": "spill",
+          "amount": 1,
+          "text": "один раз за ход излишек вампиризма лечит союзника позади"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "E12",
+      "name": "Гнездо цикад",
+      "basis": "necklace",
+      "grade": "epic",
+      "stat": "health",
+      "wall": "bottom",
+      "neighbor": "ranged",
+      "perks": [
+        {
+          "type": "sting",
+          "amount": 2,
+          "text": "Первый удар по носителю даёт атакующему 2 яда"
+        },
+        {
+          "type": "regen",
+          "amount": 12,
+          "text": "Регенерация  12%"
+        },
+        {
+          "type": "entryCure",
+          "amount": 1,
+          "text": "При выходе снять 1 яд с союзника впереди"
+        },
+        {
+          "type": "backPoison",
+          "amount": 1,
+          "text": "первый выстрел в отравленного врага за ход добавляет 1 яд соседнему врагу позади него"
+        }
+      ]
+    },
+    {
+      "school": "keeper",
+      "level": 9,
+      "id": "L01",
+      "name": "Лук безмолвия",
+      "basis": "bow",
+      "grade": "legendary",
+      "stat": "damage",
+      "wall": "left",
+      "neighbor": "armor",
+      "perks": [
+        {
+          "type": "silence",
+          "amount": 1,
+          "text": "Первая стрела за ход лишает выжившую цель атаки. Одну цель нельзя лишить атаки два хода подряд"
+        },
+        {
+          "type": "doubleHit",
+          "amount": 25,
+          "text": "Двойной удар  25%"
+        },
+        {
+          "type": "weakBonus",
+          "amount": 2,
+          "text": "+2 урона ослабленным врагам"
+        },
+        {
+          "type": "silenceShield",
+          "amount": 1,
+          "text": "первая сорванная атака даёт союзникам этой линии щит"
+        }
+      ]
+    },
+    {
+      "school": "druid",
+      "level": 9,
+      "id": "L02",
+      "name": "Посох весны",
+      "basis": "staff",
+      "grade": "legendary",
+      "stat": "health",
+      "wall": "top",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "encore",
+          "amount": 1,
+          "text": "Раз за ход фактическое лечение бойца впереди даёт ему дополнительную атаку без цепочки"
+        },
+        {
+          "type": "magic",
+          "amount": 60,
+          "text": "Колдовство  60%"
+        },
+        {
+          "type": "healPurify",
+          "amount": 1,
+          "text": "Лечение снимает яд"
+        },
+        {
+          "type": "fullLine",
+          "amount": 1,
+          "text": "первое полное излечение даёт щит всем союзным бойцам этой линии"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L03",
+      "name": "Зеркальная сабля",
+      "basis": "sword",
+      "grade": "legendary",
+      "stat": "damage",
+      "wall": "right",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "lifesteal",
+          "amount": 25,
+          "text": "Вампиризм  25%"
+        },
+        {
+          "type": "splash",
+          "amount": 60,
+          "text": "Рассекающий удар  60%"
+        },
+        {
+          "type": "firstBlow",
+          "amount": 2,
+          "text": "Первый удар наносит +2 урона"
+        },
+        {
+          "type": "mirror",
+          "amount": 1,
+          "text": "при выходе создать рядом одну копию без повторного призыва"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L04",
+      "name": "Тетива грозы",
+      "basis": "bow",
+      "grade": "legendary",
+      "stat": "damage",
+      "wall": "bottom",
+      "neighbor": "armor",
+      "perks": [
+        {
+          "type": "doubleHit",
+          "amount": 25,
+          "text": "Двойной удар  25%"
+        },
+        {
+          "type": "shatterArrow",
+          "amount": 1,
+          "text": "Первый выстрел снимает щит до попадания"
+        },
+        {
+          "type": "magic",
+          "amount": 60,
+          "text": "Колдовство  60%"
+        },
+        {
+          "type": "lightning",
+          "amount": 1,
+          "text": "раз за ход при добивании ударить на половину атаки по переднему бойцу соседней линии"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L05",
+      "name": "Последний рубеж",
+      "basis": "armor",
+      "grade": "legendary",
+      "stat": "health",
+      "wall": "bottom",
+      "neighbor": "necklace",
+      "perks": [
+        {
+          "type": "entryShield",
+          "amount": 1,
+          "text": "При выходе получить щит"
+        },
+        {
+          "type": "regen",
+          "amount": 18,
+          "text": "Регенерация  18%"
+        },
+        {
+          "type": "guardDamage",
+          "amount": 3,
+          "text": "Первый полученный урон снижен на 3"
+        },
+        {
+          "type": "generalGuard",
+          "amount": 1,
+          "text": "раз за бой перехватить удар по своему генералу с открытой линии"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L06",
+      "name": "Плащ спор",
+      "basis": "armor",
+      "grade": "legendary",
+      "stat": "health",
+      "wall": "left",
+      "neighbor": "ranged",
+      "perks": [
+        {
+          "type": "sting",
+          "amount": 3,
+          "text": "Первое попадание в носителя даёт атакующему 3 яда"
+        },
+        {
+          "type": "regen",
+          "amount": 18,
+          "text": "Регенерация  18%"
+        },
+        {
+          "type": "poisonProof",
+          "amount": 1,
+          "text": "Первый урон ядом отменяется"
+        },
+        {
+          "type": "spores",
+          "amount": 2,
+          "text": "один раз при гибели отравленного врага в линии добавить по 2 яда остальным врагам этой линии"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L07",
+      "name": "Риза зарницы",
+      "basis": "armor",
+      "grade": "legendary",
+      "stat": "health",
+      "wall": "top",
+      "neighbor": "support",
+      "perks": [
+        {
+          "type": "magic",
+          "amount": 60,
+          "text": "Колдовство  60%"
+        },
+        {
+          "type": "castHeal",
+          "amount": 3,
+          "text": "Первое заклинание владельца лечит носителя на 3"
+        },
+        {
+          "type": "regen",
+          "amount": 18,
+          "text": "Регенерация  18%"
+        },
+        {
+          "type": "prayer",
+          "amount": 3,
+          "text": "после первого лечения посохом следующее заклинание восстанавливает ещё 3 здоровья всем союзным бойцам в линии носителя"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L08",
+      "name": "Неподвижная гора",
+      "basis": "armor",
+      "grade": "legendary",
+      "stat": "health",
+      "wall": "right",
+      "neighbor": "meleeArc",
+      "perks": [
+        {
+          "type": "turnGuard",
+          "amount": 1,
+          "text": "Урон от первого удара за ход снижен на 1"
+        },
+        {
+          "type": "entryShield",
+          "amount": 1,
+          "text": "При выходе получить щит"
+        },
+        {
+          "type": "regen",
+          "amount": 18,
+          "text": "Регенерация  18%"
+        },
+        {
+          "type": "survive",
+          "amount": 1,
+          "text": "один раз вместо гибели от атаки остаться с 1 здоровьем и потерять следующую атаку"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L09",
+      "name": "Глаз роя",
+      "basis": "necklace",
+      "grade": "legendary",
+      "stat": "damage",
+      "wall": "top",
+      "neighbor": "ranged",
+      "perks": [
+        {
+          "type": "turnPoison",
+          "amount": 2,
+          "text": "Первый удар за ход даёт 2 яда"
+        },
+        {
+          "type": "doubleHit",
+          "amount": 25,
+          "text": "Двойной удар  25%"
+        },
+        {
+          "type": "hunter",
+          "amount": 2,
+          "text": "+2 урона по отравленным"
+        },
+        {
+          "type": "extraTick",
+          "amount": 5,
+          "text": "раз за бой после попадания по цели с 5 и более яда немедленно разрешить один дополнительный тик её яда с обычным уменьшением стаков"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L10",
+      "name": "Медальон жатвы",
+      "basis": "necklace",
+      "grade": "legendary",
+      "stat": "damage",
+      "wall": "right",
+      "neighbor": "meleeArc",
+      "perks": [
+        {
+          "type": "lifesteal",
+          "amount": 25,
+          "text": "Вампиризм  25%"
+        },
+        {
+          "type": "splash",
+          "amount": 60,
+          "text": "Рассекающий удар  60%"
+        },
+        {
+          "type": "healKill",
+          "amount": 2,
+          "text": "Убийство лечит на 2"
+        },
+        {
+          "type": "harvest",
+          "amount": 1,
+          "text": "при первом убийстве провести одну дополнительную атаку по новой передней цели, если она есть"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L11",
+      "name": "Око корней",
+      "basis": "necklace",
+      "grade": "legendary",
+      "stat": "health",
+      "wall": "left",
+      "neighbor": "armor",
+      "perks": [
+        {
+          "type": "receiveShield",
+          "amount": 1,
+          "text": "При первом лечении получить щит"
+        },
+        {
+          "type": "magic",
+          "amount": 60,
+          "text": "Колдовство  60%"
+        },
+        {
+          "type": "regen",
+          "amount": 18,
+          "text": "Регенерация  18%"
+        },
+        {
+          "type": "breakArmy",
+          "amount": 2,
+          "text": "при первом разрушении щита носителя вернуть по 2 здоровья раненым бойцам своей армии"
+        }
+      ]
+    },
+    {
+      "school": "",
+      "level": 0,
+      "id": "L12",
+      "name": "Ветка времени",
+      "basis": "necklace",
+      "grade": "legendary",
+      "stat": "health",
+      "wall": "any",
+      "neighbor": "support",
+      "perks": [
+        {
+          "type": "wakeFront",
+          "amount": 1,
+          "text": "При выходе снять с союзника впереди пропуск атаки"
+        },
+        {
+          "type": "regen",
+          "amount": 18,
+          "text": "Регенерация  18%"
+        },
+        {
+          "type": "magic",
+          "amount": 60,
+          "text": "Колдовство  60%"
+        },
+        {
+          "type": "revive",
+          "amount": 1,
+          "text": "один раз вернуть смертельно раненого союзника впереди с 1 здоровьем до удаления с поля. Призыв не повторять"
+        }
+      ]
+    }
+  ],
+  "demoSpell": {
+    "shared": [
+      "hex_shield",
+      "hex_shield"
+    ],
+    "keeper": "splinter",
+    "druid": "spring"
+  },
+  "shop": {
+    "prices": [
+      4,
+      6,
+      8,
+      10,
+      15
+    ],
+    "refresh": 2
+  },
+  "shapes": [
+    {
+      "id": "armor",
+      "w": 3,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "sword",
+      "w": 2,
+      "h": 4,
+      "icon": 1
+    },
+    {
+      "id": "bow",
+      "w": 2,
+      "h": 4,
+      "icon": 2
+    },
+    {
+      "id": "staff",
+      "w": 2,
+      "h": 4,
+      "icon": 3
+    },
+    {
+      "id": "necklace",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "C03",
+      "w": 2,
+      "h": 4,
+      "icon": 2
+    },
+    {
+      "id": "C04",
+      "w": 1,
+      "h": 4,
+      "icon": 3
+    },
+    {
+      "id": "C05",
+      "w": 3,
+      "h": 2,
+      "icon": 0
+    },
+    {
+      "id": "C06",
+      "w": 2,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "C07",
+      "w": 3,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "C08",
+      "w": 2,
+      "h": 2,
+      "icon": 0
+    },
+    {
+      "id": "C09",
+      "w": 2,
+      "h": 1,
+      "icon": 4
+    },
+    {
+      "id": "C10",
+      "w": 1,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "C11",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "C12",
+      "w": 3,
+      "h": 1,
+      "icon": 4
+    },
+    {
+      "id": "U01",
+      "w": 2,
+      "h": 4,
+      "icon": 1
+    },
+    {
+      "id": "U02",
+      "w": 2,
+      "h": 3,
+      "icon": 2
+    },
+    {
+      "id": "U03",
+      "w": 2,
+      "h": 4,
+      "icon": 3
+    },
+    {
+      "id": "U04",
+      "w": 3,
+      "h": 2,
+      "icon": 1
+    },
+    {
+      "id": "U07",
+      "w": 3,
+      "h": 2,
+      "icon": 0
+    },
+    {
+      "id": "U08",
+      "w": 2,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "U11",
+      "w": 3,
+      "h": 1,
+      "icon": 4
+    },
+    {
+      "id": "U12",
+      "w": 1,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "R01",
+      "w": 2,
+      "h": 4,
+      "icon": 2
+    },
+    {
+      "id": "R02",
+      "w": 1,
+      "h": 5,
+      "icon": 1
+    },
+    {
+      "id": "R03",
+      "w": 3,
+      "h": 3,
+      "icon": 1
+    },
+    {
+      "id": "R04",
+      "w": 1,
+      "h": 5,
+      "icon": 3
+    },
+    {
+      "id": "R05",
+      "w": 3,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "R06",
+      "w": 4,
+      "h": 2,
+      "icon": 0
+    },
+    {
+      "id": "R07",
+      "w": 3,
+      "h": 2,
+      "icon": 0
+    },
+    {
+      "id": "R08",
+      "w": 2,
+      "h": 4,
+      "icon": 0
+    },
+    {
+      "id": "R09",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "R10",
+      "w": 1,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "R11",
+      "w": 3,
+      "h": 1,
+      "icon": 4
+    },
+    {
+      "id": "R12",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "scroll_damage",
+      "w": 1,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "scroll_damage_uncommon",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "scroll_damage_rare",
+      "w": 2,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "scroll_damage_epic",
+      "w": 2,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "scroll_damage_legendary",
+      "w": 3,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "scroll_heal",
+      "w": 3,
+      "h": 1,
+      "icon": 6
+    },
+    {
+      "id": "scroll_heal_uncommon",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "scroll_heal_rare",
+      "w": 3,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "scroll_heal_epic",
+      "w": 4,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "scroll_heal_legendary",
+      "w": 3,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "blunt",
+      "w": 1,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "blunt_uncommon",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "blunt_rare",
+      "w": 2,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "blunt_epic",
+      "w": 2,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "blunt_legendary",
+      "w": 3,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "edge",
+      "w": 3,
+      "h": 1,
+      "icon": 6
+    },
+    {
+      "id": "edge_uncommon",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "edge_rare",
+      "w": 3,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "edge_epic",
+      "w": 4,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "edge_legendary",
+      "w": 3,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "wound",
+      "w": 3,
+      "h": 1,
+      "icon": 5
+    },
+    {
+      "id": "wound_uncommon",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "wound_rare",
+      "w": 3,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "wound_epic",
+      "w": 4,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "wound_legendary",
+      "w": 3,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "bark",
+      "w": 1,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "bark_uncommon",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "bark_rare",
+      "w": 2,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "bark_epic",
+      "w": 2,
+      "h": 4,
+      "icon": 6
+    },
+    {
+      "id": "bark_legendary",
+      "w": 3,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "flame",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "flame_uncommon",
+      "w": 2,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "flame_rare",
+      "w": 3,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "flame_epic",
+      "w": 3,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "flame_legendary",
+      "w": 4,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "aid",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "aid_uncommon",
+      "w": 3,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "aid_rare",
+      "w": 3,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "aid_epic",
+      "w": 4,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "aid_legendary",
+      "w": 4,
+      "h": 4,
+      "icon": 6
+    },
+    {
+      "id": "siege",
+      "w": 1,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "siege_uncommon",
+      "w": 1,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "siege_rare",
+      "w": 1,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "siege_epic",
+      "w": 2,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "siege_legendary",
+      "w": 2,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "shelter",
+      "w": 2,
+      "h": 1,
+      "icon": 6
+    },
+    {
+      "id": "shelter_uncommon",
+      "w": 3,
+      "h": 1,
+      "icon": 6
+    },
+    {
+      "id": "shelter_rare",
+      "w": 4,
+      "h": 1,
+      "icon": 6
+    },
+    {
+      "id": "shelter_epic",
+      "w": 3,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "shelter_legendary",
+      "w": 4,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "splinter",
+      "w": 2,
+      "h": 2,
+      "icon": 7
+    },
+    {
+      "id": "spring",
+      "w": 1,
+      "h": 3,
+      "icon": 8
+    },
+    {
+      "id": "extinguish",
+      "w": 2,
+      "h": 2,
+      "icon": 7
+    },
+    {
+      "id": "wormwood",
+      "w": 2,
+      "h": 2,
+      "icon": 8
+    },
+    {
+      "id": "salt",
+      "w": 1,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "antidote",
+      "w": 4,
+      "h": 1,
+      "icon": 6
+    },
+    {
+      "id": "hex_shield",
+      "w": 2,
+      "h": 3,
+      "icon": 8
+    },
+    {
+      "id": "crystal_target",
+      "w": 1,
+      "h": 1,
+      "icon": 11
+    },
+    {
+      "id": "wither",
+      "w": 2,
+      "h": 2,
+      "icon": 5
+    },
+    {
+      "id": "wither_uncommon",
+      "w": 2,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "wither_rare",
+      "w": 3,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "wither_epic",
+      "w": 3,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "wither_legendary",
+      "w": 4,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "bloom",
+      "w": 2,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "bloom_uncommon",
+      "w": 3,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "bloom_rare",
+      "w": 3,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "bloom_epic",
+      "w": 4,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "bloom_legendary",
+      "w": 4,
+      "h": 4,
+      "icon": 6
+    },
+    {
+      "id": "burn",
+      "w": 1,
+      "h": 2,
+      "icon": 7
+    },
+    {
+      "id": "dew",
+      "w": 2,
+      "h": 1,
+      "icon": 8
+    },
+    {
+      "id": "fullDamage",
+      "w": 2,
+      "h": 1,
+      "icon": 5
+    },
+    {
+      "id": "freshHeal",
+      "w": 1,
+      "h": 2,
+      "icon": 6
+    },
+    {
+      "id": "soloDamage",
+      "w": 1,
+      "h": 3,
+      "icon": 5
+    },
+    {
+      "id": "frontHeal",
+      "w": 3,
+      "h": 1,
+      "icon": 6
+    },
+    {
+      "id": "mark",
+      "w": 2,
+      "h": 3,
+      "icon": 7
+    },
+    {
+      "id": "moss",
+      "w": 3,
+      "h": 2,
+      "icon": 8
+    },
+    {
+      "id": "rearDamage",
+      "w": 3,
+      "h": 1,
+      "icon": 5
+    },
+    {
+      "id": "rearHeal",
+      "w": 1,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "strongest",
+      "w": 1,
+      "h": 1,
+      "icon": 10
+    },
+    {
+      "id": "injured",
+      "w": 1,
+      "h": 1,
+      "icon": 10
+    },
+    {
+      "id": "mute",
+      "w": 3,
+      "h": 2,
+      "icon": 7
+    },
+    {
+      "id": "wake",
+      "w": 2,
+      "h": 2,
+      "icon": 8
+    },
+    {
+      "id": "blade",
+      "w": 2,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "reserve",
+      "w": 3,
+      "h": 3,
+      "icon": 8
+    },
+    {
+      "id": "hex_vulnerability",
+      "w": 3,
+      "h": 4,
+      "icon": 5
+    },
+    {
+      "id": "echo",
+      "w": 4,
+      "h": 3,
+      "icon": 6
+    },
+    {
+      "id": "freeze",
+      "w": 3,
+      "h": 3,
+      "icon": 7
+    },
+    {
+      "id": "restore",
+      "w": 2,
+      "h": 4,
+      "icon": 8
+    },
+    {
+      "id": "noHeal",
+      "w": 4,
+      "h": 2,
+      "icon": 7
+    },
+    {
+      "id": "thorns",
+      "w": 3,
+      "h": 3,
+      "icon": 8
+    },
+    {
+      "id": "strip",
+      "w": 2,
+      "h": 4,
+      "icon": 7
+    },
+    {
+      "id": "protect",
+      "w": 4,
+      "h": 2,
+      "icon": 8
+    },
+    {
+      "id": "crystal_lane",
+      "w": 1,
+      "h": 1,
+      "icon": 10
+    },
+    {
+      "id": "crystal_field",
+      "w": 1,
+      "h": 1,
+      "icon": 10
+    },
+    {
+      "id": "army",
+      "w": 1,
+      "h": 1,
+      "icon": 10
+    },
+    {
+      "id": "frontEnemies",
+      "w": 1,
+      "h": 1,
+      "icon": 10
+    },
+    {
+      "id": "frontAllies",
+      "w": 1,
+      "h": 1,
+      "icon": 10
+    },
+    {
+      "id": "hex_copy",
+      "w": 3,
+      "h": 4,
+      "icon": 9
+    },
+    {
+      "id": "bomb",
+      "w": 4,
+      "h": 3,
+      "icon": 7
+    },
+    {
+      "id": "seed",
+      "w": 4,
+      "h": 4,
+      "icon": 8
+    },
+    {
+      "id": "C01",
+      "w": 2,
+      "h": 4,
+      "icon": 1
+    },
+    {
+      "id": "C02",
+      "w": 1,
+      "h": 5,
+      "icon": 1
+    },
+    {
+      "id": "U05",
+      "w": 3,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "U06",
+      "w": 3,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "U09",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "U10",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "E01",
+      "w": 2,
+      "h": 5,
+      "icon": 1
+    },
+    {
+      "id": "E02",
+      "w": 3,
+      "h": 4,
+      "icon": 2
+    },
+    {
+      "id": "E03",
+      "w": 2,
+      "h": 5,
+      "icon": 3
+    },
+    {
+      "id": "E04",
+      "w": 4,
+      "h": 3,
+      "icon": 1
+    },
+    {
+      "id": "E05",
+      "w": 3,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "E06",
+      "w": 3,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "E07",
+      "w": 4,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "E08",
+      "w": 3,
+      "h": 4,
+      "icon": 0
+    },
+    {
+      "id": "E09",
+      "w": 3,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "E10",
+      "w": 2,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "E11",
+      "w": 2,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "E12",
+      "w": 3,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "L01",
+      "w": 2,
+      "h": 4,
+      "icon": 2
+    },
+    {
+      "id": "L02",
+      "w": 2,
+      "h": 4,
+      "icon": 3
+    },
+    {
+      "id": "L03",
+      "w": 2,
+      "h": 5,
+      "icon": 1
+    },
+    {
+      "id": "L04",
+      "w": 3,
+      "h": 4,
+      "icon": 2
+    },
+    {
+      "id": "L05",
+      "w": 4,
+      "h": 4,
+      "icon": 0
+    },
+    {
+      "id": "L06",
+      "w": 3,
+      "h": 4,
+      "icon": 0
+    },
+    {
+      "id": "L07",
+      "w": 4,
+      "h": 3,
+      "icon": 0
+    },
+    {
+      "id": "L08",
+      "w": 3,
+      "h": 5,
+      "icon": 0
+    },
+    {
+      "id": "L09",
+      "w": 3,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "L10",
+      "w": 3,
+      "h": 2,
+      "icon": 4
+    },
+    {
+      "id": "L11",
+      "w": 2,
+      "h": 3,
+      "icon": 4
+    },
+    {
+      "id": "L12",
+      "w": 1,
+      "h": 5,
+      "icon": 4
+    }
+  ],
+  "dust": {
+    "creatureCost": 2,
+    "spellCost": 2,
+    "salvageYield": 2
+  },
+  "rarities": [
+    {
+      "id": "common",
+      "m": "Обычный",
+      "n": "Обычное",
+      "health": 3,
+      "damage": 1,
+      "count": 0,
+      "special": false
+    },
+    {
+      "id": "uncommon",
+      "m": "Необычный",
+      "n": "Необычное",
+      "health": 4,
+      "damage": 2,
+      "count": 1,
+      "special": false
+    },
+    {
+      "id": "rare",
+      "m": "Редкий",
+      "n": "Редкое",
+      "health": 6,
+      "damage": 3,
+      "count": 2,
+      "special": false
+    },
+    {
+      "id": "epic",
+      "m": "Эпический",
+      "n": "Эпическое",
+      "health": 8,
+      "damage": 4,
+      "count": 3,
+      "special": false
+    },
+    {
+      "id": "legendary",
+      "m": "Легендарный",
+      "n": "Легендарное",
+      "health": 11,
+      "damage": 5,
+      "count": 3,
+      "special": true
+    }
+  ],
+  "dungeon1": {
+    "normal": [
+      72,
+      25,
+      3,
+      0,
+      0
+    ],
+    "elite": [
+      32,
+      40,
+      18,
+      10,
+      0
+    ],
+    "boss": [
+      0,
+      0,
+      0,
+      100,
+      0
+    ]
+  },
+  "modifiers": [
+    {
+      "id": "lifesteal",
+      "name": "вампиризма",
+      "percent": [
+        6,
+        12,
+        18,
+        25
+      ],
+      "minHeal": 1
+    },
+    {
+      "id": "doubleHit",
+      "name": "двойного удара",
+      "percent": [
+        6,
+        12,
+        18,
+        25
+      ]
+    },
+    {
+      "id": "splash",
+      "name": "рассекающего удара",
+      "percent": [
+        15,
+        25,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "magic",
+      "name": "колдовства",
+      "percent": [
+        15,
+        25,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "regen",
+      "name": "регенерации",
+      "percent": [
+        5,
+        8,
+        12,
+        18
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "mirror",
+      "name": "Двойник",
+      "trigger": "onDeploy",
+      "target": "adjacentFreeInLane",
+      "recursive": false
+    }
+  ],
+  "bases": [
+    {
+      "id": "armor",
+      "name": "доспех",
+      "gender": "m",
+      "category": "armor",
+      "stats": [
+        "health",
+        "damage"
+      ]
+    },
+    {
+      "id": "sword",
+      "name": "меч",
+      "gender": "m",
+      "category": "weapon",
+      "stats": [
+        "damage"
+      ],
+      "attack": "meleeArc"
+    },
+    {
+      "id": "bow",
+      "name": "лук",
+      "gender": "m",
+      "category": "weapon",
+      "stats": [
+        "damage"
+      ],
+      "attack": "ranged"
+    },
+    {
+      "id": "staff",
+      "name": "посох",
+      "gender": "m",
+      "category": "weapon",
+      "stats": [
+        "health"
+      ],
+      "attack": "support"
+    },
+    {
+      "id": "necklace",
+      "name": "ожерелье",
+      "gender": "n",
+      "category": "necklace",
+      "stats": [
+        "health",
+        "damage"
+      ]
+    }
+  ],
+  "strategies": [
+    {
+      "id": "adaptive",
+      "name": "Адекватный",
+      "priorities": [
+        "hitGeneral",
+        "openLane",
+        "buffAttack"
+      ],
+      "belowHpPercent": 50,
+      "defensive": [
+        "blockLane",
+        "disableThreat",
+        "protect"
+      ]
+    },
+    {
+      "id": "reckless",
+      "name": "Безрассудный",
+      "priorities": [
+        "hitGeneral",
+        "openLane",
+        "breakThrough"
+      ]
+    },
+    {
+      "id": "defender",
+      "name": "Обороняющийся",
+      "priorities": [
+        "blockLane",
+        "disableThreat",
+        "protect"
+      ]
+    },
+    {
+      "id": "legion",
+      "name": "Командир строя",
+      "priorities": [
+        "screenArchers",
+        "deployPair",
+        "weakenStrongest",
+        "openLane"
+      ]
+    },
+    {
+      "id": "channeler",
+      "name": "Заклинатель",
+      "priorities": [
+        "protectMage",
+        "growMagic",
+        "freezeThreat",
+        "hitCrowdedLane"
+      ]
+    },
+    {
+      "id": "trapper",
+      "name": "Ловчая",
+      "priorities": [
+        "devourStrongest",
+        "stunThreat",
+        "poisonHealthy",
+        "weakenLane"
+      ]
+    },
+    {
+      "id": "harvester",
+      "name": "Сборщик яда",
+      "priorities": [
+        "lethalPoisonBurst",
+        "guardWithRose",
+        "stackPoison",
+        "burstMostPoisoned"
+      ]
+    }
+  ],
+  "generalRules": {
+    "attacks": false,
+    "hasLane": false,
+    "excluded": [
+      "copy",
+      "lane",
+      "attackBuff",
+      "grantAttackAbility",
+      "spellStatus"
+    ]
+  },
+  "poison": {
+    "damagePerStack": 1,
+    "remainingFraction": 0.75,
+    "rounding": "floor"
+  },
+  "enemyStats": [
+    {
+      "id": "scout",
+      "health": 2,
+      "damage": 1
+    },
+    {
+      "id": "archer",
+      "health": 1,
+      "damage": 1
+    },
+    {
+      "id": "turtle",
+      "health": 7,
+      "damage": 1
+    },
+    {
+      "id": "mage",
+      "health": 2,
+      "damage": 2
+    },
+    {
+      "id": "golem",
+      "health": 5,
+      "damage": 2
+    },
+    {
+      "id": "knight",
+      "health": 13,
+      "damage": 2
+    },
+    {
+      "id": "bard",
+      "health": 3,
+      "damage": 1
+    },
+    {
+      "id": "maw",
+      "health": 8,
+      "damage": 3
+    },
+    {
+      "id": "thorn",
+      "health": 5,
+      "damage": 3
+    },
+    {
+      "id": "rose",
+      "health": 14,
+      "damage": 4
+    },
+    {
+      "id": "spear",
+      "health": 7,
+      "damage": 5
+    },
+    {
+      "id": "collector",
+      "health": 9,
+      "damage": 3
+    }
+  ],
+  "progression": {
+    "step": 100,
+    "maxLevel": 10
+  },
+  "encounters": [
+    {
+      "room": "normal",
+      "tier": 1,
+      "health": 16,
+      "dust": 7,
+      "xp": 20
+    },
+    {
+      "room": "elite",
+      "tier": 2,
+      "health": 22,
+      "dust": 11,
+      "xp": 40
+    },
+    {
+      "room": "boss",
+      "tier": 3,
+      "health": 25,
+      "dust": 16,
+      "xp": 60
+    }
+  ],
+  "enemyCards": [
+    {
+      "id": "rally",
+      "name": "Боевой клич",
+      "kind": "spell",
+      "target": "alliedUnits",
+      "damageBonus": 1
+    },
+    {
+      "id": "scout",
+      "name": "Ворон-разведчик",
+      "kind": "ranged",
+      "effect": "basic"
+    },
+    {
+      "id": "weaken",
+      "name": "Упадок сил",
+      "kind": "spell",
+      "target": "enemyArmy",
+      "effect": "weaken"
+    },
+    {
+      "id": "archer",
+      "name": "Лучник легиона",
+      "kind": "ranged",
+      "hp": "low",
+      "summon": "archer",
+      "adjacent": true,
+      "recursive": false
+    },
+    {
+      "id": "turtle",
+      "name": "Черепаха легиона",
+      "kind": "melee",
+      "hp": "high",
+      "attack": "low"
+    },
+    {
+      "id": "wave",
+      "name": "Волна огня",
+      "kind": "spell",
+      "target": "enemyLane",
+      "damage": "low"
+    },
+    {
+      "id": "ice",
+      "name": "Ледяной шип",
+      "kind": "spell",
+      "target": "singleEnemy",
+      "damage": "medium",
+      "freezeTurns": 1
+    },
+    {
+      "id": "mage",
+      "name": "Маг-накопитель",
+      "kind": "ranged",
+      "spellDamagePerLivingTurn": 1
+    },
+    {
+      "id": "golem",
+      "name": "Голем",
+      "kind": "melee",
+      "magicImmune": true
+    },
+    {
+      "id": "knight",
+      "name": "Рыцарь в броне",
+      "kind": "melee",
+      "hp": "high",
+      "attack": "low",
+      "weakenTurns": 1
+    },
+    {
+      "id": "bard",
+      "name": "Бард-отступник",
+      "kind": "support",
+      "hp": "low",
+      "attack": "low",
+      "weakenTurns": 1,
+      "effects": [
+        "weakenEnemyFront",
+        "buffAlliedFront"
+      ]
+    },
+    {
+      "id": "guard",
+      "name": "Стойкость",
+      "kind": "spell",
+      "target": "alliedUnits",
+      "effect": "survivalBuff"
+    },
+    {
+      "id": "maw",
+      "name": "Зубастый цветок",
+      "kind": "melee",
+      "effect": "devour",
+      "digestTurns": 1
+    },
+    {
+      "id": "thorn",
+      "name": "Шипомёт",
+      "kind": "ranged",
+      "effect": "applyPoison"
+    },
+    {
+      "id": "vine",
+      "name": "Сковывающая лоза",
+      "kind": "spell",
+      "target": "singleEnemy",
+      "stunTurns": 1
+    },
+    {
+      "id": "cloud",
+      "name": "Усыпляющее облако",
+      "kind": "spell",
+      "target": "enemyLane",
+      "attackReduction": 0.25
+    },
+    {
+      "id": "rose",
+      "name": "Рыцарь роз",
+      "kind": "melee",
+      "effect": "poisonAttacker"
+    },
+    {
+      "id": "spear",
+      "name": "Копьеметатель",
+      "kind": "ranged",
+      "effect": "applyPoison"
+    },
+    {
+      "id": "collector",
+      "name": "Маг-ядособиратель",
+      "kind": "ranged",
+      "consumesAllPoison": true,
+      "damagePerConsumedStack": 1.5
+    }
+  ],
+  "generals": [
+    {
+      "id": "raven",
+      "name": "Ворон-отступник",
+      "tier": 1,
+      "room": "normal",
+      "strategy": "adaptive",
+      "deck": [
+        {
+          "card": "rally",
+          "copies": 2
+        },
+        {
+          "card": "scout",
+          "copies": 4
+        }
+      ]
+    },
+    {
+      "id": "legionnaire",
+      "name": "Падший легионер",
+      "tier": 1,
+      "room": "normal",
+      "strategy": "legion",
+      "deck": [
+        {
+          "card": "weaken",
+          "copies": 2
+        },
+        {
+          "card": "archer",
+          "copies": 2
+        },
+        {
+          "card": "turtle",
+          "copies": 2
+        }
+      ]
+    },
+    {
+      "id": "madMage",
+      "name": "Безумный маг",
+      "tier": 1,
+      "room": "normal",
+      "strategy": "channeler",
+      "deck": [
+        {
+          "card": "wave",
+          "copies": 2
+        },
+        {
+          "card": "ice",
+          "copies": 2
+        },
+        {
+          "card": "mage",
+          "copies": 2
+        },
+        {
+          "card": "golem",
+          "copies": 2
+        }
+      ]
+    },
+    {
+      "id": "chad",
+      "name": "Рыцарь Чад",
+      "tier": 2,
+      "room": "elite",
+      "strategy": "defender",
+      "deck": [
+        {
+          "card": "knight",
+          "copies": 3
+        },
+        {
+          "card": "bard",
+          "copies": 2
+        },
+        {
+          "card": "guard",
+          "copies": 2
+        }
+      ]
+    },
+    {
+      "id": "vineLady",
+      "name": "Лозовая дама",
+      "tier": 2,
+      "room": "elite",
+      "strategy": "trapper",
+      "deck": [
+        {
+          "card": "maw",
+          "copies": 2
+        },
+        {
+          "card": "thorn",
+          "copies": 2
+        },
+        {
+          "card": "vine",
+          "copies": 2
+        },
+        {
+          "card": "cloud",
+          "copies": 2
+        }
+      ]
+    },
+    {
+      "id": "gardener",
+      "name": "Рыцарь — смотритель сада",
+      "tier": 3,
+      "room": "boss",
+      "strategy": "harvester",
+      "deck": [
+        {
+          "card": "rose",
+          "copies": 3
+        },
+        {
+          "card": "spear",
+          "copies": 3
+        },
+        {
+          "card": "collector",
+          "copies": 2
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "level": 0,
+      "id": "scroll_damage",
+      "name": "Уголь",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "addDamage",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_damage_uncommon",
+      "name": "Уголь",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "addDamage",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_damage_rare",
+      "name": "Уголь",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "addDamage",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_damage_epic",
+      "name": "Уголь",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "addDamage",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_damage_legendary",
+      "name": "Уголь",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "addDamage",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_heal",
+      "name": "Капля",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "addHealing",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_heal_uncommon",
+      "name": "Капля",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "addHealing",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_heal_rare",
+      "name": "Капля",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "addHealing",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_heal_epic",
+      "name": "Капля",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "addHealing",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "scroll_heal_legendary",
+      "name": "Капля",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "addHealing",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "blunt",
+      "name": "Тупая кромка",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerAttack",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "blunt_uncommon",
+      "name": "Тупая кромка",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerAttack",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "blunt_rare",
+      "name": "Тупая кромка",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerAttack",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "blunt_epic",
+      "name": "Тупая кромка",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerAttack",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "blunt_legendary",
+      "name": "Тупая кромка",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerAttack",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "edge",
+      "name": "Острие",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseAttack",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "edge_uncommon",
+      "name": "Острие",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseAttack",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "edge_rare",
+      "name": "Острие",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseAttack",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "edge_epic",
+      "name": "Острие",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseAttack",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "edge_legendary",
+      "name": "Острие",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseAttack",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "wound",
+      "name": "Рана",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerHealth",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "wound_uncommon",
+      "name": "Рана",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerHealth",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "wound_rare",
+      "name": "Рана",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerHealth",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "wound_epic",
+      "name": "Рана",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerHealth",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "wound_legendary",
+      "name": "Рана",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "lowerHealth",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "bark",
+      "name": "Кора",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseHealth",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "bark_uncommon",
+      "name": "Кора",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseHealth",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "bark_rare",
+      "name": "Кора",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseHealth",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "bark_epic",
+      "name": "Кора",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseHealth",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "bark_legendary",
+      "name": "Кора",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "raiseHealth",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "flame",
+      "name": "Раздувание пламени",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "woundedDamage",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "flame_uncommon",
+      "name": "Раздувание пламени",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "woundedDamage",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "flame_rare",
+      "name": "Раздувание пламени",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "woundedDamage",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "flame_epic",
+      "name": "Раздувание пламени",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "woundedDamage",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "flame_legendary",
+      "name": "Раздувание пламени",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "woundedDamage",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "aid",
+      "name": "Первая помощь",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "criticalHeal",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "aid_uncommon",
+      "name": "Первая помощь",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "criticalHeal",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "aid_rare",
+      "name": "Первая помощь",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "criticalHeal",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "aid_epic",
+      "name": "Первая помощь",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "criticalHeal",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "aid_legendary",
+      "name": "Первая помощь",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "criticalHeal",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "siege",
+      "name": "Осада",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "shieldDamage",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "siege_uncommon",
+      "name": "Осада",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "shieldDamage",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "siege_rare",
+      "name": "Осада",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "shieldDamage",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "siege_epic",
+      "name": "Осада",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "shieldDamage",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "siege_legendary",
+      "name": "Осада",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "shieldDamage",
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "shelter",
+      "name": "Укрытие",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "shieldHeal",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "shelter_uncommon",
+      "name": "Укрытие",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "shieldHeal",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "shelter_rare",
+      "name": "Укрытие",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "shieldHeal",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "shelter_epic",
+      "name": "Укрытие",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "shieldHeal",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "shelter_legendary",
+      "name": "Укрытие",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "shieldHeal",
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "splinter",
+      "name": "Заноза",
+      "category": "hex",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "poison",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "spring",
+      "name": "Родник",
+      "category": "hex",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "cleanse",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "extinguish",
+      "name": "Гашение",
+      "category": "hex",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "removeShield"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "wormwood",
+      "name": "Полынь",
+      "category": "hex",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "purify"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "salt",
+      "name": "Соль",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "poisonDamage",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "antidote",
+      "name": "Противоядие",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "poisonHeal",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "hex_shield",
+      "name": "Барьер",
+      "category": "hex",
+      "grade": "rare",
+      "school": "",
+      "effects": [
+        {
+          "type": "blockAttacks",
+          "attacks": 1
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "crystal_target",
+      "name": "Кристалл цели",
+      "category": "crystal",
+      "grade": "rare",
+      "school": "",
+      "effects": [
+        {
+          "type": "singleTarget"
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "wither",
+      "name": "Увядание",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "wither",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "wither_uncommon",
+      "name": "Увядание",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "wither",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "wither_rare",
+      "name": "Увядание",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "wither",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "wither_epic",
+      "name": "Увядание",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "wither",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "wither_legendary",
+      "name": "Увядание",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "wither",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "bloom",
+      "name": "Расцвет",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "bloom",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "bloom_uncommon",
+      "name": "Расцвет",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "bloom",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "bloom_rare",
+      "name": "Расцвет",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "bloom",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "bloom_epic",
+      "name": "Расцвет",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "bloom",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "id": "bloom_legendary",
+      "name": "Расцвет",
+      "category": "scroll",
+      "grade": "legendary",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "bloom",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "id": "burn",
+      "name": "След угля",
+      "category": "hex",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "burn",
+          "amount": 1,
+          "text": "Каждый выживший вражеский боец в области получает 1 урон в конце своего хода"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "id": "dew",
+      "name": "Капля росы",
+      "category": "hex",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "dew",
+          "amount": 1,
+          "text": "Каждый союзный боец в области восстанавливает 1 здоровье в конце своего хода"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "fullDamage",
+      "name": "Первая искра",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "fullDamage",
+          "amount": 2,
+          "text": "+2 к урону по бойцу с полным здоровьем"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "freshHeal",
+      "name": "Молодой лист",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "freshHeal",
+          "amount": 2,
+          "text": "+2 к лечению бойца, который вышел на поле в этом ходу"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "soloDamage",
+      "name": "Пепельный мел",
+      "category": "scroll",
+      "grade": "common",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "soloDamage",
+          "amount": 2,
+          "text": "+2 к урону по бойцу, который стоит один на своей стороне линии"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "frontHeal",
+      "name": "Перевязь",
+      "category": "scroll",
+      "grade": "common",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "frontHeal",
+          "amount": 2,
+          "text": "+2 к лечению переднего союзного бойца"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "mark",
+      "name": "Чёрная метка",
+      "category": "hex",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "mark",
+          "amount": 2,
+          "text": "Ближайшая атака по отмеченному бойцу наносит на 2 урона больше, затем метка исчезает"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "moss",
+      "name": "Слой мха",
+      "category": "hex",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "moss",
+          "amount": 2,
+          "text": "Ближайшая атака по бойцу наносит на 2 урона меньше, вплоть до нуля"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "rearDamage",
+      "name": "Раскол строя",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "rearDamage",
+          "amount": 3,
+          "text": "+3 к урону по бойцу, за которым есть союзник"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "rearHeal",
+      "name": "Надёжный тыл",
+      "category": "scroll",
+      "grade": "uncommon",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "rearHeal",
+          "amount": 3,
+          "text": "+3 к лечению бойца, перед которым стоит союзник"
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "id": "strongest",
+      "name": "Осколок охотника",
+      "category": "crystal",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "strongest",
+          "amount": 1,
+          "text": "Выбрать врага с наибольшей атакой в указанной линии. При равенстве выбрать ближайшего"
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "id": "injured",
+      "name": "Сердцевина рощи",
+      "category": "crystal",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "injured",
+          "amount": 1,
+          "text": "Выбрать союзника с наибольшей потерей здоровья в линии. При равенстве выбрать ближайшего"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "mute",
+      "name": "Безмолвие",
+      "category": "hex",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "mute",
+          "amount": 1,
+          "text": "Отменяет ближайшее действие вражеской поддержки на ход"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "wake",
+      "name": "Пробуждение",
+      "category": "hex",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "wake",
+          "amount": 1,
+          "text": "Снимает с союзника пропуск действия от оглушения или заморозки"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "blade",
+      "name": "Клин пламени",
+      "category": "scroll",
+      "grade": "rare",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "blade",
+          "amount": 5,
+          "text": "+5 к урону по бойцу, чья атака выше его текущего здоровья"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "reserve",
+      "name": "Запас сил",
+      "category": "hex",
+      "grade": "rare",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "reserve",
+          "amount": 3,
+          "text": "Превращает избыток прямого лечения союзного бойца во временное здоровье до конца хода, максимум 3 за срабатывание"
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "id": "hex_vulnerability",
+      "name": "Клеймо разлома",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "incomingDamageMultiplier",
+          "amount": 1,
+          "text": "Каждый выживший вражеский боец в области получает вдвое больше урона до конца своего ближайшего хода",
+          "multiplier": 2,
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "id": "echo",
+      "name": "Второе цветение",
+      "category": "scroll",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "echo",
+          "amount": 1,
+          "text": "Повторяет базовое лечение каждого затронутого союзного бойца на ближайшем союзнике позади него"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "freeze",
+      "name": "Стужа",
+      "category": "hex",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "freeze",
+          "amount": 1,
+          "text": "Вражеский боец пропускает ближайшую атаку или действие поддержки"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "restore",
+      "name": "Круговорот",
+      "category": "hex",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "restore",
+          "amount": 1,
+          "text": "Снимает временные снижения атаки и здоровья союзного бойца. Истечение снятого эффекта повторно ничего не возвращает"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "noHeal",
+      "name": "Пепельные оковы",
+      "category": "hex",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "noHeal",
+          "amount": 1,
+          "text": "Вражеский боец не может восстановить здоровье до конца своего ближайшего хода"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "thorns",
+      "name": "Терновая кожа",
+      "category": "hex",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "thorns",
+          "amount": 2,
+          "text": "До конца ближайшего хода врага возвращает атакующему бойцу 2 урона за каждое попадание. Отражение не вызывает ответное отражение"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "strip",
+      "name": "Лишение",
+      "category": "hex",
+      "grade": "epic",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "strip",
+          "amount": 1,
+          "text": "Снимает все временные прибавки к атаке у вражеского бойца"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "protect",
+      "name": "Перехват",
+      "category": "hex",
+      "grade": "epic",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "protect",
+          "amount": 1,
+          "text": "Союзный боец один раз принимает на себя следующий удар по бойцу перед ним. Перенаправленный удар нельзя перехватить повторно"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "crystal_lane",
+      "name": "Кристалл линии",
+      "category": "crystal",
+      "grade": "legendary",
+      "school": "",
+      "effects": [
+        {
+          "type": "wholeLane",
+          "amount": 1,
+          "text": "Все бойцы одной стороны в выбранной линии"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "crystal_field",
+      "name": "Кристалл поля",
+      "category": "crystal",
+      "grade": "legendary",
+      "school": "",
+      "effects": [
+        {
+          "type": "wholeField",
+          "amount": 1,
+          "text": "Обе армии и оба генерала. У генералов срабатывает только прямое действие"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "army",
+      "name": "Кристалл войска",
+      "category": "crystal",
+      "grade": "legendary",
+      "school": "",
+      "effects": [
+        {
+          "type": "army",
+          "amount": 1,
+          "text": "Все бойцы выбранной стороны во всех линиях, без генерала"
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "id": "frontEnemies",
+      "name": "Багровая призма",
+      "category": "crystal",
+      "grade": "legendary",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "frontEnemies",
+          "amount": 1,
+          "text": "Передний враг каждой занятой линии получает полное заклинание и −1 к атаке на ход"
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "id": "frontAllies",
+      "name": "Солнце кроны",
+      "category": "crystal",
+      "grade": "legendary",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "frontAllies",
+          "amount": 1,
+          "text": "Передний союзник каждой занятой линии получает полное заклинание и +1 к атаке на ход"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "hex_copy",
+      "name": "Зеркало двойника",
+      "category": "hex",
+      "grade": "legendary",
+      "school": "",
+      "effects": [
+        {
+          "type": "copyUnit",
+          "amount": 1,
+          "text": "Создаёт копию каждого затронутого бойца на свободной соседней клетке его стороны"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "bomb",
+      "name": "Обугленная кукла",
+      "category": "hex",
+      "grade": "legendary",
+      "school": "keeper",
+      "effects": [
+        {
+          "type": "bomb",
+          "amount": 3,
+          "text": "Следующая гибель отмеченного врага до конца его хода наносит 3 урона соседним бойцам его стороны в линии. Не вызывает цепного взрыва"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "id": "seed",
+      "name": "Семя бессмертия",
+      "category": "hex",
+      "grade": "legendary",
+      "school": "druid",
+      "effects": [
+        {
+          "type": "seed",
+          "amount": 1,
+          "text": "Союзный боец один раз переживает смертельный удар с 1 здоровьем. Не защищает генерала или от потери максимального здоровья"
+        }
+      ]
+    }
+  ]
+}
