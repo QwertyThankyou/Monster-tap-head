@@ -39,9 +39,30 @@ namespace Garden
             if (scrollY!=0 || mapFocus!=null) throw new Exception("К отряду");
             while(run.Phase==Phase.Map)
             {
-                var choice=run.Path.Choices.Last();
+                var goal=run.Path.Rows.SelectMany(row=>row).FirstOrDefault(n=>n.Kind=="chest" && !n.Cleared);
+                var path=run.Path.PathsTo(goal,run.Path.Reachable());
+                var choice=run.Path.Choices.FirstOrDefault(path.Contains)??run.Path.Choices.Last();
                 run.Enter(choice);
-                if(run.Phase==Phase.Camp) run.Camp(null);
+                if(run.Phase==Phase.Chest)
+                {
+                    var chest=run.Treasure;
+                    CheckGuide();
+                    if (!progress[Lesson.Chest].done)
+                    {
+                        if(lesson!=Lesson.Chest || !Book.Visit(1) || !Book.Finish()) throw new Exception("Урок сундука");
+                        lesson=null;
+                    }
+                    var item=chest.Items.First(i=>i.Spec!=null);
+                    TryChestItem(item);
+                    var candidate=editing.BestPlacement(item);
+                    if (chest.Resolved || editing.TryOn(item,candidate)==null || run.Bag.Contains(item))
+                        throw new Exception("Примерка сундука");
+                    ResetChest();
+                    if(!run.Claim(item) || run.Claim(item) || run.Bag.Contains(item)!=chest.Won)
+                        throw new Exception("Бросок сундука");
+                    run.Continue();
+                }
+                else if(run.Phase==Phase.Camp) run.Camp(null);
                 else
                 {
                     Begin();
@@ -51,7 +72,8 @@ namespace Garden
                 }
                 if (!choice.Cleared || run.Path.Current!=choice) throw new Exception("Переход "+choice.Id);
             }
-            if (run.Phase!=Phase.Victory || F.Strength!=c.power.finish) throw new Exception("Финал карты");
+            if (run.Phase!=Phase.Victory || F.Strength!=c.power.finish ||
+                run.Path.Rows.SelectMany(row=>row).Count(n=>n.Treasure?.Resolved==true)!=c.run.road.chests) throw new Exception("Финал карты");
             foreach(var preset in c.presets)
             {
                 TryPreset(preset);

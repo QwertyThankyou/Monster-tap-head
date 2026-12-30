@@ -97,6 +97,14 @@ function validate() {
   assert(c.run.route.length && c.run.route[0].rooms[0] === 'normal' && c.run.route.at(-1).rooms.every(key => key === 'boss'));
   assert(c.generals.some(g => g.room === 'normal' && g.id === c.run.tutorialEnemy), 'Генерал для обучения не найден');
   assert(c.power.finish>=c.power.start);
+  const chest=c.chest;
+  assert(positive(chest.compensation));
+  assert.deepEqual(chest.options.map(o=>o.grade),['uncommon','rare','epic']);
+  for (const {grade,chance} of chest.options) {
+    assert(Number.isInteger(chance) && chance>0 && chance<=100);
+    for(const school of c.schools) for(const pool of [c.artifacts,c.equipment])
+      assert(pool.some(a=>a.grade===grade && !a.level && (!a.school || a.school===school.id)));
+  }
   const road=c.run.road;
   const length=road.stretches.reduce((n,len)=>n+len+1,1);
   assert.equal(length,19);

@@ -18,6 +18,7 @@ namespace Garden
         public CampSpec camp;
         public GridSpec inventory;
         public ShopSpec shop;
+        public ChestSpec chest;
         public BastionSpec bastion;
         public EquipmentSpec[] equipment;
         public Preset[] presets;

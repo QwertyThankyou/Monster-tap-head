@@ -17,6 +17,18 @@ namespace Garden
                 case Lesson.Shop: ShopPicture(page); break;
                 case Lesson.Rare: RarePicture(page); break;
                 case Lesson.Camp: CampPicture(page); break;
+                case Lesson.Chest:
+                    for(int i=0;i<c.chest.options.Length;i++)
+                    {
+                        var option=c.chest.options[i];
+                        float x=184+176*i;
+                        Box(x,274,158,168,Ink,page==0?Gold:Edge,2);
+                        if (!menu && run.Treasure!=null) IconItem(run.Treasure.Items[i],x+30,285,98,98);
+                        else Tile(items,c.shapes.First(a=>a.id==(i==1?"scroll_damage":"sword")).icon,new Rect(x+30,285,98,98));
+                        Text(x,385,158,45,option.chance+"%",26,page==1?Gold:Paper,true);
+                    }
+                    Caption(254,482,374,page==0?"Примерить":"Подтвердить",true);
+                    break;
                 case Lesson.Results:
                     var school=GuideSchool;
                     int xp=profile.Experience(school);

@@ -67,6 +67,14 @@ module.exports = {
   ],
   equipment: [],
   demoSpell: { shared: ['hex_shield','hex_shield'], keeper: 'splinter', druid: 'spring' },
+  chest: {
+    compensation: 2,
+    options: [
+      { grade: 'uncommon', chance: 90 },
+      { grade: 'rare', chance: 50 },
+      { grade: 'epic', chance: 10 },
+    ],
+  },
   shop: { prices: [4, 6, 8, 10, 15], refresh: 2 },
   shapes: [
     { id: 'armor', w: 3, h: 3, icon: 0 }, { id: 'sword', w: 2, h: 4, icon: 1 },

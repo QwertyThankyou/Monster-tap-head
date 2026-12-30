@@ -11,7 +11,7 @@ namespace Garden
         readonly Dictionary<Lesson,GuideProgress> progress = new Dictionary<Lesson,GuideProgress>();
         static readonly Lesson[] Lessons = (Lesson[])Enum.GetValues(typeof(Lesson));
         static readonly string[] Titles = { "Путь к Смотрителю", "Снаряжение бойца", "Как собрать заклинание",
-            "Первый бой", "Лавка садовника", "Связи редких вещей", "Привал", "Итоги и открытия", "Игра за Друида" };
+            "Первый бой", "Лавка садовника", "Связи редких вещей", "Привал", "Итоги и открытия", "Игра за Друида", "Сундук" };
         static readonly Rect BackRect = new Rect(151,663,184,64), NextRect = new Rect(632,663,194,64),
             DoneRect = new Rect(943,652,340,76);
         bool help, isolatedGuide;
@@ -76,6 +76,7 @@ namespace Garden
             }
             switch (run.Phase)
             {
+                case Phase.Chest: return Lesson.Chest;
                 case Phase.Victory: case Phase.Defeat: return Lesson.Results;
                 case Phase.Map: return Lesson.Map;
                 case Phase.Prepare: return Lesson.Gear;
@@ -97,7 +98,7 @@ namespace Garden
             if (!focused) input.ForgetGesture();
         }
 
-        Rect IndexRow(int i) => new Rect(255,208+59*i,930,52);
+        Rect IndexRow(int i) => new Rect(255,208+53*i,930,47);
         Rect Dot(int i) => new Rect(370+50*i,673,44,44);
         bool Tapped(Rect rect) => input.Tap && rect.Contains(input.Position) && rect.Contains(input.Down);
 
@@ -246,6 +247,9 @@ namespace Garden
                     if (page==0) return ("Возьми вещь и нажми R.","Предмет повернётся. На сенсорном экране сначала нажми «Повернуть R», затем потяни вещь.");
                     if (page==1) return ("Прижми лук к левой стенке.","Отмеченный край включает эффекты II и III. У разных вещей нужная стенка может отличаться.");
                     return ("Приложи доспех к луку стороной.","У левой стенки общая сторона даёт связь IV. Первый выстрел даст щит союзнику впереди. Угол не считается. Сосед нужен только при указанной связи.");
+                case Lesson.Chest:
+                    if (page==0) return ("Выбери один из трёх предметов.","Сравни свойства и примерь вещи на картах. Примерка ничего не меняет и не тратит попытку.");
+                    return ("Проверь шанс и подтверди выбор.","Процент под вещью показывает шанс её забрать. При неудаче получишь "+c.chest.compensation+" пыли. Второй попытки нет.");
                 case Lesson.Results:
                     if (page==0) return ("Опыт за победы сохранён.","Даже при поражении ты получаешь опыт за пройденные бои. На шкале видно, сколько осталось до открытия.");
                     return ("Ищи открытые вещи в лавке.","Они доступны со следующего забега. Основы карт снова начнут с первого уровня.");

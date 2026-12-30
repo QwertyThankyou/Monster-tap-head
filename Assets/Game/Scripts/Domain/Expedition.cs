@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Garden
 {
-    public enum Phase { Map, Prepare, Battle, Reward, Camp, Victory, Defeat }
+    public enum Phase { Map, Prepare, Battle, Reward, Chest, Camp, Victory, Defeat }
 
     public class Expedition
     {
@@ -32,6 +32,7 @@ namespace Garden
         public readonly RunScore Score=new RunScore();
         public readonly Road Path;
         public int Length => Path.Rows.Length;
+        public Chest Treasure => Phase==Phase.Chest ? entered.Treasure : null;
         RoomNode entered;
         public int Depth { get; private set; }
         public int Health { get; private set; }
@@ -74,6 +75,12 @@ namespace Garden
             if (Phase!=Phase.Map || node==null || !Path.Choices.Contains(node)) return;
             entered=node;
             string room=node.Encounter;
+            if (room=="chest")
+            {
+                if (node.Treasure==null) node.Treasure=new Chest(C.chest,loot,rng,SchoolLevel);
+                Phase=Phase.Chest;
+                return;
+            }
             if (room == "camp") { Phase = Phase.Camp; return; }
             var tier = C.encounters.First(e => e.room == room).tier;
             var options = C.generals.Where(g => g.room == room && g.tier == tier).ToList();
@@ -169,9 +176,18 @@ namespace Garden
             Restock();
         }
 
+        public bool Claim(Item item)
+        {
+            var chest=Treasure;
+            if (chest==null || !chest.TryRoll(item,rng)) return false;
+            if (chest.Won) Bag.Add(item);
+            else Dust+=C.chest.compensation;
+            return true;
+        }
+
         public void Continue()
         {
-            if (Phase != Phase.Reward) return;
+            if (Phase!=Phase.Reward && Treasure?.Resolved!=true) return;
             Advance();
         }
 

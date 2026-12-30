@@ -32,7 +32,7 @@ class PrototypeTests
             book.page=total;
             Check(GuideProgress.Restore(key,1,book).page==0, "guide invalid page");
         }
-        Check(pages==24, "guide content");
+        Check(pages==26, "guide content");
     }
 
     static void Main()
@@ -40,6 +40,7 @@ class PrototypeTests
         var c = new JavaScriptSerializer().Deserialize<Config>(File.ReadAllText("Assets/Resources/GameConfig.json"));
         Reading();
         Roads(c);
+        Chests(c);
         Profiles(c);
         Stock(c);
         Expanded(c);
@@ -594,6 +595,85 @@ class PrototypeTests
         return run.Phase==Phase.Victory;
     }
 
+    sealed class ChestRandom : Random
+    {
+        public int Value,Calls;
+        public ChestRandom(int seed):base(seed) {}
+        public override int Next(int min,int max)
+        {
+            if(Value==0) return base.Next(min,max);
+            Check(min==1 && max==101,"chest roll range");
+            Calls++;
+            return Value;
+        }
+    }
+
+    static void Chests(Config c)
+    {
+        var chances=new[]{90,50,10};
+        var successes=new int[chances.Length];
+        for(int pick=0;pick<chances.Length;pick++)
+        for(int roll=1;roll<=100;roll++)
+        {
+            var rng=new ChestRandom(pick*100+roll);
+            var school=c.schools[roll%2];
+            var profile=new Profile{keeperXp=roll%4<2?0:5500,druidXp=roll%4<2?0:5500,druidUnlocked=true};
+            var run=new Expedition(c,false,rng,school,profile);
+            var road=run.Path;
+            var goal=road.Rows.SelectMany(row=>row).First(n=>n.Kind=="chest");
+            while(run.Depth<goal.Depth)
+            {
+                var path=road.PathsTo(goal,road.Reachable());
+                run.Enter(road.Choices.First(path.Contains));
+                if(run.Phase==Phase.Camp) run.Camp(null);
+                else { run.Begin(); run.Fight.Boss.Hp=0; run.Finish(); run.Continue(); }
+            }
+            int dust=run.Dust,xp=run.Score.Experience,health=run.Health;
+            var growth=run.Cards.Select(a=>a.Core.Experience).ToArray();
+            var bag=run.Bag.ToArray();
+            var battle=run.Fight;
+            run.Enter(goal);
+            var chest=run.Treasure;
+            Check(run.Phase==Phase.Chest && chest.Items.Length==3 && chest.Items.Any(i=>i.Spec!=null) &&
+                chest.Items.Any(i=>i.Spell!=null) && run.Fight==battle,"chest mix");
+            var loot=new Loot(c,new Random(0),school);
+            rng.Value=roll;
+            foreach(var item in chest.Items)
+            {
+                int i=Array.IndexOf(chest.Items,item);
+                string tier=new[]{"uncommon","rare","epic"}[i];
+                Check(c.rarities[item.Grade].id==tier && chest.Chance(item)==chances[i] &&
+                    loot.Available(tier,item.Spell!=null,run.SchoolLevel).Contains(item.Shape.id),"chest filter");
+                var card=run.Cards.First(k=>k.Spell==(item.Spell!=null));
+                var old=card.Gear.ToArray();
+                var gem=card.Crystal;
+                var candidate=card.BestPlacement(item);
+                var view=card.TryOn(item,candidate);
+                Check(view!=null && (item.Crystal?view.Crystal==item:view.Gear.Contains(candidate)) &&
+                    card.Gear.SequenceEqual(old) && card.Crystal==gem && !run.Equip(card,item),"read only preview");
+            }
+            var selected=chest.Items[pick];
+            run.Continue();
+            run.Enter(goal);
+            Check(!run.Claim(selected.At(0,0,0)) && run.Treasure==chest && !chest.Resolved &&
+                rng.Calls==0 && run.Bag.SequenceEqual(bag),"no early roll");
+            Check(run.Claim(selected) && !run.Claim(chest.Items[(pick+1)%3]) && !run.Claim(selected),"one claim");
+            bool won=roll<=chances[pick];
+            if(won) successes[pick]++;
+            Check(chest.Won==won && chest.Selected==selected && chest.Roll==roll &&
+                run.Dust==dust+(won?0:c.chest.compensation) && run.Bag.Count==bag.Length+(won?1:0) &&
+                run.Bag.Contains(selected)==won,"exclusive reward");
+            run.Continue();
+            run.Continue();
+            run.Enter(goal);
+            Check(run.Depth==goal.Depth+1 && run.Phase==Phase.Map && !run.Claim(selected) &&
+                goal.Treasure==chest && rng.Calls==1 && run.Score.Experience==xp && run.Health==health &&
+                growth.SequenceEqual(run.Cards.Select(a=>a.Core.Experience)),"no repeated result or XP");
+        }
+        Check(successes.SequenceEqual(chances),"exact odds");
+        Console.WriteLine("Chest OK: "+string.Join("/",successes)+" successes per 100");
+    }
+
     static void Roads(Config c)
     {
         var patterns=new HashSet<string>();
@@ -655,7 +735,12 @@ class PrototypeTests
                 foreach(var invalid in all.Except(options)) run.Enter(invalid);
                 Check(run.Phase==Phase.Map,"locked nodes");
                 run.Enter(chosen);
-                if(chosen.Kind=="camp") run.Camp(null);
+                if(chosen.Kind=="chest")
+                {
+                    Check(run.Claim(run.Treasure.Items[0]),"road claim");
+                    run.Continue();
+                }
+                else if(chosen.Kind=="camp") run.Camp(null);
                 else
                 {
                     Check(run.Fight.Opponent.room==chosen.Encounter && run.Fight.Strength==

@@ -48,7 +48,7 @@ namespace Garden
         void CoreSlot()
         {
             var core=editing.Core;
-            bool hot=held==null && Over(293,98,335,52);
+            bool hot=!fitting && held==null && Over(293,98,335,52);
             Box(293,98,335,52,Panel,hot ? Paper : core==null ? Red : Mint,2);
             if (core==null)
             {
@@ -274,7 +274,7 @@ namespace Garden
                 if (moving) GUI.color=Fade(color,0.72f);
                 IconItem(item,x,y,w,h);
                 GUI.color = color;
-                if (Over(x,y,w,h)) Handle(item,false,x,y);
+                if (!fitting && Over(x,y,w,h)) Handle(item,false,x,y);
             }
             foreach (var piece in Shown.Gear.Where(g=>g.Spec!=null)) DrawConnections(piece,s);
             if (proposal!=null && preview==null)
@@ -293,10 +293,10 @@ namespace Garden
                 Text(517,272,116,64,(Shown.Healing?"Лечение\n":"Урон\n")+Shown.Power(c),21,Gold,true);
                 Text(516,363,118,45,"Кристалл",18,Mint);
                 Box(527,414,96,96,Panel,Mint);
-                if (editing.Crystal != null)
+                if (Shown.Crystal != null)
                 {
-                    IconItem(editing.Crystal,530,417,90,90);
-                    if(Over(527,414,96,96)) Handle(editing.Crystal,false,527,414);
+                    IconItem(Shown.Crystal,530,417,90,90);
+                    if(!fitting && Over(527,414,96,96)) Handle(editing.Crystal,false,527,414);
                 }
                 else Text(528,414,94,96,"+",36,Mint);
             }
@@ -430,7 +430,7 @@ namespace Garden
             }
             Fill(x+22,478,w-44,1,Edge);
             bool invalid=proposal!=null && preview==null;
-            string action=invalid?"Не помещается. При отпускании вернётся на место.":
+            string action=fitting?("Шанс "+run.Treasure.Chance(chestItem)+"%   ·   При неудаче +"+c.chest.compensation+" пыли"):invalid?"Не помещается. При отпускании вернётся на место.":
                 shop?"Купить за "+item.Price+" пыли":held!=null?"R   повернуть     /     Esc   отменить":
                 placed || editing.Crystal==item?"Клик   снять     /     Перетаскивание + R   повернуть":
                 "Клик   надеть     /     Распыление   +"+c.dust.salvageYield+" пыли";

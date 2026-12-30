@@ -118,6 +118,12 @@ namespace Garden
             Core = source.Core;
             Spell = source.Spell;
             Side = source.Side;
+            if (candidate.Crystal)
+            {
+                Crystal=candidate;
+                Gear.AddRange(source.Gear);
+                return;
+            }
             Crystal = source.Crystal;
             foreach (var piece in source.Gear) Gear.Add(piece == original ? candidate : piece);
             if (!source.Gear.Contains(original)) Gear.Add(candidate);
@@ -133,6 +139,12 @@ namespace Garden
                 Gear.Any(i => i != original && candidate.X < i.X+i.Width && candidate.X+candidate.Width > i.X &&
                          candidate.Y < i.Y+i.Height && candidate.Y+candidate.Height > i.Y)) return null;
             return new Card(this, original, candidate);
+        }
+
+        public Card TryOn(Item item,Item candidate)
+        {
+            if (item.Crystal) return Spell ? new Card(this,item,item) : null;
+            return candidate==null ? null : Preview(item,candidate);
         }
 
         public bool Fits(Item item, int x, int y) => Preview(item, item.At(x,y,item.Rotation)) != null;

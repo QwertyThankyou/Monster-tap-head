@@ -75,6 +75,7 @@ namespace Garden
         {
             if (!training && !preview && !profile.CanPlay(c.schools[schoolIndex])) return;
             resultItems=null;
+            ResetChest();
             selecting=false;
             run = new Expedition(c, tutorial, Environment.GetCommandLineArgs().Contains("-garden-smoke") ? new Random(11) : new Random(),c.schools[training ? 0 : schoolIndex],profile,shortRoute || preview || training);
             mapDepth=-1;
@@ -104,6 +105,7 @@ namespace Garden
                 else if (quit) quit = false;
                 else if (held != null || rotateNext) CancelDrag();
                 else if (salvage != null) salvage = null;
+                else if (run.Phase==Phase.Chest && chestItem!=null) ResetChest();
                 else if (practice && current == null) menu = true;
                 else if (inventory) inventory = false;
                 else if (pile != null) pile = null;
@@ -239,6 +241,7 @@ namespace Garden
                 Button(740,505,340,66,"Всё равно начать",Begin);
             }
             else if (quit) Confirm();
+            else if (run.Phase==Phase.Chest) ChestScreen();
             else if (inventory || run.Phase == Phase.Reward) Inventory();
             else if (pile != null) Pile();
             else

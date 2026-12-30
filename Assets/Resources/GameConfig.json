@@ -2076,6 +2076,23 @@
     "keeper": "splinter",
     "druid": "spring"
   },
+  "chest": {
+    "compensation": 2,
+    "options": [
+      {
+        "grade": "uncommon",
+        "chance": 90
+      },
+      {
+        "grade": "rare",
+        "chance": 50
+      },
+      {
+        "grade": "epic",
+        "chance": 10
+      }
+    ]
+  },
   "shop": {
     "prices": [
       4,
