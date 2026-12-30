@@ -9,7 +9,7 @@ namespace Garden
         const string ProfileKey="Garden.Profile.v1";
         Profile profile;
         Item[] resultItems;
-        bool selecting,revealDruid,skipResults;
+        bool selecting,revealDruid,revealPrestige,skipResults;
         float resultTime;
 
         void LoadProfile()
@@ -22,6 +22,7 @@ namespace Garden
                 if (saved!=null)
                 {
                     profile=saved;
+                    profile.maxPrestige=Mathf.Clamp(profile.maxPrestige,0,c.prestige.Length-1);
                     int index=Array.FindIndex(c.schools,s=>s.id==saved.selected && saved.CanPlay(s));
                     if (index>=0) schoolIndex=index;
                 }
@@ -131,6 +132,7 @@ namespace Garden
                 resultTime=0;
                 skipResults=false;
                 revealDruid=score.NewDruid;
+                revealPrestige=score.NewPrestige!=null;
             }
             if (!Reading) resultTime+=Time.unscaledDeltaTime;
             int xp=AnimatedExperience(score,out int card);
@@ -141,7 +143,19 @@ namespace Garden
                 PortraitGarden(true,720,277);
                 Text(395,401,650,65,"Открыт Друид",46,Mint,true);
                 Text(395,480,650,110,"Ты освободил сад за Хранительницу. Теперь можно начать новый забег с живицей и магией исцеления.",25,Paper);
-                Button(530,634,380,70,"К итогам",()=>revealDruid=false,true);
+                Button(530,634,380,70,revealPrestige?"Следующая награда":"К итогам",()=>revealDruid=false,true);
+                return;
+            }
+            if (!playing && revealPrestige)
+            {
+                var mode=score.NewPrestige;
+                Box(318,130,804,640,Ink,Gold,2,24);
+                Text(360,180,720,50,"Новая сложность для обеих школ",24,Paper,true);
+                Text(360,242,720,82,mode.name,52,Gold,true);
+                Text(384,348,672,118,EnemyPreview(mode),24,Paper);
+                Text(360,482,720,46,"Опыт персонажа +"+(mode.xp-100)+"%",27,Mint,true);
+                Text(360,532,720,48,ExperiencePreview(mode),22,Paper);
+                Button(530,634,380,70,"К итогам",()=>revealPrestige=false,true);
                 return;
             }
             bool won=run.Phase==Phase.Victory;
@@ -149,7 +163,7 @@ namespace Garden
             Box(662,42,730,714,Ink,Edge,2,22);
             PortraitGarden(run.School.healing,343,145);
             Text(75,239,536,56,won?"Сад освобождён":"Генерал пал",39,won?Gold:Red,true);
-            Text(75,297,536,37,run.School.name+"   ·   "+xp+" опыта всего",21,Dim);
+            Text(75,297,536,37,run.School.name+"   ·   "+run.Mode.name+"   ·   "+xp+" опыта всего",21,Dim);
             int row=0;
             foreach(var room in c.encounters)
             {
@@ -157,7 +171,7 @@ namespace Garden
                 int wins=score.Wins(room.room);
                 string name=room.room=="normal"?"Обычные бои":room.room=="elite"?"Элита":"Босс";
                 Text(96,y,300,38,name+"   × "+wins,21,Paper,false,true);
-                Text(420,y,160,38,"+"+wins*room.xp+" опыта",20,Dim);
+                Text(420,y,160,38,"+"+wins*run.Mode.Experience(room)+" опыта",20,Dim);
             }
             Fill(94,479,496,1,Edge);
             Text(90,490,505,52,"+"+score.Experience+" опыта     ·     "+score.Dust+" пыли за бои",24,Gold,true);

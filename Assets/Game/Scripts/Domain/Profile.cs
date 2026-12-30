@@ -21,16 +21,21 @@ namespace Garden
     public sealed class RunScore
     {
         readonly Dictionary<int,Encounter> cleared=new Dictionary<int,Encounter>();
-        public int Experience => cleared.Values.Sum(room=>room.xp);
+        readonly PrestigeSpec mode;
+        internal RunScore(PrestigeSpec mode) { this.mode=mode; }
+        public int Experience { get; private set; }
         public int Dust => cleared.Values.Sum(room=>room.dust);
         public int Wins(string kind) => cleared.Values.Count(room=>room.room==kind);
         public int Before { get; internal set; }
         public int After { get; internal set; }
         public bool Saved { get; internal set; }
         public bool NewDruid { get; internal set; }
+        public PrestigeSpec NewPrestige { get; internal set; }
         internal void Record(int depth,Encounter room)
         {
-            if (!cleared.ContainsKey(depth)) cleared.Add(depth,room);
+            if (cleared.ContainsKey(depth)) return;
+            cleared.Add(depth,room);
+            Experience+=mode.Experience(room);
         }
     }
 
@@ -39,6 +44,7 @@ namespace Garden
     {
         public int keeperXp,druidXp;
         public bool druidUnlocked;
+        public int maxPrestige;
         public string selected;
         public int Experience(SchoolSpec school) => school.healing?druidXp:keeperXp;
         public bool CanPlay(SchoolSpec school) => !school.healing || druidUnlocked;
@@ -56,6 +62,11 @@ namespace Garden
             else keeperXp=score.After;
             score.NewDruid=won && !run.School.healing && !druidUnlocked;
             druidUnlocked|=score.NewDruid;
+            if (won && run.Path.Generated && run.Prestige==maxPrestige && maxPrestige+1<run.C.prestige.Length)
+            {
+                maxPrestige++;
+                score.NewPrestige=run.C.prestige[maxPrestige];
+            }
             score.Saved=true;
             return true;
         }

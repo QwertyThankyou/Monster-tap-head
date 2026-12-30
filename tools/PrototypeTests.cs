@@ -32,7 +32,7 @@ class PrototypeTests
             book.page=total;
             Check(GuideProgress.Restore(key,1,book).page==0, "guide invalid page");
         }
-        Check(pages==28 && GuideProgress.Count(Lesson.Event)==2, "guide content");
+        Check(pages==30 && GuideProgress.Count(Lesson.Event)==2 && GuideProgress.Count(Lesson.Prestige)==2, "guide content");
     }
 
     static void Main()
@@ -43,6 +43,7 @@ class PrototypeTests
         Chests(c);
         Events(c);
         Profiles(c);
+        Prestige(c);
         Stock(c);
         Expanded(c);
         int starterWins=Enumerable.Range(0,100).Count(seed=>StarterRoute(c,seed));
@@ -1023,6 +1024,101 @@ class PrototypeTests
         Check(patterns.Count>1 && split && merge && alternate && eliteCounts.SetEquals(new[]{3,4}),"random layouts");
         Check(c.power.At(0,1)==c.power.start && c.power.At(18,19)==c.power.finish,"power endpoints");
         Console.WriteLine("Road OK: 1000 maps, "+patterns.Count+" width patterns, 32 complete routes");
+    }
+
+    static void Prestige(Config c)
+    {
+        var json=new JavaScriptSerializer();
+        var profile=json.Deserialize<Profile>("{\"keeperXp\":50}");
+        Check(new Expedition(c,false,new Random(1),profile:profile,prestige:1).Prestige==0,"locked on old profile");
+        var expectedXp=new[]{120,132,144};
+        var health=new[]{38,41,45};
+        int dust=-1,coreXp=-1;
+        string stock=null;
+        foreach(int level in new[]{0,1,2,1,0})
+        {
+            var mode=c.prestige[level];
+            var score=new RunScore(mode);
+            for(int i=0;i<c.encounters.Length;i++)
+            {
+                score.Record(i,c.encounters[i]);
+                score.Record(i,c.encounters[i]);
+            }
+            Check(score.Experience==expectedXp[level] && score.Dust==34,"prestige room totals");
+            var school=c.schools[level==1?1:0];
+            int before=profile.Experience(school);
+            int unlocked=profile.maxPrestige;
+            var run=new Expedition(c,false,new Random(871),school,profile,prestige:level);
+            int xp=0;
+            Check(run.Prestige==level && profile.CanPlay(school),"shared unlock");
+            while(run.Phase==Phase.Map)
+            {
+                var node=run.Path.Choices.First();
+                run.Enter(node);
+                if (run.Phase==Phase.Camp) { run.Camp(null); continue; }
+                if (run.Phase==Phase.Event) { LeaveEvent(run); continue; }
+                if (run.Phase==Phase.Chest) { run.Claim(run.Treasure.Items[0]); run.Continue(); continue; }
+                if (node.Kind=="boss") Check(run.Fight.Boss.Max==health[level],"single rounding, boss "+level);
+                run.Begin();
+                run.Fight.Boss.Hp=0;
+                run.Finish();
+                xp+=c.encounters.Single(e=>e.room==node.Kind).xp*(10+level)/10;
+                Check(profile.Complete(run)==(node.Kind=="boss"),"unlock at last shop");
+                run.Continue();
+            }
+            bool next=unlocked==level && level<2;
+            Check(run.Phase==Phase.Victory && !profile.Complete(run) && run.Score.Experience==xp &&
+                profile.Experience(school)==before+xp && run.Score.NewDruid==(unlocked==0) &&
+                run.Score.NewPrestige==(next?c.prestige[level+1]:null) &&
+                profile.maxPrestige==unlocked+(next?1:0),"sequential unlock / replay "+level);
+            if(dust<0) { dust=run.Dust; coreXp=run.Cards[0].Core.Experience; }
+            Check(run.Dust==dust && run.Cards[0].Core.Experience==coreXp,"no multiplier on dust or foundations");
+            profile=json.Deserialize<Profile>(json.Serialize(profile));
+
+            var loss=new Expedition(c,false,new Random(39),school,new Profile{maxPrestige=2},prestige:level);
+            WinRoom(loss,loss.Health);
+            var grades=string.Join(",",loss.GearOffer.Concat(loss.SpellOffer).Select(x=>x.Grade));
+            if (stock==null) stock=grades;
+            Check(stock==grades,"same shop rolls");
+            loss.Continue();
+            loss.Choose("normal");
+            loss.Begin();
+            loss.Fight.Hero.Hp=0;
+            loss.Finish();
+            before=profile.Experience(school);
+            int limit=profile.maxPrestige;
+            Check(profile.Complete(loss) && profile.maxPrestige==limit &&
+                profile.Experience(school)==before+20+level*2,"retain earned xp on defeat");
+        }
+        Check(c.prestige[1].Experience(new Encounter{xp=5})==6,"half up xp");
+        Check(new Expedition(c,false,new Random(1),profile:profile,shortRoute:true,prestige:2).Prestige==0 &&
+            new Expedition(c,true,new Random(1),profile:profile,prestige:2).Prestige==0,"short paths stay normal");
+
+        var cards=new Expedition(c,false,new Random(1)).Cards;
+        foreach(var room in c.encounters)
+        for(int level=0;level<c.prestige.Length;level++)
+        {
+            var battle=new Battle(c,new Random(19),c.generals.First(g=>g.room==room.room),
+                c.run.health,false,mode:c.prestige[level]);
+            battle.Start(cards);
+            battle.FoeDeck.Draw.Clear();
+            battle.FoeDeck.Hand.Add(c.enemyCards.Single(e=>e.id=="ice"));
+            battle.Play(null).ToList();
+            Check(battle.Hero.Max-battle.Hero.Hp==(level==2?6:5),"direct damage");
+            battle.FoeDeck.Discard.Clear();
+            battle.FoeDeck.Hand.Add(c.enemyCards.Single(e=>e.id=="archer"));
+            var played=battle.Play(null).ToList().Single(b=>b.Source==battle.Boss).Target;
+            var pair=battle.Field.Side(true).ToArray();
+            int shield=level==2 && room.room!="normal"?1:0;
+            Check(pair.Length==2 && played.Shield==shield && pair.Single(u=>u!=played).Shield==0 &&
+                played.Duplicate().Shield==0 && battle.Boss.Shield==0,"shield only on played unit");
+            battle.FoeDeck.Discard.Clear();
+            battle.FoeDeck.Hand.Add(c.enemyCards.Single(e=>e.id=="spear"));
+            battle.Play(null).ToList();
+            var spear=battle.Field.Side(true).Single(u=>u.Type.id=="spear");
+            Check(spear.Shield==0 && spear.Max==(level==0?7:8) && spear.Damage==(level==2?6:5),"unit stats and second deployment");
+        }
+        Console.WriteLine("Prestige OK: 120/132/144 xp, boss 38/41/45, unlocks, loss, shields and damage");
     }
 
     static void Profiles(Config c)

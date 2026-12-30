@@ -118,17 +118,24 @@ namespace Garden
             return options[rng.Next(options.Count)];
         }
 
+        bool deployedEnemy;
         Beat ResolveMove(Move choice)
         {
             var card = choice.Card;
             if (card.kind != "spell")
             {
                 var u = EnemyUnit(card);
+                if (!deployedEnemy && mode.Shield(Opponent.room)>0)
+                {
+                    u.Shield=mode.firstShield;
+                    u.PrestigeShield=true;
+                }
+                deployedEnemy=true;
                 Field.Add(u, true, choice.Row, choice.Col);
                 int next = Field.Adjacent(u);
                 if (next >= 0 && !string.IsNullOrEmpty(card.summon))
                     Field.Add(EnemyUnit(c.enemyCards.First(a => a.id == card.summon)), true, u.Row, next, true);
-                return new Beat("Противник выставляет бойца: " + card.name, Boss, u);
+                return new Beat("Противник выставляет бойца: " + card.name + (u.Shield>0?"   •   Щит":""), Boss, u);
             }
 
             var target = choice.Victim;

@@ -97,7 +97,10 @@ namespace Garden
                 return;
             }
             string stage=run.Phase==Phase.Prepare?"Подготовка":F.EnemyTurn?"Ход врага":F.Busy?"Действие":"Ваш ход";
-            Text(478,86,484,52,(run.Phase==Phase.Prepare?"":F.Round+"   /   ")+stage+"    •    Мощность "+F.Strength+"%",21,Paper,true);
+            string caption=(run.Phase==Phase.Prepare?"":F.Round+"   /   ")+stage+"    •    Мощность "+F.Strength+"%";
+            if (run.Prestige>0) caption+="   ·   "+run.Mode.name;
+            Text(478,86,484,52,caption,21,Paper,true);
+            if (run.Prestige>0 && Over(475,86,490,52)) tip=EnemyPreview(run.Mode);
         }
 
         void Ground(bool enemy,int row,int col)

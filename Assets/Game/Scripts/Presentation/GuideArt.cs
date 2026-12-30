@@ -18,6 +18,16 @@ namespace Garden
                 case Lesson.Rare: RarePicture(page); break;
                 case Lesson.Camp: CampPicture(page); break;
                 case Lesson.Event: EventPicture(page); break;
+                case Lesson.Prestige:
+                    for(int i=0;i<c.prestige.Length;i++)
+                    {
+                        var mode=c.prestige[i];
+                        float y=225+i*116;
+                        Box(172,y,536,108,Ink,i==profile.maxPrestige?Gold:Edge,2);
+                        Text(185,y+3,510,32,mode.name,21,i==profile.maxPrestige?Gold:Paper,true);
+                        Text(185,y+36,510,66,page==0?EnemyPreview(mode):ExperiencePreview(mode),18,page==0?Paper:Mint);
+                    }
+                    break;
                 case Lesson.Chest:
                     for(int i=0;i<c.chest.options.Length;i++)
                     {

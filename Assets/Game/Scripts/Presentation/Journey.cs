@@ -6,15 +6,49 @@ namespace Garden
 {
     public partial class GardenGame
     {
+        int selectedPrestige;
+
+        string ExperiencePreview(PrestigeSpec mode) =>
+            "Опыт за бой / элиту / босса:  "+string.Join(" / ",c.encounters.Select(e=>mode.Experience(e)));
+
+        static string EnemyPreview(PrestigeSpec mode)
+        {
+            string text=mode.health==100 ? "Базовая мощность карты" : "Здоровье врагов +"+(mode.health-100)+"%";
+            if (mode.damage>100) text+=" · Атаки и прямые заклинания +"+(mode.damage-100)+"%";
+            if (mode.firstShield>0) text+="\nПервый боец элиты и босса получает щит.";
+            return text;
+        }
+
+        void DifficultyPicker()
+        {
+            Text(80,187,490,38,"Сложность длинного пути",23,Gold,true,true);
+            for(int i=0;i<c.prestige.Length;i++)
+            {
+                int index=i;
+                bool locked=i>profile.maxPrestige;
+                float x=80+i*161;
+                Button(x,237,152,57,c.prestige[i].name,locked?null:()=>selectedPrestige=index,i==selectedPrestige);
+                if (locked && Over(x,237,152,57))
+                    tip="Победи на длинном пути: "+c.prestige[i-1].name;
+            }
+            var mode=c.prestige[selectedPrestige];
+            Text(80,305,490,93,EnemyPreview(mode),20,Paper,false,true);
+            Text(80,400,490,42,ExperiencePreview(mode),21,Mint,true,true);
+            string hint=profile.maxPrestige<c.prestige.Length-1 ?
+                "Для открытия «"+c.prestige[profile.maxPrestige+1].name+"» пройди сад на сложности «"+c.prestige[profile.maxPrestige].name+"».":
+                "Все сложности открыты для обеих школ.";
+            Text(80,450,480,73,hint,18,Dim,false,true);
+        }
+
         void Title()
         {
             if (shelf) { TestShelf(); return; }
             Fill(0, 0, 645, H, Fade(Ink, 0.79f));
             Fill(644, 0, 2, H, Fade(Gold, 0.5f));
-            Text(75, 120, 500, 35, "П О Д З Е М Е Л Ь Е     /     Г Л А В А    I", 17, Gold, true, true);
-            Text(72, 174, 520, 200, "Терновый\nсад", 86, Paper, true, true);
-            Fill(80, 407, 80, 3, Gold);
-            Text(80, 438, 462, 112, "Снаряди карты, пробей оборону противника и победи смотрителя сада.", 26, Paper, false, true);
+            Text(80,35,500,35,"П О Д З Е М Е Л Ь Е     /     Г Л А В А    I",17,Gold,true,true);
+            Text(76,75,544,87,"Терновый сад",66,Paper,true,true);
+            Fill(80,169,470,2,Edge);
+            DifficultyPicker();
             Box(715,157,650,573,Fade(Ink,0.94f),Edge,2,18);
             Text(749,182,582,49,"Выбери персонажа",31,Paper,true);
             Text(749,232,582,34,selecting?"Выбери школу для следующего забега":"Уровни персонажей сохраняются между забегами",18,Dim);
@@ -37,8 +71,8 @@ namespace Garden
                 Text(1032,y+128,280,40,locked?"Только на тестовой полке":ProgressLabel(xp),18,chosen?tone:Dim,true);
                 if (!locked) Hit(750,y,580,184,()=>SelectSchool(index));
             }
-            Button(80,544,450,43,"Короткий путь   ·   "+c.run.route.Length+" комнат",()=>NewGame(false,shortRoute:true));
-            Button(80, 594, 450, 72, "Войти в сад  ·  "+c.run.road.Length+" комнат", () => NewGame(false), true);
+            Button(80,544,450,43,"Короткий путь   ·   Обычная",()=>NewGame(false,shortRoute:true));
+            Button(80,594,450,72,"Войти в сад  ·  "+c.prestige[selectedPrestige].name,()=>NewGame(false),true);
             Button(80, 684, 450, 62, "Обучение   /   бой с Вороном", () => NewGame(true));
             Button(80, 762, 450, 62, "Стрелок бастиона   /   тренировка", StartPractice);
             Text(80, 835, 450, 50, "Выбор мышью    ·    1–9  карты    ·    Esc  назад", 17, Dim);

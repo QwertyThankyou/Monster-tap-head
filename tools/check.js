@@ -31,6 +31,13 @@ function validateEvents(events) {
 function validate() {
   validateEvents(c.events);
   const positive = n => Number.isSafeInteger(n) && n > 0;
+  assert.equal(c.prestige.length, 3);
+  for (const [i, p] of c.prestige.entries()) {
+    assert(p.name && [p.health,p.damage,p.xp].every(positive) && [0,1].includes(p.firstShield));
+    if (i === 0) assert.deepEqual([p.health,p.damage,p.xp,p.firstShield], [100,100,100,0]);
+    else assert(p.health > c.prestige[i-1].health &&
+      p.xp > c.prestige[i-1].xp && p.damage >= c.prestige[i-1].damage);
+  }
   assert(c.turn.actions === 2 && c.turn.playerStarts, 'Для первого прототипа доступен только план Б');
   assert(c.board.creaturesPerCell === 1 && c.spell.crystalSlots === 1, 'Поддерживается одна фигура на клетку и один кристалл на заклинание');
   assert(c.generalRules.attacks === false && c.generalRules.hasLane === false);

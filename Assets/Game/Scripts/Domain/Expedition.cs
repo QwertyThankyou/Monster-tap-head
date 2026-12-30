@@ -29,7 +29,9 @@ namespace Garden
         readonly Random rng;
         readonly Loot loot;
         public readonly int SchoolLevel;
-        public readonly RunScore Score=new RunScore();
+        public readonly RunScore Score;
+        public readonly int Prestige;
+        public PrestigeSpec Mode => C.prestige[Prestige];
         public readonly Road Path;
         public int Length => Path.Rows.Length;
         public Chest Treasure => Phase==Phase.Chest ? entered.Treasure : null;
@@ -45,10 +47,13 @@ namespace Garden
         public bool Short => Tutorial && Depth == 0;
         public int RestAmount => Math.Min(C.run.health - Health, (int)Math.Round(C.run.health * C.camp.healFraction, MidpointRounding.AwayFromZero));
 
-        public Expedition(Config config, bool tutorial, Random random, SchoolSpec school = null, Profile profile=null,bool shortRoute=false)
+        public Expedition(Config config, bool tutorial, Random random, SchoolSpec school = null, Profile profile=null,bool shortRoute=false,int prestige=0)
         {
             C = config;
             Path=tutorial || shortRoute ? new Road(C.run.route) : new Road(C.run.road,new Random(random.Next()));
+            Prestige=Path.Generated && prestige>=0 && prestige<C.prestige.Length &&
+                prestige<=(profile?.maxPrestige??0) ? prestige : 0;
+            Score=new RunScore(Mode);
             Tutorial = tutorial;
             rng = random;
             School = school ?? C.schools[0];
@@ -92,7 +97,7 @@ namespace Garden
             var options = C.generals.Where(g => g.room == room && g.tier == tier).ToList();
             if (options.Count > 1) options.RemoveAll(g => g.id == Fight?.Opponent.id);
             General opponent = Short ? C.generals.First(g => g.id == C.run.tutorialEnemy) : options[rng.Next(options.Count)];
-            Fight = new Battle(C, rng, opponent, Health, Short, Depth, School,Length);
+            Fight = new Battle(C, rng, opponent, Health, Short, Depth, School,Length,Mode);
             Phase = Phase.Prepare;
         }
 

@@ -11,7 +11,7 @@ namespace Garden
         readonly Dictionary<Lesson,GuideProgress> progress = new Dictionary<Lesson,GuideProgress>();
         static readonly Lesson[] Lessons = (Lesson[])Enum.GetValues(typeof(Lesson));
         static readonly string[] Titles = { "Путь к Смотрителю", "Снаряжение бойца", "Как собрать заклинание",
-            "Первый бой", "Лавка садовника", "Связи редких вещей", "Привал", "Итоги и открытия", "Игра за Друида", "Сундук", "Событие" };
+            "Первый бой", "Лавка садовника", "Связи редких вещей", "Привал", "Итоги и открытия", "Игра за Друида", "Сундук", "Событие", "Престиж" };
         static readonly Rect BackRect = new Rect(151,663,184,64), NextRect = new Rect(632,663,194,64),
             DoneRect = new Rect(943,652,340,76);
         bool help, isolatedGuide;
@@ -65,6 +65,7 @@ namespace Garden
 
         Lesson? ContextLesson()
         {
+            if (menu && !shelf && profile.maxPrestige>0) return Lesson.Prestige;
             if (menu || quit || warnEmpty || pile!=null || salvage!=null || practice || sample || held!=null) return null;
             if (run.School.healing && !progress[Lesson.Druid].done) return Lesson.Druid;
             if (GearScreen)
@@ -99,7 +100,7 @@ namespace Garden
             if (!focused) input.ForgetGesture();
         }
 
-        Rect IndexRow(int i) => new Rect(255,208+48*i,930,43);
+        Rect IndexRow(int i) => new Rect(255,205+45*i,930,40);
         Rect Dot(int i) => new Rect(370+50*i,673,44,44);
         bool Tapped(Rect rect) => input.Tap && rect.Contains(input.Position) && rect.Contains(input.Down);
 
@@ -254,6 +255,9 @@ namespace Garden
                 case Lesson.Event:
                     if (page==0) return ("Сравни цену, успех и провал.","Процент показывает шанс на успех. В примере за попытку ты отдаёшь здоровье генерала, а ожерелье получишь только при успехе.");
                     return ("Потеряешь указанную цену даже при неудаче.","Если сделка не подходит, можно уйти. Ничего не потеряешь, но и награды не получишь.");
+                case Lesson.Prestige:
+                    if (page==0) return ("Новая сложность усиливает врагов.","Престиж открывается для обеих школ. Победи на высшей доступной сложности длинного пути, чтобы открыть следующую.");
+                    return ("Сравни опыт и выбери режим до старта.","Выбор действует до конца забега. Опыт за пройденные бои сохранится даже при поражении. Пыль и шанс редких вещей не меняются.");
                 case Lesson.Results:
                     if (page==0) return ("Опыт за победы сохранён.","Даже при поражении ты получаешь опыт за пройденные бои. На шкале видно, сколько осталось до открытия.");
                     return ("Ищи открытые вещи в лавке.","Они доступны со следующего забега. Основы карт снова начнут с первого уровня.");

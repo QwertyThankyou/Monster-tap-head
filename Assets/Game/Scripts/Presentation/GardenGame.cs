@@ -78,7 +78,7 @@ namespace Garden
             ResetChest();
             ResetEvent();
             selecting=false;
-            run = new Expedition(c, tutorial, Environment.GetCommandLineArgs().Contains("-garden-smoke") ? new Random(11) : new Random(),c.schools[training ? 0 : schoolIndex],profile,shortRoute || preview || training);
+            run = new Expedition(c, tutorial, Environment.GetCommandLineArgs().Contains("-garden-smoke") ? new Random(11) : new Random(),c.schools[training ? 0 : schoolIndex],profile,shortRoute || preview || training,selectedPrestige);
             mapDepth=-1;
             cue = null;
             shelf=sample=false;

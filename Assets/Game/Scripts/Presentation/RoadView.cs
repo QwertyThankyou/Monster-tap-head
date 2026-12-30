@@ -195,7 +195,7 @@ namespace Garden
             Fill(75,238,222,10,Edge,5);
             Fill(75,238,222f*run.Health/c.run.health,10,Red,5);
             Text(62,257,248,33,"Здоровье  "+run.Health+" / "+c.run.health,19,Paper,true);
-            Text(60,290,252,31,"Пыль  "+run.Dust+"   ·   Без престижа",16,Dim);
+            Text(60,290,252,31,"Пыль  "+run.Dust+"   ·   "+run.Mode.name,16,Dim);
             Button(68,329,236,48,"Колода и инвентарь",ShowBag);
             Box(49,415,274,131,Cream,Sepia,2,13);
             Text(55,425,262,32,run.Path.Generated?"ТЕРНОВЫЙ САД":"КОРОТКИЙ ПУТЬ",18,Sepia,true);
@@ -258,8 +258,12 @@ namespace Garden
                 (focus.Meeting?.Spec.title??"Сделка без боя и лавки\nМожно уйти без потерь"):
                 encounter==null?"Отдых или расширение сетки карты":(
                 "Мощность  "+Math.Round(c.power.At(focus.Depth,run.Length),MidpointRounding.AwayFromZero)+"%\n"+
-                encounter.dust+" пыли   ·   "+encounter.xp+" опыта");
-            Text(1110,534,260,97,info,19,Paper);
+                encounter.dust+" пыли   ·   "+run.Mode.Experience(encounter)+" опыта");
+            if (encounter!=null && run.Prestige>0)
+                info+="\nЗдоровье +"+(run.Mode.health-100)+"%"+
+                    (run.Mode.damage>100?" · Урон +"+(run.Mode.damage-100)+"%":"")+
+                    (run.Mode.Shield(focus.Kind)>0?"\nПервый боец со щитом":"");
+            Text(1102,531,276,108,info,19,Paper);
             bool enter=run.Path.Choices.Contains(focus);
             var end=run.Path.Branch(focus).Last();
             string reason=focus.Cleared?"Комната пройдена":!accessible?"Другая ветвь":!enter?"Просмотр пути":

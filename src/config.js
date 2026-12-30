@@ -46,6 +46,11 @@ module.exports = {
   },
   // Мощность в процентах. Отсчёт глубины начинается с нуля.
   power: { start: 100, finish: 150, unitDamageShare: 0.7 },
+  prestige: [
+    { name: 'Обычная', health: 100, damage: 100, xp: 100, firstShield: 0 },
+    { name: 'Престиж I', health: 110, damage: 100, xp: 110, firstShield: 0 },
+    { name: 'Престиж II', health: 120, damage: 110, xp: 120, firstShield: 1 },
+  ],
   combat: {
     minHit: 1, supportHealing: 2, weaken: 1, weakenTurns: 1, bardBonus: 2,
     guardHealth: 4, poisonStacks: 3, cloudTurns: 1, lowDamage: 2, mediumDamage: 5,

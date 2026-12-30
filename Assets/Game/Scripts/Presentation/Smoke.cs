@@ -30,12 +30,33 @@ namespace Garden
             throw new Exception("Не удалось войти в событие");
         }
 
+        void ClearLongPath()
+        {
+            while(run.Phase==Phase.Map)
+            {
+                run.Enter(run.Path.Choices.First());
+                if (run.Phase==Phase.Camp) { run.Camp(null); continue; }
+                if (run.Phase==Phase.Event) run.Accept(run.Meeting.Choices.Last(),Array.Empty<Item>(),null);
+                else if (run.Phase==Phase.Chest) run.Claim(run.Treasure.Items[0]);
+                else
+                {
+                    run.Begin();
+                    F.Boss.Hp=0;
+                    run.Finish();
+                    SaveResult();
+                }
+                run.Continue();
+            }
+            SaveResult();
+        }
+
 #if UNITY_EDITOR
         public void CheckRun()
         {
             isolatedGuide=true;
             profile=new Profile();
             schoolIndex=0;
+            selectedPrestige=0;
             foreach(var key in Lessons) progress[key]=GuideProgress.Restore(key,1,null);
             NewGame(false);
             CheckGuide();
@@ -216,6 +237,29 @@ namespace Garden
             ally.Hp--;
             F.Play(cure,false,0,0).ToList();
             if (ally.Hp!=ally.Max || !F.CastSpell) throw new Exception("Душа исцеления");
+            if (profile.maxPrestige!=0) throw new Exception("Короткий путь открыл престиж");
+            profile=new Profile();
+            schoolIndex=0;
+            NewGame(false);
+            ClearLongPath();
+            if (!run.Score.NewDruid || run.Score.NewPrestige!=c.prestige[1]) throw new Exception("Две награды");
+            profile=JsonUtility.FromJson<Profile>(JsonUtility.ToJson(profile));
+            menu=true;
+            CheckGuide();
+            if (selectedPrestige!=0 || lesson!=Lesson.Prestige || !Book.Visit(1) || !Book.Finish())
+                throw new Exception("Урок престижа");
+            lesson=null;
+            schoolIndex=1;
+            selectedPrestige=1;
+            NewGame(false);
+            ClearLongPath();
+            if (F.Boss.Max!=41 || profile.maxPrestige!=2 || run.Score.NewPrestige!=c.prestige[2] ||
+                selectedPrestige!=1 || profile.druidXp!=run.Score.Experience) throw new Exception("Престиж I");
+            selectedPrestige=2;
+            NewGame(false);
+            ClearLongPath();
+            if (F.Boss.Max!=45 || run.Score.NewPrestige!=null || profile.maxPrestige!=2)
+                throw new Exception("Престиж II");
         }
 #endif
         // События остаются внутри Input System этого процесса. Системный курсор не меняется.
@@ -349,6 +393,28 @@ namespace Garden
             yield return new WaitForSecondsRealtime(0.4f);
             var mouse = input.testMouse = InputSystem.AddDevice<Mouse>();
             var keys = input.testKeyboard = InputSystem.AddDevice<Keyboard>();
+            if (Environment.GetCommandLineArgs().Contains("-prestige-only"))
+            {
+                yield return Click(mouse,250,630);
+                yield return ReadLesson(mouse,keys,folder,Lesson.Map);
+                ClearLongPath();
+                yield return ReadLesson(mouse,keys,folder,Lesson.Results);
+                yield return Click(mouse,710,819);
+                VerifyGuide(revealDruid && revealPrestige,"two unlocks");
+                yield return Click(mouse,714,668);
+                yield return Click(mouse,714,668);
+                yield return Click(mouse,930,820);
+                yield return ReadLesson(mouse,keys,folder,Lesson.Prestige);
+                VerifyGuide(selectedPrestige==0 && menu,"keep difficulty");
+                yield return Click(mouse,304,260);
+                yield return Click(mouse,250,630);
+                VerifyGuide(run.Prestige==1 && run.Path.Generated,"start prestige");
+                ClearLongPath();
+                VerifyGuide(profile.maxPrestige==2 && F.Boss.Max==41,"unlock II");
+                Debug.Log("GARDEN PRESTIGE PASS");
+                Application.Quit();
+                yield break;
+            }
             if (Environment.GetCommandLineArgs().Contains("-event-only"))
             {
                 yield return Click(mouse,256,626);

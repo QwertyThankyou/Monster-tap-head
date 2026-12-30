@@ -31,6 +31,7 @@ namespace Garden
             TempMax+=n;
             TempHp+=n;
         }
+        internal bool PrestigeShield;
         public Unit Duplicate()
         {
             var copy=(Unit)MemberwiseClone();
@@ -38,6 +39,11 @@ namespace Garden
             copy.spent=new HashSet<string>(spent);
             copy.Delayed=new List<int>(Delayed);
             copy.Mirror=false;
+            if (PrestigeShield)
+            {
+                copy.Shield=0;
+                copy.PrestigeShield=false;
+            }
             return copy;
         }
     }

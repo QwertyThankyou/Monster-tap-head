@@ -186,6 +186,29 @@
     "finish": 150,
     "unitDamageShare": 0.7
   },
+  "prestige": [
+    {
+      "name": "Обычная",
+      "health": 100,
+      "damage": 100,
+      "xp": 100,
+      "firstShield": 0
+    },
+    {
+      "name": "Престиж I",
+      "health": 110,
+      "damage": 100,
+      "xp": 110,
+      "firstShield": 0
+    },
+    {
+      "name": "Престиж II",
+      "health": 120,
+      "damage": 110,
+      "xp": 120,
+      "firstShield": 1
+    }
+  ],
   "combat": {
     "minHit": 1,
     "supportHealing": 2,

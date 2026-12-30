@@ -6,6 +6,7 @@ namespace Garden
     [Serializable] public class Config
     {
         public PowerSpec power;
+        public PrestigeSpec[] prestige;
         public Progression progression;
         public BoardSpec board;
         public HandSpec hand, enemyHand;
@@ -72,6 +73,14 @@ namespace Garden
         public int level; public string school;
         public string id, name, basis, stat, wall, neighbor, grade;
         public Perk[] perks;
+    }
+
+    [Serializable] public class PrestigeSpec
+    {
+        public string name;
+        public int health, damage, xp, firstShield;
+        public int Experience(Encounter room) => (room.xp*xp+50)/100;
+        public int Shield(string room) => room=="elite" || room=="boss" ? firstShield : 0;
     }
 
     [Serializable] public class PowerSpec { public int start, finish;

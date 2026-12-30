@@ -34,16 +34,20 @@ namespace Garden
         public bool Busy { get; private set; }
 
         readonly double strength;
+        readonly PrestigeSpec mode;
         public int Strength => (int)Math.Round(strength,MidpointRounding.AwayFromZero);
         int ScaleStat(int value, bool damage = false)
         {
-            double bonus = (strength - 100) * (damage ? c.power.unitDamageShare : 1);
-            return (int)Math.Round(value * (1 + bonus / 100), MidpointRounding.AwayFromZero);
+            // Не округлять ни мощность ряда, ни характеристику до применения престижа.
+            decimal bonus = ((decimal)strength - 100) * (damage ? (decimal)c.power.unitDamageShare : 1m);
+            int percent=damage ? mode.damage : mode.health;
+            return (int)Math.Round(value*(100+bonus)*percent/10000m, MidpointRounding.AwayFromZero);
         }
 
-        public Battle(Config config, Random random, General opponent, int health, bool tutorial, int depth = 0, SchoolSpec school = null,int? length=null)
+        public Battle(Config config, Random random, General opponent, int health, bool tutorial, int depth = 0, SchoolSpec school = null,int? length=null,PrestigeSpec mode=null)
         {
             c = config;
+            this.mode=mode??c.prestige[0];
             rng = random;
             Opponent = opponent;
             strength = c.power.At(depth,length??c.run.route.Length);
@@ -58,6 +62,7 @@ namespace Garden
         {
             if (u.Shield==0) return;
             u.Shield=0;
+            u.PrestigeShield=false;
             Heal(u,u.BreakHeal);
             u.BreakHeal=0;
             u.Owner?.Broken(u);
