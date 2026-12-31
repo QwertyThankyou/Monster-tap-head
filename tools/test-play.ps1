@@ -13,7 +13,7 @@ try {
     }
     if ($SyncSources) {
         foreach ($dir in 'Assets/Game/Scripts','Assets/Game/Resources','Assets/Resources') {
-            robocopy $dir "$project/$dir" *.cs *.cs.meta *.png *.png.meta GameConfig.json /S /R:1 /W:1 /NFL /NDL /NJH /NJS /NP
+            robocopy $dir "$project/$dir" *.cs *.cs.meta *.png *.png.meta *.ttf *.ttf.meta *.txt GameConfig.json /S /R:1 /W:1 /NFL /NDL /NJH /NJS /NP
             if ($LASTEXITCODE -ge 8) { throw 'Source sync failed' }
         }
     }

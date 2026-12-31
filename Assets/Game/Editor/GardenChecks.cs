@@ -57,4 +57,17 @@ public static class GardenChecks
         if (build.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
             throw new Exception(build.summary.result.ToString());
     }
+
+    public static void WebGL()
+    {
+        var path = Environment.GetEnvironmentVariable("GARDEN_BUILD_PATH");
+        if (string.IsNullOrEmpty(path)) throw new ArgumentException("GARDEN_BUILD_PATH");
+        var build = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+            scenes = new[] { Scene }, target = BuildTarget.WebGL,
+            locationPathName = path, options = BuildOptions.None
+        });
+        if (build.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            throw new Exception(build.summary.result.ToString());
+        Debug.Log("GARDEN WEBGL PASS");
+    }
 }

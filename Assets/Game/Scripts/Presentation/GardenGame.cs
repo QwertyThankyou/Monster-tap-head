@@ -22,6 +22,7 @@ namespace Garden
         Battle F => run.Fight;
         readonly Controls input = new Controls();
         Texture2D portraits, garden, sigils;
+        Font uiFont;
         float clickStart=-1;
         Vector2 clickPoint;
         RenderTexture cores;
@@ -64,6 +65,7 @@ namespace Garden
             fighters = Resources.Load<Texture2D>("Fighters");
             shelves = Resources.Load<Texture2D>("Shop");
             parchment=Resources.Load<Texture2D>("Parchment");
+            uiFont=Resources.Load<Font>("UiFont");
             LoadGuide();
             LoadProfile();
             menu = true;
@@ -246,8 +248,12 @@ namespace Garden
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || Scale <= 0) return;
+            if (uiFont != null) GUI.skin.font = uiFont;
             if (style == null)
+            {
                 style = new GUIStyle(GUI.skin.label) { padding = new RectOffset(), wordWrap = true, richText = false };
+                if (uiFont != null) style.font = uiFont;
+            }
             var old = GUI.matrix;
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), garden, ScaleMode.ScaleAndCrop);

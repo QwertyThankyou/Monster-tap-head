@@ -276,7 +276,12 @@ namespace Garden
                 NextJunction(end);
             Text(1107,643,266,72,reason,19,accessible?Mint:Dim,true);
             if (enter && mapFocus==focus)
+            {
+                float pulse=0.55f+0.45f*Mathf.Sin(Time.unscaledTime*4.2f);
+                Fill(1100,740,280,78,Fade(Gold,0.18f+0.16f*pulse),18);
+                Box(1104,744,272,70,Hex("F6C15A"),Paper,3,14);
                 Button(1112,752,256,54,"Войти",()=>{EnterRoom(focus); mapFocus=null;},true);
+            }
             else if (mapFocus!=null)
                 Button(1112,752,256,54,"К обзору",()=>mapFocus=null);
             else Text(1109,744,262,60,enter?"Нажми на узел для входа":"Осмотр не меняет путь",17,Gold);
